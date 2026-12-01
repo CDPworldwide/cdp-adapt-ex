@@ -524,10 +524,11 @@ class LocationDetailsService:
                 for summary in summaries
                 if summary.id != STALE_MEXICO_FEDERAL_DISTRICT_ORG_ID
             ]
-            from app.services.impls.location_profile_builder import _A_LIST
+            from app.services.impls.location_profile_builder import get_a_list
 
+            reporting_leaders = get_a_list(disclosing_year)
             for summary in summaries:
-                summary.is_reporting_leader = summary.id in _A_LIST
+                summary.is_reporting_leader = summary.id in reporting_leaders
 
             cache[disclosing_year] = summaries
             cache.move_to_end(disclosing_year)

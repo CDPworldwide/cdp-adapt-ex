@@ -1,6 +1,9 @@
 from app.models.location_details import DimCentral
 from app.schemas.location import SectorEnum
-from app.services.impls.location_profile_builder import LocationProfileBuilder
+from app.services.impls.location_profile_builder import (
+    LocationProfileBuilder,
+    get_a_list,
+)
 from app.services.impls.sector_mapper import SectorMapper
 
 
@@ -44,3 +47,15 @@ def test_build_profile_uses_null_statistics_without_real_source():
         SectorEnum.AGRICULTURE,
         SectorEnum.MANUFACTURING,
     ]
+
+
+def test_get_a_list_is_keyed_by_disclosing_year():
+    assert 1093 in get_a_list(2025)
+    assert get_a_list(2026) == frozenset()
+    assert get_a_list(2024) == frozenset()
+
+
+def test_get_a_list_membership_is_false_for_undefined_year():
+    a_list = get_a_list(2020)
+
+    assert 1093 not in a_list
