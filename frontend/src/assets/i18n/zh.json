@@ -197,7 +197,7 @@
       },
       "noHazardsContent": {
         "title": "{{location}}截至{{year}}年CDP披露尚未披露其辖区的风险信息",
-        "description": "目前，{{location}}的{{year}}年CDP披露中没有任何风险信息。这可能有多种原因，但出于信任、准确性和质量考虑，我们不会显示其他信息。<br><br>随着该项目逐渐成熟，我们希望在存在往年披露的情况下纳入这些信息。我们还希望应用方法论和可信的外部风险数据来源，计算可能影响该地点以及全球其他地点的风险。您可以在<a class=\"gov-actions-link text-cdp-red font-medium cursor-pointer hover:underline\">政府行动</a>标签页中查看该地点的其他披露数据，包括{{location}}的目标、行动和其他项目。"
+        "description": "目前，{{location}}的{{year}}年CDP披露中没有任何风险信息。这可能有多种原因，但出于信任、准确性和质量考虑，我们不会显示其他信息。<br><br>随着该项目逐渐成熟，我们希望在存在往年披露的情况下纳入这些信息。我们还希望应用方法论和可信的外部风险数据来源，计算可能影响该地点以及全球其他地点的风险。您可以在<a class=\"gov-actions-link text-cdp-purple font-medium cursor-pointer hover:underline\">政府行动</a>标签页中查看该地点的其他披露数据，包括{{location}}的目标、行动和其他项目。"
       },
       "reportNotPublicBanner": {
         "title": "报告不可公开查看",
@@ -597,14 +597,14 @@
     "intro": "该平台利用气候数据平台（CDP）的年度政府报告问卷和补充灾害数据，涵盖城市、州和地区面临的气候灾害及其应对措施。它还通过识别具有相似特征的城市中相关的解决方案和行动，展现全球范围内的洞见。",
     "questionnaire": {
       "title": "CDP年度问卷调查",
-      "body": "城市、州和地区受邀通过 CDP-ICLEI Track 信息披露门户网站填写 CDP 的年度问卷。该问卷收集有关治理、气候风险和脆弱性评估、温室气体排放清单、能源消耗、部门数据、适应和减缓目标以及气候规划和行动等主题的定性和定量信息。各辖区可通过每年发布的问卷更新其信息披露。“探索者”目前显示 2025 年的公开披露数据。更多信息和最新问卷请点击<a href=\"https://www.cdp.net/en/disclose\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-red transition-colors\">此处</a>查看。"
+      "body": "城市、州和地区受邀通过 CDP-ICLEI Track 信息披露门户网站填写 CDP 的年度问卷。该问卷收集有关治理、气候风险和脆弱性评估、温室气体排放清单、能源消耗、部门数据、适应和减缓目标以及气候规划和行动等主题的定性和定量信息。各辖区可通过每年发布的问卷更新其信息披露。“探索者”目前显示 2025 年的公开披露数据。更多信息和最新问卷请点击<a href=\"https://www.cdp.net/en/disclose\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">此处</a>查看。"
     },
     "hazards": {
       "title": "危险",
       "intro": "对于已通过问卷调查披露信息的地区，灾害数据主要来源于这些信息披露。其他灾害信息和可视化数据则来源于遥感数据和通过谷歌地球引擎访问的模型衍生数据。",
       "questionnaireData": {
         "title": "城市、州和地区问卷调查数据",
-        "p1": "城市、州和地区需提供其管辖范围内面临的最重大气候灾害的详细信息（2025 年<a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-red transition-colors\">问卷调查</a>中的第 2.2 题）。自行披露的灾害数据可能包含有关弱势群体和行业暴露情况、灾害概率、影响程度、预期灾害强度或频率变化以及预期变化的时间范围等信息。概率和影响程度的回答采用五级量表：低、中低、中、中高和高。",
+        "p1": "城市、州和地区需提供其管辖范围内面临的最重大气候灾害的详细信息（2025 年<a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">问卷调查</a>中的第 2.2 题）。自行披露的灾害数据可能包含有关弱势群体和行业暴露情况、灾害概率、影响程度、预期灾害强度或频率变化以及预期变化的时间范围等信息。概率和影响程度的回答采用五级量表：低、中低、中、中高和高。",
         "p2": "每个辖区最多会在平台上显示四项主要灾害，主要根据其报告的概率和强度的平均值进行排名。如果数据不完整，则使用暴露于该灾害的人口比例。"
       },
       "geeData": {
@@ -612,13 +612,13 @@
         "p1": "为了提供更多背景信息并更好地了解特定辖区内灾害的动态，我们利用 Google Earth Engine 和其他数据门户网站上的数据集（包括特定风险指数或灾害预测模型，以及直接来自降尺度气候预测的数据）开发了地理空间灾害数据层。",
         "p2": "为了便于与五级分类（从低到高）的问卷调查结果进行比较，地球引擎和其他外部灾害数据被重新调整为0到5之间的数值。数值0表示预计该灾害在未来5年内不会对辖区造成影响。未受该灾害影响的辖区在计算中被排除在外，从而使分析能够更好地反映实际遭受该灾害影响的地区之间的比较。",
         "p3": "许多灾害图层可用于历史基线条件和未来预测。预测值以2030年、2050年和2080年这三个里程碑年份为中心，涵盖二十年的时间范围。灾害预测基于四种广泛使用的社会经济-气候综合情景。这些情景代表了日益极端的升温路径：SSP1-RCP2.6、SSP2-4.5、SSP3-RCP7.0和SSP5-RCP8.5。少数例外情况：土壤侵蚀仅适用于历史条件，而洪水灾害适用于历史条件、RCP 4.5和RCP 8.5情景（之前的气候情景特征）。水资源压力涵盖了四种情景中的三种，但不包括SSP2-4.5情景。",
-        "p4": "对于火灾天气、极端高温/热应激、极端低温和极端降水，我们使用了来自<a href=\"https://www.nccs.nasa.gov/data-collections/nex-gddp-cmip6/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-red transition-colors\">NEX-GDDP-CMIP6</a>的降尺度气候预测数据。针对不同情景，我们计算了每年约28公里网格单元的危险值。利用所有可用的气候模型，我们计算了每个网格单元的多模型集合（MME）中值。这提供了一个涵盖不同气候模型预测的中心代表性值，并减少了模型间差异的影响。"
+        "p4": "对于火灾天气、极端高温/热应激、极端低温和极端降水，我们使用了来自<a href=\"https://www.nccs.nasa.gov/data-collections/nex-gddp-cmip6/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">NEX-GDDP-CMIP6</a>的降尺度气候预测数据。针对不同情景，我们计算了每年约28公里网格单元的危险值。利用所有可用的气候模型，我们计算了每个网格单元的多模型集合（MME）中值。这提供了一个涵盖不同气候模型预测的中心代表性值，并减少了模型间差异的影响。"
       },
       "layers": {
         "title": "了解每个灾害层所使用的数据详情：",
         "footnote": "随着时间的推移，可能会增加额外的危险层。"
       },
-      "outro": "为了显示灾害地图并为每个辖区分配灾害值，我们使用 Google Earth Engine 中的全球灾害图层，根据辖区的行政边界进行筛选，并在辖区内进行空间平均。行政边界主要来自<a href=\"https://overturemaps.org/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-red transition-colors\">Overture Maps Foundation 的数据。如果 Overture Maps Foundation 的</a>数据不可用，则从<a href=\"https://wiki.openstreetmap.org/wiki/Overpass_API\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-red transition-colors\">OpenStreetMap</a>或<a href=\"https://data.humdata.org/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-red transition-colors\">联合国人道主义事务协调厅 (OCHA) 人道主义数据交换平台</a>提供的数据集中获取边界。如果找不到合适的辖区边界，则使用该辖区的地理中心（来自上述数据或在<a href=\"https://www.google.com/maps\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-red transition-colors\">Google 地图</a>中手动定位）及其报告的土地面积创建伪边界。",
+      "outro": "为了显示灾害地图并为每个辖区分配灾害值，我们使用 Google Earth Engine 中的全球灾害图层，根据辖区的行政边界进行筛选，并在辖区内进行空间平均。行政边界主要来自<a href=\"https://overturemaps.org/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">Overture Maps Foundation 的数据。如果 Overture Maps Foundation 的</a>数据不可用，则从<a href=\"https://wiki.openstreetmap.org/wiki/Overpass_API\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">OpenStreetMap</a>或<a href=\"https://data.humdata.org/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">联合国人道主义事务协调厅 (OCHA) 人道主义数据交换平台</a>提供的数据集中获取边界。如果找不到合适的辖区边界，则使用该辖区的地理中心（来自上述数据或在<a href=\"https://www.google.com/maps\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">Google 地图</a>中手动定位）及其报告的土地面积创建伪边界。",
       "scoring": {
         "title": "如何对灾害评分",
         "body": "按0~5分对每个地点的每种灾害进行评分，分数代表该地点与全球各地历史情况的相对水平。0分代表没有灾害风险或灾害风险极低。1至5分对应全球分布的五个五分位区间。例如，3分代表灾害程度高于全球约40%至60%受该灾害影响的地区，5分则表示处于前20%。由于评分来自于全球模型，其颗粒度可能无法完全体现局部差异——即使有地点评分较低，仍可能经历灾害。此处对洪水和极端高温灾害的具体定义为特定标准，可能与实地情况有所不同。"
@@ -657,7 +657,7 @@
     "governmentActions": {
       "title": "政府行动",
       "intro": "此标签页包含披露信息中的三类信息：",
-      "listGoals": "适应目标（ <a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-red transition-colors\">问卷</a>中的问题 5.1）",
+      "listGoals": "适应目标（ <a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">问卷</a>中的问题 5.1）",
       "listActions": "行动（问题 9.1）",
       "listProjects": "项目（问题 9.3）",
       "goals": "<strong class=\"font-medium text-cdp-dark\">适应目标</strong>是基于气候灾害的适应目标，通常是定性定义的。",
@@ -667,8 +667,8 @@
     },
     "solutions": {
       "title": "行动方案",
-      "p1": "此标签页展示了其他辖区正在采取的相关行动信息，这些信息来源于问卷调查中的报告。此处重点介绍的辖区与特定城市、州或地区位于同一<a href=\"https://ecoregions.appspot.com/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-red transition-colors\">生物群落</a>，并且其采取的行动旨在应对该城市、州或地区面临的四大主要灾害中的一项或多项。<strong class=\"font-medium text-cdp-dark\">行动方案</strong>部分重点介绍了各辖区为适应气候灾害而采取的行动类型。城市、州和地区在报告其正在采取的行动时，可以从一份涵盖广泛解决方案的列表中选择相应的行动方案。",
-      "p2": "为了帮助用户了解其他地区为适应气候灾害所采取的措施，系统会展示同一生态区域内其他地区的相关行动。这些地区的行动会被汇总，并按解决方案类别（例如工程和建筑环境措施、行为措施）和解决方案类型（例如海堤和海岸防护结构、基因技术）进行分组。完整的解决方案类型列表可在<a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-red transition-colors\">CDP问卷指南的</a>9.1节中找到。系统会从该列表中选择前25个解决方案，这些解决方案所报告的相关行动数量最多。每个解决方案类别最多选择5个解决方案，以突出不同领域的努力。对于每个解决方案，系统会选择一部分行动作为示例进行展示。"
+      "p1": "此标签页展示了其他辖区正在采取的相关行动信息，这些信息来源于问卷调查中的报告。此处重点介绍的辖区与特定城市、州或地区位于同一<a href=\"https://ecoregions.appspot.com/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">生物群落</a>，并且其采取的行动旨在应对该城市、州或地区面临的四大主要灾害中的一项或多项。<strong class=\"font-medium text-cdp-dark\">行动方案</strong>部分重点介绍了各辖区为适应气候灾害而采取的行动类型。城市、州和地区在报告其正在采取的行动时，可以从一份涵盖广泛解决方案的列表中选择相应的行动方案。",
+      "p2": "为了帮助用户了解其他地区为适应气候灾害所采取的措施，系统会展示同一生态区域内其他地区的相关行动。这些地区的行动会被汇总，并按解决方案类别（例如工程和建筑环境措施、行为措施）和解决方案类型（例如海堤和海岸防护结构、基因技术）进行分组。完整的解决方案类型列表可在<a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">CDP问卷指南的</a>9.1节中找到。系统会从该列表中选择前25个解决方案，这些解决方案所报告的相关行动数量最多。每个解决方案类别最多选择5个解决方案，以突出不同领域的努力。对于每个解决方案，系统会选择一部分行动作为示例进行展示。"
     },
     "minimumCriteria": {
       "title": "最低要求：数据清洗",

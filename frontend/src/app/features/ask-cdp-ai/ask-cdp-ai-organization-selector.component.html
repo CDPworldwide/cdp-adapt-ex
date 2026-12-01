@@ -7,7 +7,7 @@
     <span>{{ 'askCdpAi.organizationSelector.label' | translate }}</span>
     <span
       data-testid="ask-ai-organization-selector"
-      class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-gray-300 bg-white px-1.5 py-1 text-left text-sm font-semibold text-gray-900 shadow-sm transition-colors focus-within:border-cdp-red focus-within:ring-2 focus-within:ring-cdp-red/20 hover:border-cdp-red"
+      class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-gray-300 bg-white px-1.5 py-1 text-left text-sm font-semibold text-gray-900 shadow-sm transition-colors focus-within:border-cdp-purple focus-within:ring-2 focus-within:ring-cdp-purple/20 hover:border-cdp-purple"
       (click)="onSelectorSurfaceClick($event)"
     >
       @if (currentDisplayName) {
@@ -46,7 +46,7 @@
           <span class="min-w-0 truncate">{{ organization.name }}</span>
           <button
             type="button"
-            class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-cdp-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red"
+            class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-cdp-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple"
             [attr.aria-label]="
               'askCdpAi.organizationSelector.removeOrganization'
                 | translate: { name: organization.name }
@@ -76,7 +76,7 @@
         <button
           type="button"
           data-testid="ask-ai-organization-selector-toggle"
-          class="inline-flex min-w-0 items-center gap-1 rounded-full px-1 py-0.5 text-sm font-semibold text-gray-900 hover:text-cdp-red focus-visible:outline-none"
+          class="inline-flex min-w-0 items-center gap-1 rounded-full px-1 py-0.5 text-sm font-semibold text-gray-900 hover:text-cdp-purple focus-visible:outline-none"
           [attr.aria-expanded]="isDropdownOpen"
           aria-controls="ask-ai-organization-options"
           (click)="togglePicker()"
@@ -102,7 +102,7 @@
         <button
           type="button"
           data-testid="ask-ai-organization-selector-toggle"
-          class="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-cdp-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red"
+          class="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-cdp-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple"
           [attr.aria-expanded]="isDropdownOpen"
           aria-controls="ask-ai-organization-options"
           (click)="togglePicker()"
@@ -137,7 +137,7 @@
         [formControl]="searchControl"
         (focus)="onSearchFocus($event)"
         (keydown)="onSearchKeydown($event)"
-        class="ask-ai-organization-search-field w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base font-medium text-gray-800 outline-none placeholder:text-gray-400 focus:border-cdp-red focus:ring-2 focus:ring-cdp-red/20 md:text-sm"
+        class="ask-ai-organization-search-field w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base font-medium text-gray-800 outline-none placeholder:text-gray-400 focus:border-cdp-purple focus:ring-2 focus:ring-cdp-purple/20 md:text-sm"
         [placeholder]="'askCdpAi.organizationSelector.searchPlaceholder' | translate"
         autocomplete="off"
         autocapitalize="none"
@@ -167,14 +167,14 @@
               class="flex w-full min-w-0 cursor-pointer items-center gap-3 px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-50 focus-visible:bg-gray-50 focus-visible:outline-none"
               [class.bg-gray-100]="activeOptionIndex() === $index"
               [class.border-l-2]="isSelectedOrganization(organization)"
-              [class.border-cdp-red]="isSelectedOrganization(organization)"
+              [class.border-cdp-purple]="isSelectedOrganization(organization)"
               tabindex="0"
               (keydown)="onOptionKeydown($event, organization)"
             >
               <input
                 type="checkbox"
                 data-testid="ask-ai-organization-option-checkbox"
-                class="h-4 w-4 flex-shrink-0 rounded border-gray-300 text-cdp-red focus:ring-cdp-red"
+                class="h-4 w-4 flex-shrink-0 rounded border-gray-300 text-cdp-purple focus:ring-cdp-purple"
                 [checked]="isSelectedOrganization(organization)"
                 (change)="toggleOrganization(organization)"
               />

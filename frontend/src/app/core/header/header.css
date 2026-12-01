@@ -111,7 +111,7 @@
 }
 
 .header-button:focus-visible {
-  outline: 2px solid #e81647;
+  outline: 2px solid #c70ff4;
   outline-offset: 2px;
 }
 
@@ -121,7 +121,7 @@
 }
 
 .nav-links a:focus-visible {
-  outline: 2px solid #e81647;
+  outline: 2px solid #c70ff4;
   outline-offset: 2px;
 }
 
