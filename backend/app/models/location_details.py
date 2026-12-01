@@ -121,7 +121,7 @@ class FactAdaptationGoals(SQLModel, table=True):
 
 
 class FactActions(SQLModel, table=True):
-    """Partial model for 2025 fact actions."""
+    """Partial model for fact actions."""
 
     __tablename__ = f"{settings.CSTAR_TABLE_PREFIX}Fact_Action"
 
@@ -144,7 +144,7 @@ class FactActions(SQLModel, table=True):
 
 
 class FactHazards(SQLModel, table=True):
-    """Table for 2025 fact hazards."""
+    """Table for fact hazards."""
 
     __tablename__ = f"{settings.CSTAR_TABLE_PREFIX}Fact_Hazard"
 
