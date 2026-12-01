@@ -18,7 +18,7 @@
         <h1 class="text-4xl md:text-5xl font-light leading-tight text-cdp-dark font-roboto">
           {{ 'methodology.title' | translate }}
         </h1>
-        <div class="w-12 h-[3px] bg-cdp-red mt-2"></div>
+        <div class="w-12 h-[3px] bg-cdp-purple mt-2"></div>
         <div class="max-w-3xl mt-2">
           <p class="text-base md:text-lg leading-relaxed text-cdp-text-secondary font-inter">
             {{ 'methodology.intro' | translate }}
@@ -102,7 +102,7 @@
                   (click)="toggle(layer.id)"
                   [attr.aria-expanded]="isOpen(layer.id)"
                   [attr.aria-controls]="'panel-' + layer.id"
-                  class="w-full flex items-center justify-between gap-4 py-4 px-2 text-left rounded-md transition-colors hover:bg-stone-50 active:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+                  class="w-full flex items-center justify-between gap-4 py-4 px-2 text-left rounded-md transition-colors hover:bg-stone-50 active:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
                 >
                   <span class="text-sm md:text-base font-medium text-cdp-dark font-roboto">
                     {{ 'methodology.hazardLayers.' + layer.id + '.title' | translate }}
@@ -249,7 +249,7 @@
                               [href]="link.url"
                               target="_blank"
                               rel="noopener noreferrer"
-                              class="text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-red transition-colors"
+                              class="text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors"
                               >{{ link.labelKey | translate }}</a
                             >
                           </li>

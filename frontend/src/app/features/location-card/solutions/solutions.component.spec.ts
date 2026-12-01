@@ -157,7 +157,7 @@ describe('SolutionsComponent', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.bg-cdp-red')).toBeTruthy();
+    expect(compiled.querySelector('.bg-cdp-purple')).toBeTruthy();
     expect(compiled.textContent).toContain('Not all information was disclosed');
     expect(compiled.textContent).toContain("Since we don't have hazard data");
   });

@@ -6,7 +6,7 @@
       type="button"
       (click)="onClose()"
       [attr.aria-label]="'shared.close' | translate"
-      class="absolute top-3 right-3 z-10 p-1.5 rounded-full text-cdp-neutral-05 hover:text-cdp-dark hover:bg-cdp-neutral-01 active:bg-cdp-neutral-02 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+      class="absolute top-3 right-3 z-10 p-1.5 rounded-full text-cdp-neutral-05 hover:text-cdp-dark hover:bg-cdp-neutral-01 active:bg-cdp-neutral-02 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
     >
       <app-close-icon size="16"></app-close-icon>
     </button>
@@ -31,7 +31,7 @@
         @if (isNonPublic) {
           <!-- Non-public discloser: counts would misleadingly imply no actions/projects -->
           <div class="pb-6 flex">
-            <span aria-hidden="true" class="w-1 self-stretch bg-cdp-red shrink-0"></span>
+            <span aria-hidden="true" class="w-1 self-stretch bg-cdp-purple shrink-0"></span>
             <p class="pl-4 text-sm text-cdp-dark leading-snug font-roboto m-0">
               {{ 'maps.nonPublicDisclosure' | translate }}
             </p>

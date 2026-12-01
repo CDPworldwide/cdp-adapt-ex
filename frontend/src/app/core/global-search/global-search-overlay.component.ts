@@ -102,7 +102,7 @@ import { GlobalSearchService } from './global-search.service';
                       type="button"
                       role="option"
                       [attr.aria-selected]="activeSuggestionIndex === index"
-                      class="w-full py-4 px-2 -mx-2 rounded-sm flex items-center justify-between text-left hover:bg-white/5 active:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red transition-colors"
+                      class="w-full py-4 px-2 -mx-2 rounded-sm flex items-center justify-between text-left hover:bg-white/5 active:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple transition-colors"
                       [ngClass]="{ 'bg-white/10': activeSuggestionIndex === index }"
                       (mouseenter)="setActiveSuggestion(index)"
                       (click)="onSearch(option.name)"
