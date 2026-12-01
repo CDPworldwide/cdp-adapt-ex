@@ -1,14 +1,15 @@
 name: Pre-production Deploy
 
-# Deploys main's code to the pre environment (backend, then frontend) against a copy of prod's data.
-# No migrations run here: main's code reads the CSTAR_2025_* tables as restored from prod.
+# Deploys develop to the pre environment (backend, then frontend) against a copy of prod's data.
+# No migrations run here: the code reads the CSTAR_2025_* tables as restored from prod.
 on:
   push:
-    branches: [feat/pre-from-main, develop]
+    branches: [develop]
   workflow_dispatch:
 
+# One group for every branch, so pre deploys queue rather than overlap.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: pre-production-deploy
   cancel-in-progress: false
 
 env:
