@@ -1,11 +1,14 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { environment } from '@env/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DisclosingYearService {
-  private readonly disclosingYearSubject = new BehaviorSubject<number>(2026);
+  private readonly disclosingYearSubject = new BehaviorSubject<number>(
+    environment.defaultDisclosingYear ?? 2025,
+  );
 
   readonly disclosingYear$ = this.disclosingYearSubject.asObservable();
 
