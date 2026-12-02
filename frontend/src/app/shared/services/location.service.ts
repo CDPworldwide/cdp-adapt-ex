@@ -28,12 +28,15 @@ export class LocationService {
   private client = createApiClient();
   private languageService = inject(LanguageService);
 
-  getLocation(locationName: string): Observable<LocationProfile> {
+  getLocation(locationName: string, disclosingYear: number): Observable<LocationProfile> {
     return from(
       getLocationApiV1LocationsLocationNameGet({
         client: this.client,
         path: { location_name: locationName },
-        query: this.locationTranslationQuery(),
+        query: {
+          ...this.locationTranslationQuery(),
+          disclosing_year: disclosingYear,
+        },
       } as unknown as Parameters<typeof getLocationApiV1LocationsLocationNameGet>[0]),
     ).pipe(
       map((response) => {
@@ -46,7 +49,10 @@ export class LocationService {
     );
   }
 
-  getLocationByOrganizationId(organizationId: string): Observable<LocationProfile> {
+  getLocationByOrganizationId(
+    organizationId: string,
+    disclosingYear: number,
+  ): Observable<LocationProfile> {
     const normalizedOrganizationId = extractOrganizationIdFromRouteSegment(organizationId);
     if (!normalizedOrganizationId) {
       throw new Error(`Invalid organization ID: ${organizationId}`);
@@ -56,7 +62,10 @@ export class LocationService {
       getLocationByOrgIdApiV1LocationsIdOrganizationIdGet({
         client: this.client,
         path: { organization_id: Number(normalizedOrganizationId) },
-        query: this.locationTranslationQuery(),
+        query: {
+          ...this.locationTranslationQuery(),
+          disclosing_year: disclosingYear,
+        },
       } as unknown as Parameters<typeof getLocationByOrgIdApiV1LocationsIdOrganizationIdGet>[0]),
     ).pipe(
       map((response) => {
@@ -69,10 +78,11 @@ export class LocationService {
     );
   }
 
-  getAllLocationNames(): Observable<LocationSuggestion[]> {
+  getAllLocationNames(disclosingYear: number): Observable<LocationSuggestion[]> {
     return from(
       getAllLocationNamesApiV1LocationsNamesGet({
         client: this.client,
+        query: { disclosing_year: disclosingYear },
       }),
     ).pipe(
       map((response) => {
