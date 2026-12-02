@@ -597,7 +597,7 @@
     "intro": "该平台利用气候数据平台（CDP）的年度政府报告问卷和补充灾害数据，涵盖城市、州和地区面临的气候灾害及其应对措施。它还通过识别具有相似特征的城市中相关的解决方案和行动，展现全球范围内的洞见。",
     "questionnaire": {
       "title": "CDP年度问卷调查",
-      "body": "城市、州和地区受邀通过 CDP-ICLEI Track 信息披露门户网站填写 CDP 的年度问卷。该问卷收集有关治理、气候风险和脆弱性评估、温室气体排放清单、能源消耗、部门数据、适应和减缓目标以及气候规划和行动等主题的定性和定量信息。各辖区可通过每年发布的问卷更新其信息披露。“探索者”目前显示 2025 年的公开披露数据。更多信息和最新问卷请点击<a href=\"https://www.cdp.net/en/disclose\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">此处</a>查看。"
+      "body": "城市、州和地区受邀通过 CDP-ICLEI Track 信息披露门户网站填写 CDP 的年度问卷。该问卷收集有关治理、气候风险和脆弱性评估、温室气体排放清单、能源消耗、部门数据、适应和减缓目标以及气候规划和行动等主题的定性和定量信息。各辖区可通过每年发布的问卷更新其信息披露。“探索者”目前显示 2025 年的公开披露数据。更多信息和最新问卷请点击<a href=\"https://www.cdpfoundation.net/en/our-work/shaping-disclosure\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">此处</a>查看。"
     },
     "hazards": {
       "title": "危险",
