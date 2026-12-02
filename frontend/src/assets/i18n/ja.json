@@ -598,7 +598,7 @@
     "intro": "このプラットフォームは、CDPが政府向けに毎年実施している報告アンケートと、補足的な災害データの両方を活用し、都市、州、地域が直面する気候変動による災害とその対策を網羅しています。また、類似した特性を持つ都市間で関連する解決策や取り組みを特定することで、世界各地からの知見も提供します。",
     "questionnaire": {
       "title": "CDPの年次アンケート",
-      "body": "都市、州、地域は、CDP-ICLEI Track開示ポータルを通じて、CDPの年次アンケートに回答するよう求められています。このアンケートでは、ガバナンス、気候リスクと脆弱性の評価、温室効果ガス排出量インベントリ、エネルギー消費、セクター別データ、適応と緩和の目標、気候変動対策計画と行動などに関する定性的および定量的な情報を収集します。管轄区域は、毎年公開されるアンケートを通じて開示情報を更新できます。エクスプローラーには現在、2025年の公開データが表示されています。詳細情報と最新の質問は、 <a href=\"https://www.cdp.net/en/disclose\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">こちらを</a>ご覧ください。"
+      "body": "都市、州、地域は、CDP-ICLEI Track開示ポータルを通じて、CDPの年次アンケートに回答するよう求められています。このアンケートでは、ガバナンス、気候リスクと脆弱性の評価、温室効果ガス排出量インベントリ、エネルギー消費、セクター別データ、適応と緩和の目標、気候変動対策計画と行動などに関する定性的および定量的な情報を収集します。管轄区域は、毎年公開されるアンケートを通じて開示情報を更新できます。エクスプローラーには現在、2025年の公開データが表示されています。詳細情報と最新の質問は、 <a href=\"https://www.cdpfoundation.net/en/our-work/shaping-disclosure\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">こちらを</a>ご覧ください。"
     },
     "hazards": {
       "title": "危険",
