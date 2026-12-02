@@ -103,7 +103,11 @@ class LocationProfileBuilder:
             gdp_at_risk_value=None,
             gdp_at_risk_percentage=None,
             gdp_at_risk_currency_code=None,
-            vulnerable_sectors=self.sector_mapper.split_and_map_sectors(
+            # ranked_sectors comes from the org's own disclosure (GEE-Derived
+            # orgs have none), so hide it for Non-Public disclosers.
+            vulnerable_sectors=[]
+            if metadata.public_status == "Non-Public"
+            else self.sector_mapper.split_and_map_sectors(
                 metadata.ranked_sectors, org_id=org_id
             ),
         )
@@ -122,9 +126,12 @@ class LocationProfileBuilder:
             is_reporting_leader=org_id in _A_LIST,
             public_status=metadata.public_status,
             has_climate_risk_assessment=(
-                None if metadata.public_status == "Non-Public"
-                else True if (metadata.climate_assess_yn or "").startswith("Yes")
-                else False if (metadata.climate_assess_yn or "").startswith("No")
+                None
+                if metadata.public_status == "Non-Public"
+                else True
+                if (metadata.climate_assess_yn or "").startswith("Yes")
+                else False
+                if (metadata.climate_assess_yn or "").startswith("No")
                 else None
             ),
             disclosure_year=metadata.disclosing_year,
