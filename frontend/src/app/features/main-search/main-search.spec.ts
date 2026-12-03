@@ -181,7 +181,7 @@ describe('MainSearchComponent', () => {
     const disclosingYearService = TestBed.inject(DisclosingYearService);
 
     mapSelectionService.selectLocation({ name: 'London', lat: 51.5074, lng: -0.1278 });
-    expect(mockSearchService.searchLocation).toHaveBeenCalledOnceWith('London', 2026);
+    expect(mockSearchService.searchLocation).toHaveBeenCalledOnceWith('London', 2025);
     expect(component.selectedLocationData).toEqual(MOCK_LOCATION_DATA);
 
     mapSelectionService.clearSelection();
@@ -189,7 +189,7 @@ describe('MainSearchComponent', () => {
     expect(component.isLoadingHazardData).toBeFalse();
     expect(component.totalHazardsCount).toBe(0);
 
-    disclosingYearService.setDisclosingYear(2025);
+    disclosingYearService.setDisclosingYear(2026);
 
     expect(mockSearchService.searchLocation).toHaveBeenCalledTimes(1);
     expect(component.isLoadingHazardData).toBeFalse();
