@@ -304,12 +304,14 @@ async def test_get_all_location_names_returns_organization_summaries(
             name="Junagadh",
             country="India",
             population=320250,
+            disclosing_year=2025,
         ),
         OrganizationSummary(
             id=129421,
             name="London",
             country="United Kingdom of Great Britain and Northern Ireland",
             population=8982000,
+            disclosing_year=2025,
         ),
     ]
     mock_location_details_service.get_all_location_summaries.return_value = (

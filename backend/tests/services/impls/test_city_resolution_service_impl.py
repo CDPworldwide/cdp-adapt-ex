@@ -19,7 +19,9 @@ class TestCityResolutionService:
         return CityResolutionServiceImpl(mock_repository)
 
     async def test_resolve_org_id_found(self, service, mock_repository):
-        mock_repository.get_orgs_by_name.return_value = [OrganizationSummary(id=12345)]
+        mock_repository.get_orgs_by_name.return_value = [
+            OrganizationSummary(id=12345, disclosing_year=2025)
+        ]
 
         result = await service.resolve_org_id(2025, "Test City")
         assert result == 12345
@@ -51,9 +53,19 @@ class TestCityResolutionService:
     async def test_resolve_org_id_multiple_found(self, service, mock_repository):
         mock_repository.get_orgs_by_name.return_value = [
             OrganizationSummary(
-                id=1, name="City", country="Country A", population=1000
+                id=1,
+                name="City",
+                country="Country A",
+                population=1000,
+                disclosing_year=2025,
             ),
-            OrganizationSummary(id=2, name="City", country="Country B", population=500),
+            OrganizationSummary(
+                id=2,
+                name="City",
+                country="Country B",
+                population=500,
+                disclosing_year=2025,
+            ),
         ]
 
         with pytest.raises(MultipleCitiesFoundException) as exc:
