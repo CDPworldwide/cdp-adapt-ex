@@ -130,9 +130,9 @@
 
 .mat-mdc-menu-panel.help-menu-panel .mat-mdc-menu-item:hover {
   background: white !important;
-  color: #E81647 !important;
+  color: #C70FF4 !important;
 }
 
 .mat-mdc-menu-panel.help-menu-panel .mat-mdc-menu-item:hover .mat-icon {
-  color: #E81647;
+  color: #C70FF4;
 }

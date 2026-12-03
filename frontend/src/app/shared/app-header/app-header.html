@@ -4,7 +4,13 @@
     class="flex min-w-0 items-center gap-3 no-underline text-cdp-dark hover:opacity-80 transition-opacity md:gap-4"
     [attr.aria-label]="'shared.home' | translate"
   >
-    <app-cdp-logo-with-text-icon width="70" height="18" color="black"></app-cdp-logo-with-text-icon>
+    <!-- The full logo is too wide for phones, so they get the mark alone. -->
+    <app-cdp-logo-icon size="20" class="shrink-0 text-black md:hidden"></app-cdp-logo-icon>
+    <app-cdp-logo-with-text-icon
+      height="14"
+      color="black"
+      class="hidden shrink-0 md:block"
+    ></app-cdp-logo-with-text-icon>
     <div class="h-6 w-px flex-shrink-0 bg-cdp-neutral-02"></div>
     <span class="min-w-0 truncate text-sm font-medium leading-none">
       {{ (chatMode ? 'askCdpAi.buttonText' : 'shared.appTitle') | translate }}
@@ -15,7 +21,7 @@
     @if (chatMode) {
       <button
         type="button"
-        class="flex h-9 w-9 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+        class="flex h-9 w-9 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
         [matMenuTriggerFor]="aiInfoMenu"
         [attr.aria-label]="'askCdpAi.betaDisclaimer' | translate"
       >
@@ -26,7 +32,7 @@
     } @else if (isOrgPage()) {
       <button
         type="button"
-        class="flex items-center justify-center w-9 h-9 rounded-full border border-cdp-neutral-02 text-cdp-dark hover:bg-cdp-dark hover:text-white hover:border-cdp-dark active:bg-black active:border-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 transition-colors"
+        class="flex items-center justify-center w-9 h-9 rounded-full border border-cdp-neutral-02 text-cdp-dark hover:bg-cdp-dark hover:text-white hover:border-cdp-dark active:bg-black active:border-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 transition-colors"
         (click)="openGlobalSearch()"
         [attr.aria-label]="'homepage.hero.searchOrSelect' | translate"
       >
@@ -38,7 +44,7 @@
     @if (!chatMode) {
       <button
         type="button"
-        class="flex items-center justify-center w-9 h-9 rounded-full border border-cdp-neutral-02 text-cdp-dark hover:bg-cdp-dark hover:text-white hover:border-cdp-dark active:bg-black active:border-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 transition-colors"
+        class="flex items-center justify-center w-9 h-9 rounded-full border border-cdp-neutral-02 text-cdp-dark hover:bg-cdp-dark hover:text-white hover:border-cdp-dark active:bg-black active:border-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 transition-colors"
         [matMenuTriggerFor]="helpMenu"
         [attr.aria-label]="'shared.helpMenu.label' | translate"
       >
@@ -50,7 +56,7 @@
     <button
       type="button"
       data-testid="language-selector"
-      class="flex items-center justify-center w-9 h-9 rounded-full border border-cdp-neutral-02 text-cdp-dark hover:bg-cdp-dark hover:text-white hover:border-cdp-dark active:bg-black active:border-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 transition-colors"
+      class="flex items-center justify-center w-9 h-9 rounded-full border border-cdp-neutral-02 text-cdp-dark hover:bg-cdp-dark hover:text-white hover:border-cdp-dark active:bg-black active:border-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 transition-colors"
       [class.hidden]="chatMode"
       [class.md:flex]="chatMode"
       [matMenuTriggerFor]="languageMenu"
@@ -62,7 +68,7 @@
       <button
         type="button"
         data-testid="ask-ai-header-close"
-        class="flex h-9 w-9 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+        class="flex h-9 w-9 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
         (click)="closeChatMode()"
         [attr.aria-label]="'shared.close' | translate"
       >
@@ -83,7 +89,7 @@
 <mat-menu #helpMenu="matMenu" xPosition="before" [class]="'help-menu-panel'">
   <a
     mat-menu-item
-    href="https://www.cdp.net/en/cdp-adaptation-and-action-explorer"
+    href="https://www.cdpfoundation.net/en/access-data/adaptation-and-action-explorer"
     target="_blank"
     rel="noopener noreferrer"
   >
