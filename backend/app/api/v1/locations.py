@@ -28,20 +28,17 @@ router = APIRouter()
 
 @router.get("/names", response_model=LocationNamesResponse)
 async def get_all_location_names(
-    disclosing_year: int = settings.DEFAULT_DISCLOSING_YEAR,
     location_service: LocationDetailsService = Depends(get_location_details_service),
 ) -> LocationNamesResponse:
-    # TODO: Also get country names
     """Get all location names.
 
     Args:
-        disclosing_year: The year for which to fetch location names.
         location_service: Service dependency used to fetch location details.
 
     Returns:
         A list of location names with organization IDs.
     """
-    locations = await location_service.get_all_location_summaries(disclosing_year)
+    locations = await location_service.get_all_location_summaries()
     return LocationNamesResponse(locations=locations)
 
 

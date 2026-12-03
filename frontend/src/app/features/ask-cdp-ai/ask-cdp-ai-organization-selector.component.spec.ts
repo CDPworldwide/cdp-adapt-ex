@@ -64,6 +64,10 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
     fixture.detectChanges();
   });
 
+  it('loads organization options', () => {
+    expect(locationService.getAllLocationNames).toHaveBeenCalledOnceWith();
+  });
+
   it('moves the active mobile option with ArrowDown and selects it with Enter', () => {
     const selectedOrganizations: LocationSuggestion[][] = [];
     component.selectedOrganizationsChange.subscribe((selection) =>

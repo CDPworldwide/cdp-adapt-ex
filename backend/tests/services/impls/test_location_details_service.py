@@ -796,9 +796,7 @@ class TestGetAllLocationSummaries:
             ),
         ]
 
-        result = await location_details_service.get_all_location_summaries(
-            DEFAULT_DISCLOSING_YEAR
-        )
+        result = await location_details_service.get_all_location_summaries()
 
         assert [summary.id for summary in result] == [31172, 50353]
         assert [summary.name for summary in result] == [
@@ -806,42 +804,38 @@ class TestGetAllLocationSummaries:
             "Distrito Federal, Brasil",
         ]
 
-    async def test_get_all_location_summaries_is_cached_per_disclosing_year(
+    async def test_get_all_location_summaries_is_cached_across_disclosing_years(
         self,
         location_details_service: LocationDetailsService,
         mock_repository: AsyncMock,
+        monkeypatch: pytest.MonkeyPatch,
     ):
-        mock_repository.get_all_location_summaries.side_effect = [
-            [OrganizationSummary(id=1, name="2025", country="Country")],
-            [OrganizationSummary(id=2, name="2024", country="Country")],
+        summaries = [
+            OrganizationSummary(
+                id=1, name="2025", country="Country", disclosing_year=2025
+            ),
+            OrganizationSummary(
+                id=2, name="2024", country="Country", disclosing_year=2024
+            ),
+            OrganizationSummary(id=3, name="No year", country="Country"),
         ]
-
-        result_2025 = await location_details_service.get_all_location_summaries(
-            DEFAULT_DISCLOSING_YEAR
-        )
-        result_2024 = await location_details_service.get_all_location_summaries(2024)
-        repeated_2025 = await location_details_service.get_all_location_summaries(
-            DEFAULT_DISCLOSING_YEAR
+        mock_repository.get_all_location_summaries.return_value = summaries
+        reporting_leaders_by_year = {2025: {1}, 2024: {2}}
+        monkeypatch.setattr(
+            "app.services.impls.location_profile_builder.get_a_list",
+            lambda year: reporting_leaders_by_year[year],
         )
 
-        assert [summary.name for summary in result_2025] == ["2025"]
-        assert [summary.name for summary in result_2024] == ["2024"]
-        assert repeated_2025 is result_2025
-        assert mock_repository.get_all_location_summaries.await_count == 2
+        first_result = await location_details_service.get_all_location_summaries()
+        second_result = await location_details_service.get_all_location_summaries()
 
-    async def test_get_all_location_summaries_evicts_least_recent_year(
-        self,
-        location_details_service: LocationDetailsService,
-        mock_repository: AsyncMock,
-    ):
-        mock_repository.get_all_location_summaries.side_effect = lambda year: [
-            OrganizationSummary(id=year, name=str(year), country="Country")
+        assert second_result is first_result
+        assert [summary.is_reporting_leader for summary in first_result] == [
+            True,
+            True,
+            False,
         ]
-
-        for year in (DEFAULT_DISCLOSING_YEAR, 2024, 2023, 2022):
-            await location_details_service.get_all_location_summaries(year)
-
-        assert set(LocationDetailsService._summaries_cache) == {2024, 2023, 2022}
+        mock_repository.get_all_location_summaries.assert_awaited_once_with()
 
 
 class TestGetAllLocationPins:

@@ -166,14 +166,15 @@ describe('MainSearchComponent', () => {
       summaries.push(summary.jurisdictionCount);
     });
 
-    expect(summaries).toEqual([0]);
-    expect(component.disclosureTrendsYear).toBe(2026);
+    expect(summaries).toEqual([1005]);
+    expect(component.disclosureTrendsYear).toBe(2025);
 
-    TestBed.inject(DisclosingYearService).setDisclosingYear(2025);
+    TestBed.inject(DisclosingYearService).setDisclosingYear(2026);
     fixture.detectChanges();
 
-    expect(summaries).toEqual([0, 1005]);
-    expect(component.disclosureTrendsYear).toBe(2025);
+    expect(summaries).toEqual([1005, 0]);
+    expect(component.disclosureTrendsYear).toBe(2026);
+    expect(mockLocationService.getAllLocationNames).toHaveBeenCalledOnceWith();
   });
 
   it('does not refetch a cleared location when the disclosure year changes', () => {

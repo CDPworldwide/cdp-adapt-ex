@@ -14,7 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, Observable, combineLatest, of, startWith } from 'rxjs';
-import { catchError, distinctUntilChanged, map, switchMap, tap } from 'rxjs/operators';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { SearchService } from '../../features/main-search/search.service';
 import {
   filterLocationSuggestions,
@@ -192,12 +192,9 @@ export class GlobalSearchOverlayComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
     );
 
-    this.disclosingYearService.disclosingYear$
-      .pipe(
-        distinctUntilChanged(),
-        switchMap((year) => this.locationService.getAllLocationNames(year)),
-        takeUntilDestroyed(this.destroyRef),
-      )
+    this.locationService
+      .getAllLocationNames()
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((names) => {
         this.allLocations = names;
         this.defaultSuggestions = [...names]
