@@ -7,7 +7,9 @@ module.exports = {
         'cdp-purple': '#C70FF4',
         'cdp-purple-hover': '#A90CD0',
         'cdp-purple-active': '#8E0AAF',
-        'cdp-pin-city': '#E81647',
+        // Map pins; the legend dots must match them.
+        'cdp-pin-city': '#093247',
+        'cdp-pin-region': '#C70FF4',
         'cdp-dark': '#1B232C',
         'cdp-gray': '#D9D9D9',
         'cdp-border': '#1E1E1E',
