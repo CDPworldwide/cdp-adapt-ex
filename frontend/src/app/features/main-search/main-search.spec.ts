@@ -80,6 +80,7 @@ describe('MainSearchComponent', () => {
       country: 'United Kingdom',
       disclosesToCDP: true,
       isReportingLeader: false,
+      year: 2025,
     },
     {
       organizationId: 102,
@@ -88,6 +89,7 @@ describe('MainSearchComponent', () => {
       country: 'United States',
       disclosesToCDP: false,
       isReportingLeader: false,
+      year: 2025,
     },
     {
       organizationId: 103,
@@ -96,6 +98,7 @@ describe('MainSearchComponent', () => {
       country: 'United States',
       disclosesToCDP: true,
       isReportingLeader: false,
+      year: 2025,
     },
   ];
 
@@ -313,6 +316,7 @@ describe('MainSearchComponent', () => {
           country: 'Mexico',
           disclosesToCDP: true,
           isReportingLeader: false,
+          year: 2025,
         },
         {
           organizationId: 50353,
@@ -321,6 +325,7 @@ describe('MainSearchComponent', () => {
           country: 'Brazil',
           disclosesToCDP: true,
           isReportingLeader: false,
+          year: 2025,
         },
         {
           organizationId: 50354,
@@ -329,6 +334,7 @@ describe('MainSearchComponent', () => {
           country: 'Brazil',
           disclosesToCDP: true,
           isReportingLeader: false,
+          year: 2025,
         },
       ];
       mockLocationService.getAllLocationNames.and.returnValue(of(federalDistrictSuggestions));
@@ -369,6 +375,7 @@ describe('MainSearchComponent', () => {
           country: 'France',
           disclosesToCDP: true,
           isReportingLeader: false,
+          year: 2025,
         },
         {
           organizationId: 202,
@@ -377,6 +384,7 @@ describe('MainSearchComponent', () => {
           country: 'Australia',
           disclosesToCDP: false,
           isReportingLeader: false,
+          year: 2025,
         },
         {
           organizationId: 203,
@@ -385,6 +393,7 @@ describe('MainSearchComponent', () => {
           country: 'Portugal',
           disclosesToCDP: true,
           isReportingLeader: false,
+          year: 2025,
         },
         {
           organizationId: 204,
@@ -393,6 +402,7 @@ describe('MainSearchComponent', () => {
           country: 'Czechia',
           disclosesToCDP: false,
           isReportingLeader: false,
+          year: 2025,
         },
         {
           organizationId: 205,
@@ -401,6 +411,7 @@ describe('MainSearchComponent', () => {
           country: 'United States',
           disclosesToCDP: true,
           isReportingLeader: false,
+          year: 2025,
         },
         {
           organizationId: 206,
@@ -409,6 +420,7 @@ describe('MainSearchComponent', () => {
           country: 'United States',
           disclosesToCDP: true,
           isReportingLeader: false,
+          year: 2025,
         },
       ];
       mockLocationService.getAllLocationNames.and.returnValue(of(manySuggestions));

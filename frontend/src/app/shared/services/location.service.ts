@@ -89,33 +89,33 @@ export class LocationService {
           throw response.error;
         }
 
-        const suggestions = (response.data as LocationNamesResponse).locations.flatMap(
-          (location) => {
-            const locationSummary = location as LocationNameSummary;
+        const suggestions: LocationSuggestion[] = (
+          response.data as LocationNamesResponse
+        ).locations.flatMap((location) => {
+          const locationSummary = location as LocationNameSummary;
 
-            if (!location.name) {
-              return [];
-            }
+          if (!location.name) {
+            return [];
+          }
 
-            return [
-              {
-                organizationId: location.id,
-                slug: buildOrganizationSlugSegment(location.id, location.name, location.country),
-                name: location.name,
-                country: location.country?.trim() || undefined,
-                // `disclosure_status` is "Submitted" if the jurisdiction returned
-                // a questionnaire this cycle, or "Amended" if they updated a
-                // prior submission. Both count as disclosers. Anything else
-                // (including "non-disclosed" or NULL) is treated as a non-discloser.
-                disclosesToCDP: ['Submitted', 'Amended'].includes(
-                  locationSummary.disclosure_status ?? '',
-                ),
-                isReportingLeader: locationSummary.is_reporting_leader ?? false,
-                year: location.disclosing_year ?? 0,
-              },
-            ];
-          },
-        );
+          return [
+            {
+              organizationId: location.id,
+              slug: buildOrganizationSlugSegment(location.id, location.name, location.country),
+              name: location.name,
+              country: location.country?.trim() || undefined,
+              // `disclosure_status` is "Submitted" if the jurisdiction returned
+              // a questionnaire this cycle, or "Amended" if they updated a
+              // prior submission. Both count as disclosers. Anything else
+              // (including "non-disclosed" or NULL) is treated as a non-discloser.
+              disclosesToCDP: ['Submitted', 'Amended'].includes(
+                locationSummary.disclosure_status ?? '',
+              ),
+              isReportingLeader: locationSummary.is_reporting_leader ?? false,
+              year: location.disclosing_year,
+            },
+          ];
+        });
         return this.keepMostRecentLocationPerOrganization(suggestions);
       }),
       catchError((error) => {
@@ -131,7 +131,7 @@ export class LocationService {
     const mostRecentByOrganization = new Map<number, LocationSuggestion>();
     for (const suggestion of suggestions) {
       const current = mostRecentByOrganization.get(suggestion.organizationId);
-      if (!current || (suggestion.year ?? 0) > (current.year ?? 0)) {
+      if (!current || suggestion.year > current.year) {
         mostRecentByOrganization.set(suggestion.organizationId, suggestion);
       }
     }

@@ -787,12 +787,20 @@ class TestGetAllLocationSummaries:
         mock_repository: AsyncMock,
     ):
         mock_repository.get_all_location_summaries.return_value = [
-            OrganizationSummary(id=31172, name="Mexico City", country="Mexico"),
-            OrganizationSummary(id=906800, name="Federal District", country="Mexico"),
+            OrganizationSummary(
+                id=31172, name="Mexico City", country="Mexico", disclosing_year=2025
+            ),
+            OrganizationSummary(
+                id=906800,
+                name="Federal District",
+                country="Mexico",
+                disclosing_year=2025,
+            ),
             OrganizationSummary(
                 id=50353,
                 name="Distrito Federal, Brasil",
                 country="Brazil",
+                disclosing_year=2025,
             ),
         ]
 
@@ -817,7 +825,9 @@ class TestGetAllLocationSummaries:
             OrganizationSummary(
                 id=2, name="2024", country="Country", disclosing_year=2024
             ),
-            OrganizationSummary(id=3, name="No year", country="Country"),
+            OrganizationSummary(
+                id=3, name="Non-leader", country="Country", disclosing_year=2025
+            ),
         ]
         mock_repository.get_all_location_summaries.return_value = summaries
         reporting_leaders_by_year = {2025: {1}, 2024: {2}}

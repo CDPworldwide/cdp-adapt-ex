@@ -37,7 +37,7 @@ class OrganizationSummary(SQLModel):
     name: str | None = None
     country: str | None = None
     population: int | None = None
-    disclosing_year: int | None = None
+    disclosing_year: int
     # "Submitted" if the jurisdiction returned a questionnaire to CDP this
     # cycle, "non-disclosed" otherwise.
     disclosure_status: str | None = None

@@ -512,9 +512,8 @@ class LocationDetailsService:
                     from app.services.impls.location_profile_builder import get_a_list
 
                     for summary in summaries:
-                        summary.is_reporting_leader = (
-                            summary.disclosing_year is not None
-                            and summary.id in get_a_list(summary.disclosing_year)
+                        summary.is_reporting_leader = summary.id in get_a_list(
+                            summary.disclosing_year
                         )
 
                     LocationDetailsService._summaries_cache = summaries
