@@ -5,4 +5,5 @@ export interface LocationSuggestion {
   country?: string;
   disclosesToCDP: boolean;
   isReportingLeader: boolean;
+  year?: number;
 }

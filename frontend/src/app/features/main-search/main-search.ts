@@ -138,12 +138,9 @@ export class MainSearchComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
     );
 
-    this.disclosingYearService.disclosingYear$
-      .pipe(
-        distinctUntilChanged(),
-        switchMap((year) => this.locationService.getAllLocationNames(year)),
-        takeUntilDestroyed(this.destroyRef),
-      )
+    this.locationService
+      .getAllLocationNames()
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (names) => {
           this.allLocations = names;

@@ -498,44 +498,28 @@ class LocationDetailsService:
             fallback_name=str(organization_id),
         )
 
-    async def get_all_location_summaries(
-        self, disclosing_year: int
-    ) -> list[OrganizationSummary]:
-        """Returns organization summaries used by location suggestions."""
-        cache = LocationDetailsService._summaries_cache
-        if cache is None:
-            cache = OrderedDict()
-            LocationDetailsService._summaries_cache = cache
+    async def get_all_location_summaries(self) -> list[OrganizationSummary]:
+        """Return all location summaries across all disclosing years."""
+        if LocationDetailsService._summaries_cache is None:
+            async with LocationDetailsService._summaries_cache_lock:
+                if LocationDetailsService._summaries_cache is None:
+                    summaries = await self.repository.get_all_location_summaries()
+                    summaries = [
+                        summary
+                        for summary in summaries
+                        if summary.id != STALE_MEXICO_FEDERAL_DISTRICT_ORG_ID
+                    ]
+                    from app.services.impls.location_profile_builder import get_a_list
 
-        if disclosing_year in cache:
-            cache.move_to_end(disclosing_year)
-            return cache[disclosing_year]
+                    for summary in summaries:
+                        summary.is_reporting_leader = (
+                            summary.disclosing_year is not None
+                            and summary.id in get_a_list(summary.disclosing_year)
+                        )
 
-        async with LocationDetailsService._summaries_cache_lock:
-            if disclosing_year in cache:
-                cache.move_to_end(disclosing_year)
-                return cache[disclosing_year]
+                    LocationDetailsService._summaries_cache = summaries
 
-            summaries = await self.repository.get_all_location_summaries(
-                disclosing_year
-            )
-            summaries = [
-                summary
-                for summary in summaries
-                if summary.id != STALE_MEXICO_FEDERAL_DISTRICT_ORG_ID
-            ]
-            from app.services.impls.location_profile_builder import get_a_list
-
-            reporting_leaders = get_a_list(disclosing_year)
-            for summary in summaries:
-                summary.is_reporting_leader = summary.id in reporting_leaders
-
-            cache[disclosing_year] = summaries
-            cache.move_to_end(disclosing_year)
-            while len(cache) > settings.MAX_YEAR_CACHE_ENTRIES:
-                cache.popitem(last=False)
-
-        return cache[disclosing_year]
+        return LocationDetailsService._summaries_cache
 
     async def get_location_seo_summaries(self) -> list[LocationSeoSummary]:
         """Returns lightweight organization summaries used for SEO artifacts."""

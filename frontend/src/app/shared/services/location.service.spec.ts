@@ -1,15 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { LocationService } from './location.service';
 import type { LocationProfile } from '@pac-api/client';
 import { LanguageService } from './language.service';
 
-/**
- * LocationService Unit Tests
- *
- * Note: These tests verify the service structure and basic behavior.
- * The actual API calls are tested through integration tests since
- * the @pac-api/client uses ES modules that are difficult to mock.
- */
+/** LocationService unit tests. */
 describe('LocationService', () => {
   let service: LocationService;
 
@@ -91,6 +86,34 @@ describe('LocationService', () => {
   it('should accept a location name and disclosing year', () => {
     expect(() => service.getLocation('Minas Gerais', 2025)).not.toThrow();
     expect(() => service.getLocation('São Paulo', 2025)).not.toThrow();
+  });
+
+  it('returns only the most recent location suggestion for each organization', async () => {
+    const response = new Response(
+      JSON.stringify({
+        locations: [
+          { id: 1, name: 'Old name', disclosing_year: 2022 },
+          { id: 2, name: 'Another org', disclosing_year: 2024 },
+          { id: 1, name: 'Current name', disclosing_year: 2025 },
+          { id: 1, name: 'Middle name', disclosing_year: 2023 },
+        ],
+      }),
+      { headers: { 'Content-Type': 'application/json' } },
+    );
+    spyOn(globalThis, 'fetch').and.resolveTo(response);
+
+    const suggestions = await firstValueFrom(service.getAllLocationNames());
+
+    expect(
+      suggestions.map(({ organizationId, name, year }) => ({
+        organizationId,
+        name,
+        year,
+      })),
+    ).toEqual([
+      { organizationId: 1, name: 'Current name', year: 2025 },
+      { organizationId: 2, name: 'Another org', year: 2024 },
+    ]);
   });
 
   describe('getLocation error handling', () => {

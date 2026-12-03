@@ -202,6 +202,7 @@ class LocationDetailsRepository:
                 DimCentral.disclosing_organization,
                 DimCentral.discloser_country_or_area,
                 DimCentral.current_pop,
+                DimCentral.disclosing_year,
             ).where(
                 DimCentral.disclosing_year == disclosing_year,
                 func.lower(DimCentral.disclosing_organization)
@@ -217,21 +218,17 @@ class LocationDetailsRepository:
                     name=row.disclosing_organization,
                     country=row.discloser_country_or_area,
                     population=row.current_pop,
+                    disclosing_year=row.disclosing_year,
                 )
                 for row in results
             ]
 
-    async def get_all_location_summaries(
-        self, disclosing_year: int
-    ) -> List[OrganizationSummary]:
-        """Return all organizations with their IDs and names.
+    async def get_all_location_summaries(self) -> List[OrganizationSummary]:
+        """Return organization summaries across all disclosure years.
 
         Includes Public disclosers, Non-Public disclosers, and non-disclosers
         (who have an empty `public_status` as of May 7, schema to be updated later). The search bar surfaces all three
-        buckets.
-
-        Args:
-            disclosing_year: The year the information was disclosed.
+        buckets. Each summary includes the disclosure year of its source row.
 
         Returns:
             A list of `OrganizationSummary` objects used for search suggestions.
@@ -244,9 +241,9 @@ class LocationDetailsRepository:
                     DimCentral.discloser_country_or_area,
                     DimCentral.current_pop,
                     DimCentral.disclosure_status,
+                    DimCentral.disclosing_year,
                 )
                 .where(
-                    DimCentral.disclosing_year == disclosing_year,
                     DimCentral.has_geometry,
                     DimCentral.cdp_disclosing_org_number
                     != STALE_MEXICO_FEDERAL_DISTRICT_ORG_ID,
@@ -261,6 +258,7 @@ class LocationDetailsRepository:
                     country=row.discloser_country_or_area,
                     population=row.current_pop,
                     disclosure_status=row.disclosure_status,
+                    disclosing_year=row.disclosing_year,
                 )
                 for row in results
                 if row.disclosing_organization

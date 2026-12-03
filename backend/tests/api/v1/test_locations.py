@@ -294,16 +294,9 @@ async def test_get_location_by_org_id_not_found(client, mock_location_details_se
     app.dependency_overrides.clear()
 
 
-@pytest.mark.parametrize(
-    ("query", "expected_year"),
-    [
-        ("", DEFAULT_DISCLOSING_YEAR),
-        ("?disclosing_year=2024", 2024),
-    ],
-)
 @pytest.mark.asyncio
 async def test_get_all_location_names_returns_organization_summaries(
-    client, mock_location_details_service, query, expected_year
+    client, mock_location_details_service
 ):
     expected_locations = [
         OrganizationSummary(
@@ -327,15 +320,13 @@ async def test_get_all_location_names_returns_organization_summaries(
         lambda: mock_location_details_service
     )
 
-    response = await client.get(f"/api/v1/locations/names{query}")
+    response = await client.get("/api/v1/locations/names")
 
     assert response.status_code == 200
     assert response.json()["locations"] == [
         location.model_dump(by_alias=True) for location in expected_locations
     ]
-    mock_location_details_service.get_all_location_summaries.assert_called_once_with(
-        expected_year
-    )
+    mock_location_details_service.get_all_location_summaries.assert_awaited_once_with()
     app.dependency_overrides.clear()
 
 
