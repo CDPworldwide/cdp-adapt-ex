@@ -26,7 +26,6 @@ import { CdpLogoIconComponent, WarningIconComponent } from '../../shared/icons';
 import { LocationService } from '../../shared/services/location.service';
 import { LocationSuggestion } from '../../shared/services/location-suggestion';
 import { GlobalSearchService } from './global-search.service';
-import { DisclosingYearService } from '../../shared/services/disclosing-year.service';
 
 @Component({
   selector: 'app-global-search-overlay',
@@ -168,7 +167,6 @@ export class GlobalSearchOverlayComponent implements OnInit {
   private readonly posthog = inject(AnalyticsService);
   private readonly router = inject(Router);
   private readonly searchService = inject(SearchService);
-  private readonly disclosingYearService = inject(DisclosingYearService);
 
   @ViewChild('searchInput') private searchInputRef?: ElementRef<HTMLInputElement>;
 
@@ -327,7 +325,7 @@ export class GlobalSearchOverlayComponent implements OnInit {
     }
 
     this.searchService
-      .searchLocation(trimmedQuery, this.disclosingYearService.disclosingYear)
+      .searchLocation(trimmedQuery)
       .pipe(
         switchMap((data) => {
           this.posthog.capture('search_location_selected', {
@@ -337,7 +335,7 @@ export class GlobalSearchOverlayComponent implements OnInit {
             source: 'global_search',
             query_length: trimmedQuery.length,
           });
-          this.openLocation(data.organizationId);
+          this.openLocation(data.organizationId, data.disclosureYear);
           return of(data);
         }),
         catchError(() => of(null)),
@@ -352,9 +350,16 @@ export class GlobalSearchOverlayComponent implements OnInit {
     });
   }
 
-  private openLocation(organizationId: number): void {
+  private openLocation(organizationId: number, disclosingYear?: number): void {
     this.close();
-    this.router.navigate(['/org', organizationId]);
+    if (disclosingYear === undefined) {
+      this.router.navigate(['/org', organizationId]);
+      return;
+    }
+
+    this.router.navigate(['/org', organizationId], {
+      queryParams: { disclosing_year: disclosingYear },
+    });
   }
 
   private filterLocations(value: string, locations: LocationSuggestion[]): LocationSuggestion[] {

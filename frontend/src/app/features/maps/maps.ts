@@ -14,11 +14,10 @@ import { MapSelectionService } from '../main-search/map-selection.service';
 import { LocationPinsService } from './location-pins.service';
 import { OrgTypeEnum } from '@pac-api/client';
 import type { LocationPin } from '@pac-api/client';
-import { distinctUntilChanged, Subscription, switchMap } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { GoogleMapsLoaderService } from 'src/app/shared/services/google-maps-loader.service';
 import { AnalyticsService } from '../../core/analytics/analytics.service';
 import { pinProperties } from '../../core/analytics/analytics-events';
-import { DisclosingYearService } from 'src/app/shared/services/disclosing-year.service';
 
 // Circle-on-stick pin shape (a filled disc with a vertical bar trailing
 // downward). Single fill — the selected variant uses a darker shade.
@@ -57,7 +56,7 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
   @ViewChild('map', { static: true }) mapElementRef!: ElementRef;
   private googleMap!: google.maps.Map;
   private markers: Map<
-    string,
+    number,
     { marker: google.maps.marker.AdvancedMarkerElement; orgType: OrgTypeEnum }
   > = new Map();
   private allPins: LocationPin[] = [];
@@ -73,7 +72,6 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
   constructor(
     private mapSelectionService: MapSelectionService,
     private locationPinsService: LocationPinsService,
-    private disclosingYearService: DisclosingYearService,
     private ngZone: NgZone,
     private googleMapsLoader: GoogleMapsLoaderService,
     private posthog: AnalyticsService,
@@ -87,46 +85,44 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
         // Load pins first so the map can boot at the fitted zoom level instead
         // of animating in from a wider initial view.
         this.subscriptions.push(
-          this.disclosingYearService.disclosingYear$
-            .pipe(
-              distinctUntilChanged(),
-              switchMap((year) => this.locationPinsService.getAllLocationPins(year)),
-            )
-            .subscribe({
-              next: (pins) => {
-                this.clearMarkers();
+          this.locationPinsService.getAllLocationPins().subscribe({
+            next: (pins) => {
+              this.clearMarkers();
 
-                this.allPins = pins;
+              this.allPins = pins;
 
-                const selectedLocation = this.mapSelectionService.getSelectedLocation();
-                if (selectedLocation && !pins.some((pin) => pin.name === selectedLocation.name)) {
-                  this.mapSelectionService.clearSelection();
-                }
+              const selectedLocation = this.mapSelectionService.getSelectedLocation();
+              if (
+                selectedLocation &&
+                !pins.some((pin) => pin.organizationId === selectedLocation.organizationId)
+              ) {
+                this.mapSelectionService.clearSelection();
+              }
 
-                if (!this.googleMap) {
-                  this.initMap(pins);
-                } else {
-                  const { center, zoom } = this.computeFit(pins, this.isDesktop());
-                  this.defaultCenter = center;
-                  this.defaultZoom = zoom;
-                  this.googleMap.setOptions({ minZoom: zoom });
-                  this.googleMap.setCenter(center);
-                  this.googleMap.setZoom(zoom);
-                }
+              if (!this.googleMap) {
+                this.initMap(pins);
+              } else {
+                const { center, zoom } = this.computeFit(pins, this.isDesktop());
+                this.defaultCenter = center;
+                this.defaultZoom = zoom;
+                this.googleMap.setOptions({ minZoom: zoom });
+                this.googleMap.setCenter(center);
+                this.googleMap.setZoom(zoom);
+              }
 
-                pins.forEach((location) => this.addPin(location));
-                this.applyCategoryFilter();
-              },
-              error: (err) => {
-                console.error('Failed to load location pins:', err);
-                this.clearMarkers();
-                this.allPins = [];
+              pins.forEach((location) => this.addPin(location));
+              this.applyCategoryFilter();
+            },
+            error: (err) => {
+              console.error('Failed to load location pins:', err);
+              this.clearMarkers();
+              this.allPins = [];
 
-                if (!this.googleMap) {
-                  this.initMap([]);
-                }
-              },
-            }),
+              if (!this.googleMap) {
+                this.initMap([]);
+              }
+            },
+          }),
         );
       }),
     );
@@ -253,7 +249,8 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
   }
 
   private addPin(location: LocationPin): void {
-    const isSelected = this.mapSelectionService.getSelectedLocation()?.name === location.name;
+    const isSelected =
+      this.mapSelectionService.getSelectedLocation()?.organizationId === location.organizationId;
     const orgType = location.orgType ?? OrgTypeEnum.CITY;
     const { iconUrl, width, height, zIndex } = this.getPinStyle(orgType, isSelected);
 
@@ -270,7 +267,7 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
       content: pinIcon,
     });
 
-    this.markers.set(location.name, { marker, orgType });
+    this.markers.set(location.organizationId, { marker, orgType });
 
     let lastHandledClickAt = 0;
     const handlePinClick = () => {
@@ -419,8 +416,8 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
   }
 
   private updateMarkerIcons(selectedLocation: LocationPin | null): void {
-    this.markers.forEach((markerData, locationName) => {
-      const isSelected = selectedLocation?.name === locationName;
+    this.markers.forEach((markerData, organizationId) => {
+      const isSelected = selectedLocation?.organizationId === organizationId;
       const { iconUrl, width, height, zIndex } = this.getPinStyle(markerData.orgType, isSelected);
 
       const pinIcon = markerData.marker.content as HTMLImageElement;

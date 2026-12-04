@@ -81,7 +81,7 @@ export class CityDetailPageComponent implements OnInit {
 
       this.loadLocationByOrganizationId(
         this.loadedOrganizationId,
-        this.disclosingYearService.disclosingYear,
+        this.loadedDisclosingYear ?? this.disclosingYearService.disclosingYear,
       );
     });
   }
@@ -102,6 +102,9 @@ export class CityDetailPageComponent implements OnInit {
     ])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([params, queryParams, data, disclosingYear]) => {
+        const queryYear = Number(queryParams.get('disclosing_year'));
+        const selectedYear =
+          Number.isSafeInteger(queryYear) && queryYear > 0 ? queryYear : disclosingYear;
         const organizationSegment = params.get('organizationSlug') ?? params.get('organizationId');
         const organizationId = extractOrganizationIdFromRouteSegment(organizationSegment);
         this.organizationRouteSegment = organizationSegment;
@@ -119,10 +122,10 @@ export class CityDetailPageComponent implements OnInit {
 
         if (
           this.loadedOrganizationId !== organizationId ||
-          this.loadedDisclosingYear !== disclosingYear
+          this.loadedDisclosingYear !== selectedYear
         ) {
           this.loadedOrganizationId = organizationId;
-          this.loadLocationByOrganizationId(organizationId, disclosingYear);
+          this.loadLocationByOrganizationId(organizationId, selectedYear);
           return;
         }
 
@@ -148,7 +151,9 @@ export class CityDetailPageComponent implements OnInit {
       return;
     }
 
-    this.router.navigate(['/org', organizationRouteSegment, tab]);
+    this.router.navigate(['/org', organizationRouteSegment, tab], {
+      queryParamsHandling: 'preserve',
+    });
   }
 
   openAiPanel(): void {

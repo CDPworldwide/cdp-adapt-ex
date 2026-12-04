@@ -53,6 +53,7 @@ describe('CityDetailPageComponent', () => {
   let routeParamMap$: BehaviorSubject<any>;
   let routeQueryParamMap$: BehaviorSubject<any>;
   let routeData$: BehaviorSubject<any>;
+  let disclosingYear$: BehaviorSubject<number>;
   let matchMediaList: MediaQueryList;
 
   const MOCK_LOCATION_DATA = {
@@ -91,6 +92,7 @@ describe('CityDetailPageComponent', () => {
       convertToParamMap({ organizationSlug: '867355-junagadh-india' }),
     );
     routeQueryParamMap$ = new BehaviorSubject(convertToParamMap({}));
+    disclosingYear$ = new BehaviorSubject(2026);
     matchMediaList = {
       matches: true,
       media: '(max-width: 1023px)',
@@ -148,7 +150,7 @@ describe('CityDetailPageComponent', () => {
         {
           provide: DisclosingYearService,
           useValue: {
-            disclosingYear$: new BehaviorSubject<number>(2026).asObservable(),
+            disclosingYear$: disclosingYear$.asObservable(),
             disclosingYear: 2026,
           },
         },
@@ -284,16 +286,51 @@ describe('CityDetailPageComponent', () => {
   it('navigates when tabs change', () => {
     component.onTabChange('actions');
 
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '867355-junagadh-india', 'actions']);
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '867355-junagadh-india', 'actions'], {
+      queryParamsHandling: 'preserve',
+    });
+  });
+
+  it('uses the disclosure year from the route and preserves it when changing tabs', () => {
+    mockLocationService.getLocationByOrganizationId.calls.reset();
+    routeQueryParamMap$.next(convertToParamMap({ disclosing_year: '2024' }));
+    fixture.detectChanges();
+
+    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledOnceWith(
+      '867355',
+      2024,
+    );
+
+    disclosingYear$.next(2026);
+    fixture.detectChanges();
+    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledTimes(1);
+
+    TestBed.inject(LanguageService).switchLanguage('es');
+    fixture.detectChanges();
+    expect(mockLocationService.getLocationByOrganizationId.calls.mostRecent().args).toEqual([
+      '867355',
+      2024,
+    ]);
+
+    mockRouter.navigate.calls.reset();
+    component.onTabChange('actions');
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '867355-junagadh-india', 'actions'], {
+      queryParamsHandling: 'preserve',
+    });
   });
 
   it('canonicalizes legacy numeric org routes after loading location details', () => {
     mockRouter.navigate.calls.reset();
+    mockLocationService.getLocationByOrganizationId.calls.reset();
+    routeQueryParamMap$.next(convertToParamMap({ disclosing_year: '2024' }));
 
     routeParamMap$.next(convertToParamMap({ organizationSlug: '867355', tab: 'hazards' }));
     fixture.detectChanges();
 
-    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledWith('867355', 2026);
+    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledOnceWith(
+      '867355',
+      2024,
+    );
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '867355-junagadh-india', 'hazards'], {
       replaceUrl: true,
       queryParamsHandling: 'preserve',
