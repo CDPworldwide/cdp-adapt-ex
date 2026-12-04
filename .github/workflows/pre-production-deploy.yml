@@ -1,7 +1,7 @@
 name: Pre-production Deploy
 
-# Deploys develop to the pre environment (backend, then frontend) against a copy of prod's data.
-# No migrations run here: the code reads the CSTAR_2025_* tables as restored from prod.
+# Deploys develop to the pre environment against a copy of prod's data:
+# migrates aae-pre, then deploys backend and frontend.
 on:
   push:
     branches: [develop]
@@ -24,6 +24,7 @@ env:
   CLOUD_SQL_REGION: us-east1
   SERVICE_NAME_BACKEND: cdp-server-pre
   SERVICE_NAME_FRONTEND: frontend-pre
+  MIGRATE_JOB: cdp-migrate-pre
 
 jobs:
   deploy-backend:
@@ -68,6 +69,28 @@ jobs:
           docker build -t $IMAGE_TAG -t $IMAGE_LATEST .
           docker push $IMAGE_TAG
           docker push $IMAGE_LATEST
+
+      # Migrations run before the deploy so the new code never sees an old schema.
+      - name: Run database migrations (Cloud Run Job)
+        env:
+          IMAGE: ${{ env.ARTIFACT_REGISTRY }}/${{ env.PROJECT_ID }}/cdp/${{ env.SERVICE_NAME_BACKEND }}:${{ github.sha }}
+        run: |
+          gcloud run jobs deploy "$MIGRATE_JOB" \
+            --image "$IMAGE" \
+            --region "$REGION" \
+            --set-cloudsql-instances "$PROJECT_ID:$CLOUD_SQL_REGION:$CLOUD_SQL_INSTANCE" \
+            --set-secrets "POSTGRES_HOST=${ENVIRONMENT}-POSTGRES_HOST:latest,POSTGRES_DB=${ENVIRONMENT}-POSTGRES_DB:latest,POSTGRES_USER=${ENVIRONMENT}-POSTGRES_USER:latest,POSTGRES_PASSWORD=${ENVIRONMENT}-POSTGRES_PASSWORD:latest" \
+            --set-env-vars "APP_ENV=production,POSTGRES_PORT=5432" \
+            --command alembic \
+            --args upgrade,head \
+            --max-retries 0 \
+            --task-timeout 20m \
+            --memory 1Gi \
+            --labels "environment=${ENVIRONMENT},component=backend-migrations,managed-by=github-actions,commit-sha=${{ github.sha }}" \
+            --quiet
+
+          # --wait blocks until the run finishes and exits non-zero if it fails.
+          gcloud run jobs execute "$MIGRATE_JOB" --region "$REGION" --wait
 
       - name: Deploy backend to Cloud Run
         uses: google-github-actions/deploy-cloudrun@v2
