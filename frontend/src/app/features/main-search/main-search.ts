@@ -14,7 +14,7 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, Observable, combineLatest, map, of, startWith } from 'rxjs';
-import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
+import { catchError, switchMap, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { SearchService, LocationData } from './search.service';
 import { LocationService } from '../../shared/services/location.service';
@@ -36,7 +36,7 @@ import type { DisclosureTrendsSummary } from '../location-card/disclosure-trends
 import { Footer } from '../../core/footer/footer';
 import { AnalyticsService } from '../../core/analytics/analytics.service';
 import { buildOrganizationSlugSegment } from '../../shared/utils/org-slug.util';
-import { DisclosingYearService } from 'src/app/shared/services/disclosing-year.service';
+import { environment } from '@env/environment';
 
 type LocationRouteTarget = {
   organizationId: number;
@@ -88,7 +88,7 @@ export class MainSearchComponent implements OnInit {
   selectedLocationData: LocationData | null = null;
   isLoadingHazardData = false;
 
-  disclosureTrendsYear!: number;
+  disclosureTrendsYear = environment.disclosureTrendsSummaryYear;
   disclosureTrendsSummary!: Observable<DisclosureTrendsSummary>;
   totalHazardsCount = 0;
   disclosedActionsCount = 0;
@@ -100,7 +100,6 @@ export class MainSearchComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   constructor(
-    private disclosingYearService: DisclosingYearService,
     private searchService: SearchService,
     private locationService: LocationService,
     private mapSelectionService: MapSelectionService,
@@ -110,12 +109,8 @@ export class MainSearchComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.disclosureTrendsSummary = this.disclosingYearService.disclosingYear$.pipe(
-      distinctUntilChanged(),
-      tap((year) => {
-        this.disclosureTrendsYear = year;
-      }),
-      switchMap((year) => this.disclosureTrendsStatsService.getSummary(year)),
+    this.disclosureTrendsSummary = this.disclosureTrendsStatsService.getSummary(
+      this.disclosureTrendsYear,
     );
 
     this.filteredLocations = combineLatest([
