@@ -46,7 +46,7 @@ cdp-adapt-ex/
 └── Makefile           # Project automation (install, test, lint)
 ```
 
-The Cities, States and Regions 2025 data pipeline (notebook -> BQ -> Cloud SQL) is documented in [`docs/data_pipeline.md`](docs/data_pipeline.md), which covers the four pipeline stages and the CloudSQL migration.
+The Cities, States and Regions data pipeline (notebook -> BQ -> Cloud SQL) is documented in [`docs/data_pipeline.md`](docs/data_pipeline.md), which covers the four pipeline stages and the CloudSQL migration.
 
 ### Infrastructure & Cloud Architecture
 

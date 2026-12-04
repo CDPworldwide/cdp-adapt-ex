@@ -88,7 +88,7 @@ export class MainSearchComponent implements OnInit {
   selectedLocationData: LocationData | null = null;
   isLoadingHazardData = false;
 
-  readonly disclosureTrendsYear = 2025;
+  disclosureTrendsYear!: number;
   disclosureTrendsSummary!: Observable<DisclosureTrendsSummary>;
   totalHazardsCount = 0;
   disclosedActionsCount = 0;
@@ -110,8 +110,12 @@ export class MainSearchComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.disclosureTrendsSummary = this.disclosureTrendsStatsService.getSummary(
-      this.disclosureTrendsYear,
+    this.disclosureTrendsSummary = this.disclosingYearService.disclosingYear$.pipe(
+      distinctUntilChanged(),
+      tap((year) => {
+        this.disclosureTrendsYear = year;
+      }),
+      switchMap((year) => this.disclosureTrendsStatsService.getSummary(year)),
     );
 
     this.filteredLocations = combineLatest([
