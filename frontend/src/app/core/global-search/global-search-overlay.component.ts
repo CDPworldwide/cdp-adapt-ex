@@ -320,7 +320,7 @@ export class GlobalSearchOverlayComponent implements OnInit {
         query_length: trimmedQuery.length,
         result_rank: resultRank || undefined,
       });
-      this.openLocation(selectedLocation.organizationId);
+      this.openLocation(selectedLocation.organizationId, selectedLocation.year);
       return;
     }
 
@@ -350,13 +350,8 @@ export class GlobalSearchOverlayComponent implements OnInit {
     });
   }
 
-  private openLocation(organizationId: number, disclosingYear?: number): void {
+  private openLocation(organizationId: number, disclosingYear: number): void {
     this.close();
-    if (disclosingYear === undefined) {
-      this.router.navigate(['/org', organizationId]);
-      return;
-    }
-
     this.router.navigate(['/org', organizationId], {
       queryParams: { disclosing_year: disclosingYear },
     });

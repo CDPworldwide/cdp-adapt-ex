@@ -770,6 +770,47 @@ class TestGetLocationDetailsByOrgId:
             DEFAULT_DISCLOSING_YEAR, 72990
         )
 
+    async def test_get_location_by_org_id_uses_latest_year_when_omitted(
+        self,
+        location_details_service: LocationDetailsService,
+        mock_repository: AsyncMock,
+    ):
+        mock_repository.get_latest_org_by_id.return_value = OrganizationSummary(
+            id=72990,
+            name="Vestland County",
+            country="Norway",
+            population=None,
+            disclosing_year=2025,
+        )
+        mock_repository.get_metadata.return_value = build_mock_metadata(
+            cdp_disclosing_org_number=72990,
+            disclosing_organization="Vestland County",
+            disclosing_year=2025,
+            public_status=None,
+        )
+
+        result = await location_details_service.get_location_details_by_org_id(
+            None, 72990
+        )
+
+        assert result.organization_id == 72990
+        assert result.disclosure_year == 2025
+        mock_repository.get_latest_org_by_id.assert_awaited_once_with(72990)
+        mock_repository.has_organization.assert_not_awaited()
+
+    async def test_get_location_by_org_id_raises_when_no_latest_record(
+        self,
+        location_details_service: LocationDetailsService,
+        mock_repository: AsyncMock,
+    ):
+        mock_repository.get_latest_org_by_id.return_value = None
+
+        with pytest.raises(CityNotFoundException) as exc_info:
+            await location_details_service.get_location_details_by_org_id(None, 999999)
+
+        assert exc_info.value.city_name == "999999"
+        mock_repository.get_metadata.assert_not_awaited()
+
     async def test_get_location_by_org_id_raises_when_org_missing(
         self,
         location_details_service: LocationDetailsService,

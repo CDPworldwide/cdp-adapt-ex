@@ -515,7 +515,9 @@ describe('MainSearchComponent', () => {
       component.onSearchKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
       component.onSearchKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom']);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
+        queryParams: { disclosing_year: 2025 },
+      });
     });
 
     it('should select the first visible suggestion when Enter is pressed without an active suggestion', () => {
@@ -524,7 +526,9 @@ describe('MainSearchComponent', () => {
 
       component.onSearchKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom']);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
+        queryParams: { disclosing_year: 2025 },
+      });
     });
   });
 
@@ -602,13 +606,17 @@ describe('MainSearchComponent', () => {
 
       component.onSearch();
 
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom']);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
+        queryParams: { disclosing_year: 2025 },
+      });
     });
 
     it('should navigate to org route when selecting autocomplete suggestion', () => {
       component.onSearch('Los Angeles');
 
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '102-los-angeles-united-states']);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '102-los-angeles-united-states'], {
+        queryParams: { disclosing_year: 2025 },
+      });
     });
 
     it('opens the search overlay when openSearchOverlay is called', () => {

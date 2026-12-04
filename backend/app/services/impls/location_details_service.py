@@ -486,9 +486,18 @@ class LocationDetailsService:
         )
 
     async def get_location_details_by_org_id(
-        self, disclosing_year: int, organization_id: int
+        self, disclosing_year: int | None, organization_id: int
     ) -> LocationProfile:
-        if not await self.repository.has_organization(disclosing_year, organization_id):
+        if disclosing_year is None:
+            latest_organization = await self.repository.get_latest_org_by_id(
+                organization_id
+            )
+            if latest_organization is None:
+                raise CityNotFoundException(str(organization_id))
+            disclosing_year = latest_organization.disclosing_year
+        elif not await self.repository.has_organization(
+            disclosing_year, organization_id
+        ):
             raise CityNotFoundException(str(organization_id))
 
         return await self._build_location_profile(
