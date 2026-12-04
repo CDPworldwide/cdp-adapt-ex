@@ -5,7 +5,6 @@ import { MainSearchComponent } from './main-search';
 import { SearchService } from './search.service';
 import { MapSelectionService } from './map-selection.service';
 import { LocationService } from '../../shared/services/location.service';
-import { DisclosingYearService } from '../../shared/services/disclosing-year.service';
 import { environment } from '@env/environment';
 import { STATIC_DISCLOSURE_TRENDS } from '../location-card/disclosure-trends/disclosure-trends.stats';
 import { TranslateModule, TranslateLoader, TranslateService } from '@ngx-translate/core';
@@ -179,10 +178,9 @@ describe('MainSearchComponent', () => {
     expect(summary).toEqual(expectedSummary);
   });
 
-  it('loads map pin details by ID and pin year, independent of the selected year', () => {
+  it('loads map pin details by ID and pin year', () => {
     mockSearchService.searchLocationByOrganizationId.and.returnValue(of(MOCK_LOCATION_DATA));
     const mapSelectionService = TestBed.inject(MapSelectionService);
-    const disclosingYearService = TestBed.inject(DisclosingYearService);
 
     mapSelectionService.selectLocation({
       organizationId: 101,
@@ -198,8 +196,6 @@ describe('MainSearchComponent', () => {
     expect(component.selectedLocationData).toBeNull();
     expect(component.isLoadingHazardData).toBeFalse();
     expect(component.totalHazardsCount).toBe(0);
-
-    disclosingYearService.setDisclosingYear(2026);
 
     expect(mockSearchService.searchLocationByOrganizationId).toHaveBeenCalledTimes(1);
     expect(mockSearchService.searchLocation).not.toHaveBeenCalled();

@@ -134,7 +134,6 @@ class Settings:
             "DESCRIPTION",
             "CDP climate data platform webapp",
         )
-        self.DEFAULT_DISCLOSING_YEAR = int(os.getenv("DEFAULT_DISCLOSING_YEAR", "2026"))
         self.API_V1_STR = os.getenv("API_V1_STR", "/api/v1")
         self.DEBUG = os.getenv("DEBUG", "false").lower() in ("true", "1", "t", "yes")
         self.SKIP_DATABASE_INIT = os.getenv("SKIP_DATABASE_INIT", "false").lower() in (
