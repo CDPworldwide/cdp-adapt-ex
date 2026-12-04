@@ -28,16 +28,13 @@ export class LocationService {
   private client = createApiClient();
   private languageService = inject(LanguageService);
 
-  getLocation(locationName: string, disclosingYear: number): Observable<LocationProfile> {
+  getLocation(locationName: string): Observable<LocationProfile> {
     return from(
       getLocationApiV1LocationsLocationNameGet({
         client: this.client,
         path: { location_name: locationName },
-        query: {
-          ...this.locationTranslationQuery(),
-          disclosing_year: disclosingYear,
-        },
-      } as unknown as Parameters<typeof getLocationApiV1LocationsLocationNameGet>[0]),
+        query: this.locationTranslationQuery(),
+      }),
     ).pipe(
       map((response) => {
         const result = response as { data?: LocationResponse; error?: unknown };

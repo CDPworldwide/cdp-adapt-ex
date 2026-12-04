@@ -99,19 +99,17 @@ async def get_location_by_org_id(
 
 @router.get("/pins", response_model=LocationPinsResponse)
 async def get_all_location_pins(
-    disclosing_year: int = settings.DEFAULT_DISCLOSING_YEAR,
     location_service: LocationDetailsService = Depends(get_location_details_service),
 ) -> LocationPinsResponse:
     """Get all location pins with their coordinates.
 
     Args:
-        disclosing_year: The year for which to fetch location pins.
         location_service: Service dependency used to fetch location details.
 
     Returns:
         A list of all eligible location pins.
     """
-    pins = await location_service.get_all_location_pins(disclosing_year)
+    pins = await location_service.get_all_location_pins()
     return LocationPinsResponse(pins=pins)
 
 
@@ -155,18 +153,16 @@ async def get_all_location_pins(
 )
 async def get_location(
     location_name: str,
-    disclosing_year: int = settings.DEFAULT_DISCLOSING_YEAR,
     location_service: LocationDetailsService = Depends(get_location_details_service),
     profile_translation_service: LocationProfileTranslationService = Depends(
         get_location_profile_translation_service
     ),
     target_language: str = "en",
 ) -> LocationResponse:
-    """Get location details by name.
+    """Get the latest eligible location details matching a name.
 
     Args:
-        location_name: The unique name of the location to retrieve.
-        disclosing_year: The year the information was disclosed.
+        location_name: A current or historical name of the location to retrieve.
         location_service: Service dependency used to fetch location details.
 
     Returns:
@@ -178,7 +174,6 @@ async def get_location(
 
     try:
         location = await location_service.get_eligible_location_details_by_name(
-            disclosing_year=disclosing_year,
             city_name=location_name,
         )
     except CityNotFoundException as e:

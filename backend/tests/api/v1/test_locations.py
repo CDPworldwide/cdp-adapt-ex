@@ -30,16 +30,7 @@ def mock_location_details_service():
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    ("query", "expected_year"),
-    [
-        ("", DEFAULT_DISCLOSING_YEAR),
-        ("?disclosing_year=2024", 2024),
-    ],
-)
-async def test_get_location_success(
-    client, mock_location_details_service, query, expected_year
-):
+async def test_get_location_success(client, mock_location_details_service):
     # Arrange
     expected_location = LocationProfile(
         organization_id=101,
@@ -64,13 +55,12 @@ async def test_get_location_success(
     )
 
     # Act
-    response = await client.get(f"/api/v1/locations/London{query}")
+    response = await client.get("/api/v1/locations/London")
 
     # Assert
     assert response.status_code == 200
     assert response.json()["location"] == expected_location.model_dump(by_alias=True)
     mock_location_details_service.get_eligible_location_details_by_name.assert_called_once_with(
-        disclosing_year=expected_year,
         city_name="London",
     )
     app.dependency_overrides.clear()
@@ -94,9 +84,25 @@ async def test_get_location_not_found(client, mock_location_details_service):
     assert response.status_code == 404
     assert response.json() == {"detail": "City not found: NonExistentLocation"}
     mock_location_details_service.get_eligible_location_details_by_name.assert_called_once_with(
-        disclosing_year=DEFAULT_DISCLOSING_YEAR,
         city_name="NonExistentLocation",
     )
+    app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_get_all_location_pins_defers_to_service(
+    client, mock_location_details_service
+):
+    mock_location_details_service.get_all_location_pins.return_value = []
+    app.dependency_overrides[get_location_details_service] = (
+        lambda: mock_location_details_service
+    )
+
+    response = await client.get("/api/v1/locations/pins")
+
+    assert response.status_code == 200
+    assert response.json() == {"pins": []}
+    mock_location_details_service.get_all_location_pins.assert_awaited_once_with()
     app.dependency_overrides.clear()
 
 

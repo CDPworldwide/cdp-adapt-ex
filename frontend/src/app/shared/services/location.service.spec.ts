@@ -78,14 +78,24 @@ describe('LocationService', () => {
   });
 
   it('should return an Observable from getLocation', () => {
-    const result = service.getLocation('Test', 2025);
+    const result = service.getLocation('Test');
     expect(result).toBeDefined();
     expect(result.subscribe).toBeDefined();
   });
 
-  it('should accept a location name and disclosing year', () => {
-    expect(() => service.getLocation('Minas Gerais', 2025)).not.toThrow();
-    expect(() => service.getLocation('São Paulo', 2025)).not.toThrow();
+  it('fetches a location profile without a disclosure-year query', async () => {
+    const response = new Response(JSON.stringify({ location: mockLocationData }), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo(response);
+
+    await firstValueFrom(service.getLocation('Minas Gerais'));
+
+    const request = fetchSpy.calls.mostRecent().args[0];
+    const requestUrl = request instanceof Request ? request.url : String(request);
+    expect(
+      new URL(requestUrl, window.location.origin).searchParams.has('disclosing_year'),
+    ).toBeFalse();
   });
 
   it('returns only the most recent location suggestion for each organization', async () => {
@@ -122,7 +132,7 @@ describe('LocationService', () => {
 
       // Skipped: This test requires a real API endpoint which causes timeouts in CI.
       // Error handling is tested through integration tests.
-      service.getLocation('NonexistentLocation', 2025).subscribe({
+      service.getLocation('NonexistentLocation').subscribe({
         next: () => {
           done();
         },

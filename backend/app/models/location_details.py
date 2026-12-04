@@ -47,6 +47,8 @@ class OrganizationSummary(SQLModel):
 class LocationGeometry(SQLModel):
     """Simplified location geometry details for pins."""
 
+    organization_id: int
+    disclosing_year: int
     name: str
     geometry: str
     org_type: str | None = None
