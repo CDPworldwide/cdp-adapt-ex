@@ -10,6 +10,7 @@ export const environment = {
   authDisabled: false,
   isDebugMode: false,
   defaultDisclosingYear: 2025,
+  disclosureTrendsSummaryYear: 2025,
   firebaseConfig: {
     apiKey: '',
     authDomain: '',

@@ -6,8 +6,10 @@ import { SearchService } from './search.service';
 import { MapSelectionService } from './map-selection.service';
 import { LocationService } from '../../shared/services/location.service';
 import { DisclosingYearService } from '../../shared/services/disclosing-year.service';
+import { environment } from '@env/environment';
+import { STATIC_DISCLOSURE_TRENDS } from '../location-card/disclosure-trends/disclosure-trends.stats';
 import { TranslateModule, TranslateLoader, TranslateService } from '@ngx-translate/core';
-import { of, throwError, Observable, Subject, skip, take } from 'rxjs';
+import { firstValueFrom, of, throwError, Observable, Subject, skip, take } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Maps } from '../maps/maps';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -166,22 +168,15 @@ describe('MainSearchComponent', () => {
     expect(component.allLocations).toEqual(MOCK_SUGGESTIONS);
   });
 
-  it('updates disclosure trends when the disclosing year changes', () => {
-    TestBed.inject(DisclosingYearService).setDisclosingYear(2026);
-    const summaries: number[] = [];
-    component.disclosureTrendsSummary.pipe(take(2)).subscribe((summary) => {
-      summaries.push(summary.jurisdictionCount);
-    });
+  it('loads the disclosure trends summary for its configured year', async () => {
+    const summary = await firstValueFrom(component.disclosureTrendsSummary);
+    const expectedSummary = STATIC_DISCLOSURE_TRENDS[environment.disclosureTrendsSummaryYear];
 
-    expect(summaries).toEqual([1005]);
-    expect(component.disclosureTrendsYear).toBe(2025);
-
-    TestBed.inject(DisclosingYearService).setDisclosingYear(2026);
-    fixture.detectChanges();
-
-    expect(summaries).toEqual([1005, 0]);
-    expect(component.disclosureTrendsYear).toBe(2026);
-    expect(mockLocationService.getAllLocationNames).toHaveBeenCalledOnceWith();
+    expect(component.disclosureTrendsYear).toBe(environment.disclosureTrendsSummaryYear);
+    if (!expectedSummary) {
+      throw new Error('Configured disclosure trends summary year has no static data.');
+    }
+    expect(summary).toEqual(expectedSummary);
   });
 
   it('loads map pin details by ID and pin year, independent of the selected year', () => {
