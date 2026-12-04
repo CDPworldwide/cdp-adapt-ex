@@ -422,7 +422,7 @@ export class MainSearchComponent implements OnInit {
         query_length: trimmedQuery.length,
         result_rank: resultRank || undefined,
       });
-      this.openLocation(selectedLocation);
+      this.openLocation(selectedLocation, selectedLocation.year);
     } else {
       this.loadLocation(trimmedQuery);
     }
@@ -435,17 +435,12 @@ export class MainSearchComponent implements OnInit {
     this.router.navigate(['/']);
   }
 
-  private openLocation(location: LocationRouteTarget, disclosingYear?: number) {
+  private openLocation(location: LocationRouteTarget, disclosingYear: number) {
     this.closeSearchOverlay();
     const country = location.country ?? location.countryName;
     const slug =
       location.slug ??
       buildOrganizationSlugSegment(location.organizationId, location.name, country);
-
-    if (disclosingYear === undefined) {
-      this.router.navigate(['/org', slug]);
-      return;
-    }
 
     this.router.navigate(['/org', slug], {
       queryParams: { disclosing_year: disclosingYear },

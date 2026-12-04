@@ -20,7 +20,7 @@ from app.shared.exceptions import (
     CityNotFoundException,
     MultipleCitiesFoundException,
 )
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 
 router = APIRouter()
@@ -73,7 +73,7 @@ async def get_location_seo_summaries(
 )
 async def get_location_by_org_id(
     organization_id: int,
-    disclosing_year: int = settings.DEFAULT_DISCLOSING_YEAR,
+    disclosing_year: int | None = Query(default=None, gt=0),
     location_service: LocationDetailsService = Depends(get_location_details_service),
     profile_translation_service: LocationProfileTranslationService = Depends(
         get_location_profile_translation_service

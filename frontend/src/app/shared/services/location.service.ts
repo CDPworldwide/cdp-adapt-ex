@@ -48,7 +48,7 @@ export class LocationService {
 
   getLocationByOrganizationId(
     organizationId: string,
-    disclosingYear: number,
+    disclosingYear?: number,
   ): Observable<LocationProfile> {
     const normalizedOrganizationId = extractOrganizationIdFromRouteSegment(organizationId);
     if (!normalizedOrganizationId) {
@@ -61,7 +61,7 @@ export class LocationService {
         path: { organization_id: Number(normalizedOrganizationId) },
         query: {
           ...this.locationTranslationQuery(),
-          disclosing_year: disclosingYear,
+          ...(disclosingYear === undefined ? {} : { disclosing_year: disclosingYear }),
         },
       } as unknown as Parameters<typeof getLocationByOrgIdApiV1LocationsIdOrganizationIdGet>[0]),
     ).pipe(

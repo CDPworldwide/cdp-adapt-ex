@@ -3,7 +3,7 @@ import { DOCUMENT, Location } from '@angular/common';
 import { Component, DestroyRef, OnInit, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { combineLatest, distinctUntilChanged } from 'rxjs';
+import { combineLatest } from 'rxjs';
 import { AskCdpAiComponent } from '../ask-cdp-ai/ask-cdp-ai.component';
 import {
   LocationCardComponent,
@@ -22,10 +22,14 @@ import {
   buildOrganizationSlugSegment,
   extractOrganizationIdFromRouteSegment,
 } from '../../shared/utils/org-slug.util';
-import { DisclosingYearService } from '../../shared/services/disclosing-year.service';
 
 const DEFAULT_TAB: LocationCardTabKey = 'hazards';
 const VALID_TABS: readonly LocationCardTabKey[] = ['hazards', 'actions', 'solutions'];
+
+function getValidDisclosingYear(value: unknown): number | null {
+  const year = Number(value);
+  return Number.isSafeInteger(year) && year > 0 ? year : null;
+}
 
 @Component({
   selector: 'app-city-detail',
@@ -51,6 +55,7 @@ export class CityDetailPageComponent implements OnInit {
   isAiOpen = false;
   selectedActionHazardFilter: string | null = null;
   private loadedDisclosingYear: number | null = null;
+  private routeDisclosingYear: number | null = null;
   private loadedOrganizationId: string | null = null;
   private loadedLanguage: string | null = null;
   private locationLoadRequestId = 0;
@@ -67,7 +72,6 @@ export class CityDetailPageComponent implements OnInit {
 
   constructor(
     private locationService: LocationService,
-    private disclosingYearService: DisclosingYearService,
     private askCdpAiService: AskCdpAiService,
     private route: ActivatedRoute,
     private router: Router,
@@ -79,10 +83,7 @@ export class CityDetailPageComponent implements OnInit {
         return;
       }
 
-      this.loadLocationByOrganizationId(
-        this.loadedOrganizationId,
-        this.loadedDisclosingYear ?? this.disclosingYearService.disclosingYear,
-      );
+      this.loadLocationByOrganizationId(this.loadedOrganizationId, this.loadedDisclosingYear);
     });
   }
 
@@ -94,17 +95,11 @@ export class CityDetailPageComponent implements OnInit {
       this.setDocumentScrollLocked(false);
     });
 
-    combineLatest([
-      this.route.paramMap,
-      this.route.queryParamMap,
-      this.route.data,
-      this.disclosingYearService.disclosingYear$.pipe(distinctUntilChanged()),
-    ])
+    combineLatest([this.route.paramMap, this.route.queryParamMap, this.route.data])
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([params, queryParams, data, disclosingYear]) => {
-        const queryYear = Number(queryParams.get('disclosing_year'));
-        const selectedYear =
-          Number.isSafeInteger(queryYear) && queryYear > 0 ? queryYear : disclosingYear;
+      .subscribe(([params, queryParams, data]) => {
+        const selectedYear = getValidDisclosingYear(queryParams.get('disclosing_year'));
+        this.routeDisclosingYear = selectedYear;
         const organizationSegment = params.get('organizationSlug') ?? params.get('organizationId');
         const organizationId = extractOrganizationIdFromRouteSegment(organizationSegment);
         this.organizationRouteSegment = organizationSegment;
@@ -130,7 +125,7 @@ export class CityDetailPageComponent implements OnInit {
         }
 
         if (this.locationData) {
-          this.ensureCanonicalOrganizationRoute(this.locationData);
+          this.ensureCanonicalOrganizationRoute(this.locationData, this.loadedDisclosingYear);
         }
         this.prefetchStarterQuestions();
       });
@@ -196,7 +191,10 @@ export class CityDetailPageComponent implements OnInit {
     });
   }
 
-  private loadLocationByOrganizationId(organizationId: string, disclosingYear: number): void {
+  private loadLocationByOrganizationId(
+    organizationId: string,
+    disclosingYear: number | null,
+  ): void {
     const requestedLanguage = this.languageService.currentLang();
     const requestId = ++this.locationLoadRequestId;
 
@@ -207,7 +205,7 @@ export class CityDetailPageComponent implements OnInit {
     this.loadedDisclosingYear = disclosingYear;
 
     this.locationService
-      .getLocationByOrganizationId(organizationId, disclosingYear)
+      .getLocationByOrganizationId(organizationId, disclosingYear ?? undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (data) => {
@@ -222,8 +220,19 @@ export class CityDetailPageComponent implements OnInit {
             return;
           }
 
+          const resolvedYear = disclosingYear ?? getValidDisclosingYear(data.disclosureYear);
+          if (resolvedYear === null) {
+            console.error(
+              `Location profile for organization ${organizationId} did not include a valid disclosure year.`,
+            );
+            this.isLoading = false;
+            this.isNotFound = true;
+            return;
+          }
+
+          this.loadedDisclosingYear = resolvedYear;
           this.locationData = data;
-          this.ensureCanonicalOrganizationRoute(data);
+          this.ensureCanonicalOrganizationRoute(data, resolvedYear);
           this.updateFeedbackContext();
           this.isLoading = false;
           this.prefetchStarterQuestions();
@@ -249,7 +258,7 @@ export class CityDetailPageComponent implements OnInit {
   private isCurrentLocationRequest(
     organizationId: string,
     language: string,
-    disclosingYear: number,
+    disclosingYear: number | null,
     requestId: number,
   ): boolean {
     return (
@@ -302,8 +311,15 @@ export class CityDetailPageComponent implements OnInit {
     return this.organizationRouteSegment ?? this.organizationId ?? '';
   }
 
-  private ensureCanonicalOrganizationRoute(locationData: LocationData): void {
+  private ensureCanonicalOrganizationRoute(
+    locationData: LocationData,
+    disclosingYear: number | null,
+  ): void {
     if (!this.organizationId) {
+      return;
+    }
+
+    if (disclosingYear === null) {
       return;
     }
 
@@ -313,7 +329,10 @@ export class CityDetailPageComponent implements OnInit {
       locationData.countryName,
     );
 
-    if (this.organizationRouteSegment === canonicalSegment) {
+    if (
+      this.organizationRouteSegment === canonicalSegment &&
+      this.routeDisclosingYear === disclosingYear
+    ) {
       return;
     }
 
@@ -321,7 +340,8 @@ export class CityDetailPageComponent implements OnInit {
     const routeSuffix = this.isChatRoute ? 'chat' : this.activeTab;
     this.router.navigate(['/org', canonicalSegment, routeSuffix], {
       replaceUrl: true,
-      queryParamsHandling: 'preserve',
+      queryParams: { disclosing_year: disclosingYear },
+      queryParamsHandling: 'merge',
     });
   }
 

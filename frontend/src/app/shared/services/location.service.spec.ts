@@ -98,6 +98,21 @@ describe('LocationService', () => {
     ).toBeFalse();
   });
 
+  it('omits the disclosure-year query when resolving an organization by ID', async () => {
+    const response = new Response(JSON.stringify({ location: mockLocationData }), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo(response);
+
+    await firstValueFrom(service.getLocationByOrganizationId('12345'));
+
+    const request = fetchSpy.calls.mostRecent().args[0];
+    const requestUrl = request instanceof Request ? request.url : String(request);
+    expect(
+      new URL(requestUrl, window.location.origin).searchParams.has('disclosing_year'),
+    ).toBeFalse();
+  });
+
   it('returns only the most recent location suggestion for each organization', async () => {
     const response = new Response(
       JSON.stringify({
