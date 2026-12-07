@@ -159,6 +159,23 @@ describe('MainSearchComponent', () => {
     expect(component.allLocations).toEqual(MOCK_SUGGESTIONS);
   });
 
+  it('updates disclosure trends when the disclosing year changes', () => {
+    TestBed.inject(DisclosingYearService).setDisclosingYear(2026);
+    const summaries: number[] = [];
+    component.disclosureTrendsSummary.pipe(take(2)).subscribe((summary) => {
+      summaries.push(summary.jurisdictionCount);
+    });
+
+    expect(summaries).toEqual([0]);
+    expect(component.disclosureTrendsYear).toBe(2026);
+
+    TestBed.inject(DisclosingYearService).setDisclosingYear(2025);
+    fixture.detectChanges();
+
+    expect(summaries).toEqual([0, 1005]);
+    expect(component.disclosureTrendsYear).toBe(2025);
+  });
+
   it('does not refetch a cleared location when the disclosure year changes', () => {
     mockSearchService.searchLocation.and.returnValue(of(MOCK_LOCATION_DATA));
     const mapSelectionService = TestBed.inject(MapSelectionService);
