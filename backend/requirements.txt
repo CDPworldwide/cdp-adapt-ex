@@ -6,6 +6,8 @@ aiohttp==3.13.2
     # via langchain-community
 aiosignal==1.4.0
     # via aiohttp
+alembic==1.20.1
+    # via backend (pyproject.toml)
 annotated-doc==0.0.4
     # via fastapi
 annotated-types==0.7.0
@@ -297,10 +299,14 @@ limits==5.6.0
     # via slowapi
 lxml==6.0.2
     # via ddgs
+mako==1.4.3
+    # via alembic
 markdown-it-py==4.0.0
     # via rich
 markupsafe==3.0.3
-    # via jinja2
+    # via
+    #   jinja2
+    #   mako
 marshmallow==3.26.1
     # via dataclasses-json
 matplotlib==3.10.7
