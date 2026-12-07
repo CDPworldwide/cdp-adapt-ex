@@ -160,6 +160,7 @@ describe('MainSearchComponent', () => {
   });
 
   it('updates disclosure trends when the disclosing year changes', () => {
+    TestBed.inject(DisclosingYearService).setDisclosingYear(2026);
     const summaries: number[] = [];
     component.disclosureTrendsSummary.pipe(take(2)).subscribe((summary) => {
       summaries.push(summary.jurisdictionCount);
