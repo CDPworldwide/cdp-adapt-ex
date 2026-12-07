@@ -133,8 +133,6 @@ jobs:
             POSTGRES_HOST=${{ env.ENVIRONMENT }}-POSTGRES_HOST:latest
             POSTGRES_DB=${{ env.ENVIRONMENT }}-POSTGRES_DB:latest
             POSTGRES_USER=${{ env.ENVIRONMENT }}-POSTGRES_USER:latest
-          # CSTAR_TABLE_PREFIX=CSTAR_2025_ keeps prod on the old tables while the migrations
-          # fill the new ones. Remove it (in its own PR, after checking prod) to switch over.
           env_vars: |
             PROJECT_ID=${{ env.PROJECT_ID }}
             LOCATION=${{ env.REGION }}
@@ -142,7 +140,6 @@ jobs:
             DEBUG=false
             LOG_FORMAT=json
             POSTGRES_PORT=5432
-            CSTAR_TABLE_PREFIX=CSTAR_2025_
             LLM_MODEL=${{ secrets.LLM_MODEL || 'gemini-2.5-flash' }}
             DEFAULT_LLM_TEMPERATURE=0.2
             MAX_TOKENS=2000
