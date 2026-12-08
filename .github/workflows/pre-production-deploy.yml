@@ -1,14 +1,15 @@
 name: Pre-production Deploy
 
-# Deploys develop to the pre environment: migrates aae-pre, then deploys backend and frontend.
+# Deploys develop to the pre environment against a copy of prod's data:
+# migrates aae-pre, then deploys backend and frontend.
 on:
   push:
-    # TODO: remove feat/pre-pipeline once develop exists and this has been tested.
-    branches: [develop, feat/pre-pipeline]
+    branches: [develop]
   workflow_dispatch:
 
+# One group for every branch, so pre deploys queue rather than overlap.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: pre-production-deploy
   cancel-in-progress: false
 
 env:
@@ -88,6 +89,7 @@ jobs:
             --labels "environment=${ENVIRONMENT},component=backend-migrations,managed-by=github-actions,commit-sha=${{ github.sha }}" \
             --quiet
 
+          # --wait blocks until the run finishes and exits non-zero if it fails.
           gcloud run jobs execute "$MIGRATE_JOB" --region "$REGION" --wait
 
       - name: Deploy backend to Cloud Run
@@ -161,14 +163,13 @@ jobs:
             sleep 5
           done
 
-          # TODO: once pre has data, set EXPECTED_STATUS="200" and TRANSLATION_TARGET_LANGUAGE="es".
-          # Until then only health and "no 5xx" are checked, as the database is empty.
+          # Same checks as production, as pre holds a copy of prod's data.
           BACKEND_URL="$BACKEND_URL" \
           BACKEND_API_KEY="$BACKEND_API_KEY" \
-          SMOKE_TEST_LOCATION_ORG_ID="59677" \
+          SMOKE_TEST_LOCATION_ORG_ID="834406" \
           SMOKE_TEST_TRANSLATION_ORG_ID="59677" \
-          SMOKE_TEST_TRANSLATION_TARGET_LANGUAGE="" \
-          SMOKE_TEST_LOCATION_EXPECTED_STATUS="" \
+          SMOKE_TEST_TRANSLATION_TARGET_LANGUAGE="es" \
+          SMOKE_TEST_LOCATION_EXPECTED_STATUS="200" \
           bash backend/scripts/smoke_test_deployment.sh
 
           echo "url=$BACKEND_URL" >> "$GITHUB_OUTPUT"

@@ -7,9 +7,11 @@ on:
       - "backend/**"
   workflow_dispatch:
 
+# Not cancelled by a newer push: a run cancelled mid-migration would skip the deploy
+# while the migration job carries on. The newer run queues instead.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
@@ -17,11 +19,13 @@ env:
   ARTIFACT_REGISTRY: us-central1-docker.pkg.dev
   ENVIRONMENT: production
   SERVICE_NAME_BACKEND: cdp-server-prod
+  CLOUD_SQL_INSTANCE: cdp-prod
+  MIGRATE_JOB: cdp-migrate-prod
 
 jobs:
   deploy-backend:
     name: Production / deploy backend
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       id-token: write
@@ -75,6 +79,28 @@ jobs:
           docker push $IMAGE_TAG
           docker push $IMAGE_LATEST
 
+      # Migrations run before the deploy so the new code never sees an old schema.
+      - name: Run database migrations (Cloud Run Job)
+        env:
+          IMAGE: ${{ env.ARTIFACT_REGISTRY }}/${{ env.PROJECT_ID }}/cdp/${{ env.SERVICE_NAME_BACKEND }}:${{ github.sha }}
+        run: |
+          gcloud run jobs deploy "$MIGRATE_JOB" \
+            --image "$IMAGE" \
+            --region "$REGION" \
+            --set-cloudsql-instances "$PROJECT_ID:$REGION:$CLOUD_SQL_INSTANCE" \
+            --set-secrets "POSTGRES_HOST=${ENVIRONMENT}-POSTGRES_HOST:latest,POSTGRES_DB=${ENVIRONMENT}-POSTGRES_DB:latest,POSTGRES_USER=${ENVIRONMENT}-POSTGRES_USER:latest,POSTGRES_PASSWORD=${ENVIRONMENT}-POSTGRES_PASSWORD:latest" \
+            --set-env-vars "APP_ENV=${ENVIRONMENT},POSTGRES_PORT=5432" \
+            --command alembic \
+            --args upgrade,head \
+            --max-retries 0 \
+            --task-timeout 20m \
+            --memory 1Gi \
+            --labels "environment=${ENVIRONMENT},component=backend-migrations,managed-by=github-actions,commit-sha=${{ github.sha }}" \
+            --quiet
+
+          # --wait blocks until the run finishes and exits non-zero if it fails.
+          gcloud run jobs execute "$MIGRATE_JOB" --region "$REGION" --wait
+
       - name: Deploy backend to Cloud Run
         uses: google-github-actions/deploy-cloudrun@v2
         with:
@@ -83,7 +109,7 @@ jobs:
           image: ${{ env.ARTIFACT_REGISTRY }}/${{ env.PROJECT_ID }}/cdp/${{ env.SERVICE_NAME_BACKEND }}:${{ github.sha }}
           flags: |
             --allow-unauthenticated
-            --add-cloudsql-instances=${{ env.PROJECT_ID }}:${{ env.REGION }}:cdp-prod
+            --add-cloudsql-instances=${{ env.PROJECT_ID }}:${{ env.REGION }}:${{ env.CLOUD_SQL_INSTANCE }}
             --min-instances=1
             --max-instances=10
             --memory=2Gi

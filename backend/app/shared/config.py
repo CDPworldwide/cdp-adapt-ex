@@ -176,8 +176,8 @@ class Settings:
         self.POSTGRES_POOL_SIZE = int(os.getenv("POSTGRES_POOL_SIZE", "20"))
         self.POSTGRES_MAX_OVERFLOW = int(os.getenv("POSTGRES_MAX_OVERFLOW", "10"))
         # Which set of CSTAR tables the app reads (blue/green switch):
-        #   "CSTAR_2025_" -> CSTAR_2025_Dim_Central etc. (current)
-        #   "CSTAR_"      -> CSTAR_Dim_Central etc. (multi-year)
+        #   ""            -> Dim_Central etc., created by the alembic migrations (default)
+        #   "CSTAR_2025_" -> CSTAR_2025_Dim_Central etc. (the old tables, kept as a fallback)
         self.CSTAR_TABLE_PREFIX = os.getenv("CSTAR_TABLE_PREFIX") or ""
         self.CHECKPOINT_TABLES = [
             "checkpoint_blobs",
