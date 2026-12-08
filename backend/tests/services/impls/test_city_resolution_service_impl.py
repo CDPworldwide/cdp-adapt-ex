@@ -18,18 +18,19 @@ class TestCityResolutionService:
     def service(self, mock_repository):
         return CityResolutionServiceImpl(mock_repository)
 
-    async def test_resolve_org_id_found(self, service, mock_repository):
-        mock_repository.get_orgs_by_name.return_value = [OrganizationSummary(id=12345)]
+    async def test_resolve_location_found(self, service, mock_repository):
+        expected = OrganizationSummary(id=12345, disclosing_year=2025)
+        mock_repository.get_orgs_by_name.return_value = [expected]
 
-        result = await service.resolve_org_id(2025, "Test City")
-        assert result == 12345
-        mock_repository.get_orgs_by_name.assert_called_once_with(2025, "Test City")
+        result = await service.resolve_location("Test City")
+        assert result == expected
+        mock_repository.get_orgs_by_name.assert_called_once_with("Test City")
 
-    async def test_resolve_org_id_not_found(self, service, mock_repository):
+    async def test_resolve_location_not_found(self, service, mock_repository):
         mock_repository.get_orgs_by_name.return_value = []
-        result = await service.resolve_org_id(2025, "Unknown City")
+        result = await service.resolve_location("Unknown City")
         assert result is None
-        mock_repository.get_orgs_by_name.assert_called_once_with(2025, "Unknown City")
+        mock_repository.get_orgs_by_name.assert_called_once_with("Unknown City")
 
     @pytest.mark.parametrize(
         "legacy_name",
@@ -40,24 +41,40 @@ class TestCityResolutionService:
             "Federal District, Mexico",
         ],
     )
-    async def test_resolve_org_id_redirects_mexico_city_legacy_names(
+    async def test_resolve_location_redirects_mexico_city_legacy_names(
         self, service, mock_repository, legacy_name
     ):
-        result = await service.resolve_org_id(2025, legacy_name)
+        expected = OrganizationSummary(
+            id=31172, name="Mexico City", disclosing_year=2025
+        )
+        mock_repository.get_latest_org_by_id.return_value = expected
 
-        assert result == 31172
+        result = await service.resolve_location(legacy_name)
+
+        assert result == expected
+        mock_repository.get_latest_org_by_id.assert_awaited_once_with(31172)
         mock_repository.get_orgs_by_name.assert_not_called()
 
-    async def test_resolve_org_id_multiple_found(self, service, mock_repository):
+    async def test_resolve_location_multiple_found(self, service, mock_repository):
         mock_repository.get_orgs_by_name.return_value = [
             OrganizationSummary(
-                id=1, name="City", country="Country A", population=1000
+                id=1,
+                name="City",
+                country="Country A",
+                population=1000,
+                disclosing_year=2025,
             ),
-            OrganizationSummary(id=2, name="City", country="Country B", population=500),
+            OrganizationSummary(
+                id=2,
+                name="City",
+                country="Country B",
+                population=500,
+                disclosing_year=2025,
+            ),
         ]
 
         with pytest.raises(MultipleCitiesFoundException) as exc:
-            await service.resolve_org_id(2025, "City")
+            await service.resolve_location("City")
 
         assert len(exc.value.candidates) == 2
         assert exc.value.candidates[0]["id"] == 1

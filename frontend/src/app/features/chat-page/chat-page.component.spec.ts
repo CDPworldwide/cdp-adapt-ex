@@ -11,7 +11,6 @@ import { GlobalSearchService } from '../../core/global-search/global-search.serv
 import { LocationService } from '../../shared/services/location.service';
 import { MobileKeyboardViewportService } from '../../shared/services/mobile-keyboard-viewport.service';
 import { ChatPageComponent } from './chat-page.component';
-import { DisclosingYearService } from '../../shared/services/disclosing-year.service';
 
 describe('ChatPageComponent', () => {
   let fixture: ComponentFixture<ChatPageComponent>;
@@ -87,13 +86,6 @@ describe('ChatPageComponent', () => {
           provide: GlobalSearchService,
           useValue: jasmine.createSpyObj<GlobalSearchService>('GlobalSearchService', ['open']),
         },
-        {
-          provide: DisclosingYearService,
-          useValue: {
-            disclosingYear$: new BehaviorSubject<number>(2026).asObservable(),
-            disclosingYear: 2026,
-          },
-        },
       ],
     }).compileComponents();
 
@@ -124,11 +116,11 @@ describe('ChatPageComponent', () => {
     expect(fixture.nativeElement.querySelector('.chat-tool-shell app-ask-cdp-ai')).not.toBeNull();
   });
 
-  it('loads organization context from the organizationId query parameter', () => {
+  it('loads the latest organization context from the organizationId query parameter', () => {
     routeQueryParamMap$.next(convertToParamMap({ organizationId: '10894' }));
     fixture.detectChanges();
 
-    expect(locationService.getLocationByOrganizationId).toHaveBeenCalledWith('10894', 2026);
+    expect(locationService.getLocationByOrganizationId).toHaveBeenCalledWith('10894');
     expect(fixture.componentInstance.locationData).toEqual(mockLocationData);
   });
 
