@@ -116,7 +116,7 @@ describe('ChatPageComponent', () => {
     expect(fixture.nativeElement.querySelector('.chat-tool-shell app-ask-cdp-ai')).not.toBeNull();
   });
 
-  it('loads organization context from the organizationId query parameter', () => {
+  it('loads the latest organization context from the organizationId query parameter', () => {
     routeQueryParamMap$.next(convertToParamMap({ organizationId: '10894' }));
     fixture.detectChanges();
 

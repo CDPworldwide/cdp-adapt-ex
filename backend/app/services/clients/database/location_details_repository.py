@@ -30,11 +30,12 @@ class LocationDetailsRepository:
     def __init__(self, engine: AsyncEngine):
         self.engine = engine
 
-    async def get_hazards(self, org_id: int) -> List[FactHazards]:
+    async def get_hazards(self, disclosing_year: int, org_id: int) -> List[FactHazards]:
         async with AsyncSession(self.engine) as session:
             statement = (
                 select(FactHazards)
                 .where(
+                    FactHazards.disclosing_year == disclosing_year,
                     FactHazards.cdp_disclosing_org_number == org_id,
                     # Suppress disclosed Non-Public hazards while keeping Public
                     # and GEE-derived (NULL public_status) rows. (`!=` alone
@@ -48,49 +49,65 @@ class LocationDetailsRepository:
             )
             return list((await session.exec(statement)).all())
 
-    async def get_goals(self, org_id: int) -> List[FactAdaptationGoals]:
+    async def get_goals(
+        self, disclosing_year: int, org_id: int
+    ) -> List[FactAdaptationGoals]:
         async with AsyncSession(self.engine) as session:
             statement = select(FactAdaptationGoals).where(
+                FactAdaptationGoals.disclosing_year == disclosing_year,
                 FactAdaptationGoals.cdp_disclosing_org_number == org_id,
                 FactAdaptationGoals.public_status == "Public",
             )
             return list((await session.exec(statement)).all())
 
-    async def get_projects(self, org_id: int) -> List[FactProjects]:
+    async def get_projects(
+        self, disclosing_year: int, org_id: int
+    ) -> List[FactProjects]:
         async with AsyncSession(self.engine) as session:
             statement = select(FactProjects).where(
+                FactProjects.disclosing_year == disclosing_year,
                 FactProjects.cdp_disclosing_org_number == org_id,
                 FactProjects.public_status == "Public",
             )
             return (await session.exec(statement)).all()
 
-    async def get_actions(self, org_id: int) -> List[FactActions]:
+    async def get_actions(self, disclosing_year: int, org_id: int) -> List[FactActions]:
         async with AsyncSession(self.engine) as session:
             statement = select(FactActions).where(
+                FactActions.disclosing_year == disclosing_year,
                 FactActions.cdp_disclosing_org_number == org_id,
                 FactActions.public_status == "Public",
             )
             return list((await session.exec(statement)).all())
 
-    async def get_solutions(self, org_id: int) -> List[PeerSolutions]:
+    async def get_solutions(
+        self, disclosing_year: int, org_id: int
+    ) -> List[PeerSolutions]:
         async with AsyncSession(self.engine) as session:
             statement = select(PeerSolutions).where(
+                PeerSolutions.disclosing_year == disclosing_year,
                 PeerSolutions.target_org_id == org_id,
                 PeerSolutions.hazard_filter == "All",
             )
             return list((await session.exec(statement)).all())
 
-    async def get_solution_examples(self, org_id: int) -> List[SolutionsExamples]:
+    async def get_solution_examples(
+        self, disclosing_year: int, org_id: int
+    ) -> List[SolutionsExamples]:
         async with AsyncSession(self.engine) as session:
             statement = select(SolutionsExamples).where(
+                SolutionsExamples.disclosing_year == disclosing_year,
                 SolutionsExamples.target_org_id == org_id,
             )
             return list((await session.exec(statement)).all())
 
-    async def get_metadata(self, org_id: int) -> Optional[DimCentral]:
-        """Return metadata for a given organization ID from DimCentral.
+    async def get_metadata(
+        self, disclosing_year: int, org_id: int
+    ) -> Optional[DimCentral]:
+        """Return metadata for a given disclosing year and organization ID from DimCentral.
 
         Args:
+            disclosing_year: The year the information was disclosed.
             org_id: The CDP disclosing organization number.
 
         Returns:
@@ -105,6 +122,7 @@ class LocationDetailsRepository:
                 for c in DimCentral.__table__.columns
             ]
             statement = select(*columns).where(
+                DimCentral.disclosing_year == disclosing_year,
                 DimCentral.cdp_disclosing_org_number == org_id,
                 DimCentral.has_geometry,
             )
@@ -113,7 +131,9 @@ class LocationDetailsRepository:
                 return None
             return DimCentral(**result._mapping)
 
-    async def get_peer_locations(self, org_ids: set[int]) -> List[PeerLocation]:
+    async def get_peer_locations(
+        self, disclosing_year: int, org_ids: set[int]
+    ) -> List[PeerLocation]:
         """Return geometry/country for each peer organization id.
 
         Only rows with geometry are returned; peers without geometry are
@@ -121,6 +141,7 @@ class LocationDetailsRepository:
         (no map thumbnail for that peer).
 
         Args:
+            disclosing_year: The year the information was disclosed.
             org_ids: The set of peer organization ids to resolve.
 
         Returns:
@@ -143,16 +164,18 @@ class LocationDetailsRepository:
                 func.ST_X(DimCentral.centroid).label("centroid_lng"),
                 func.ST_Y(DimCentral.centroid).label("centroid_lat"),
             ).where(
+                DimCentral.disclosing_year == disclosing_year,
                 DimCentral.cdp_disclosing_org_number.in_(org_ids),
                 DimCentral.has_geometry,
             )
             results = (await session.exec(statement)).all()
             return [PeerLocation(**row._mapping) for row in results]
 
-    async def has_organization(self, org_id: int) -> bool:
+    async def has_organization(self, disclosing_year: int, org_id: int) -> bool:
         """Return whether an organization with geometry exists for the provided ID."""
         async with AsyncSession(self.engine) as session:
             statement = select(DimCentral.cdp_disclosing_org_number).where(
+                DimCentral.disclosing_year == disclosing_year,
                 DimCentral.cdp_disclosing_org_number == org_id,
                 DimCentral.has_geometry,
             )
@@ -161,29 +184,60 @@ class LocationDetailsRepository:
     async def get_orgs_by_name(
         self, organization_name: str
     ) -> List[OrganizationSummary]:
-        """Return all organization summaries matching a given organization name.
+        """Return the latest eligible summary for each organization matching a name.
 
-        Matching is an exact string match but performed case-insensitively
-        (e.g. "New York" and "new york" will both match the same records).
+        Name matching is exact and case-insensitive across all disclosure years.
+        Once matching organization IDs are found, the latest geometry-backed row
+        is returned for each organization.
 
         Args:
             organization_name: The name of the disclosing organization (case-insensitive).
 
         Returns:
-            A list of `OrganizationSummary` objects that match `organization_name`.
+            A list of latest `OrganizationSummary` objects for matching organizations.
         """
         async with AsyncSession(self.engine) as session:
-            statement = select(
-                DimCentral.cdp_disclosing_org_number,
-                DimCentral.disclosing_organization,
-                DimCentral.discloser_country_or_area,
-                DimCentral.current_pop,
-            ).where(
-                func.lower(DimCentral.disclosing_organization)
-                == organization_name.lower(),
-                DimCentral.has_geometry,
-                # No public_status filter — Public, Non-Public, and non-disclosers
-                # all need to resolve so search bar clicks reach the detail page.
+            matching_organizations = (
+                select(DimCentral.cdp_disclosing_org_number.label("organization_id"))
+                .where(
+                    func.lower(DimCentral.disclosing_organization)
+                    == organization_name.lower(),
+                    DimCentral.has_geometry,
+                )
+                .distinct()
+                .subquery()
+            )
+            latest_records = (
+                select(
+                    DimCentral.cdp_disclosing_org_number.label("organization_id"),
+                    func.max(DimCentral.disclosing_year).label("disclosing_year"),
+                )
+                .join(
+                    matching_organizations,
+                    DimCentral.cdp_disclosing_org_number
+                    == matching_organizations.c.organization_id,
+                )
+                .where(DimCentral.has_geometry)
+                .group_by(DimCentral.cdp_disclosing_org_number)
+                .subquery()
+            )
+            statement = (
+                select(
+                    DimCentral.cdp_disclosing_org_number,
+                    DimCentral.disclosing_organization,
+                    DimCentral.discloser_country_or_area,
+                    DimCentral.current_pop,
+                    DimCentral.disclosing_year,
+                )
+                .join(
+                    latest_records,
+                    (
+                        DimCentral.cdp_disclosing_org_number
+                        == latest_records.c.organization_id
+                    )
+                    & (DimCentral.disclosing_year == latest_records.c.disclosing_year),
+                )
+                .where(DimCentral.has_geometry)
             )
             results = (await session.exec(statement)).all()
             return [
@@ -192,16 +246,48 @@ class LocationDetailsRepository:
                     name=row.disclosing_organization,
                     country=row.discloser_country_or_area,
                     population=row.current_pop,
+                    disclosing_year=row.disclosing_year,
                 )
                 for row in results
             ]
 
+    async def get_latest_org_by_id(
+        self, organization_id: int
+    ) -> Optional[OrganizationSummary]:
+        """Return the latest geometry-backed summary for an organization ID."""
+        async with AsyncSession(self.engine) as session:
+            statement = (
+                select(
+                    DimCentral.cdp_disclosing_org_number,
+                    DimCentral.disclosing_organization,
+                    DimCentral.discloser_country_or_area,
+                    DimCentral.current_pop,
+                    DimCentral.disclosing_year,
+                )
+                .where(
+                    DimCentral.cdp_disclosing_org_number == organization_id,
+                    DimCentral.has_geometry,
+                )
+                .order_by(DimCentral.disclosing_year.desc())
+                .limit(1)
+            )
+            row = (await session.exec(statement)).first()
+            if row is None:
+                return None
+            return OrganizationSummary(
+                id=row.cdp_disclosing_org_number,
+                name=row.disclosing_organization,
+                country=row.discloser_country_or_area,
+                population=row.current_pop,
+                disclosing_year=row.disclosing_year,
+            )
+
     async def get_all_location_summaries(self) -> List[OrganizationSummary]:
-        """Return all organizations with their IDs and names.
+        """Return organization summaries across all disclosure years.
 
         Includes Public disclosers, Non-Public disclosers, and non-disclosers
         (who have an empty `public_status` as of May 7, schema to be updated later). The search bar surfaces all three
-        buckets.
+        buckets. Each summary includes the disclosure year of its source row.
 
         Returns:
             A list of `OrganizationSummary` objects used for search suggestions.
@@ -214,6 +300,7 @@ class LocationDetailsRepository:
                     DimCentral.discloser_country_or_area,
                     DimCentral.current_pop,
                     DimCentral.disclosure_status,
+                    DimCentral.disclosing_year,
                 )
                 .where(
                     DimCentral.has_geometry,
@@ -230,6 +317,7 @@ class LocationDetailsRepository:
                     country=row.discloser_country_or_area,
                     population=row.current_pop,
                     disclosure_status=row.disclosure_status,
+                    disclosing_year=row.disclosing_year,
                 )
                 for row in results
                 if row.disclosing_organization
@@ -347,33 +435,47 @@ class LocationDetailsRepository:
         rows = (await session.exec(statement)).all()
         return {row[0]: row[1] for row in rows}
 
-    async def get_all_location_geometries(self) -> List[LocationGeometry]:
-        """Return a list of all unique location names, their geometries, and organization type.
+    async def get_all_location_geometries(
+        self,
+    ) -> List[LocationGeometry]:
+        """Return the latest eligible geometry for each organization.
 
         Returns:
-            A list of LocationGeometry objects, each containing a location name, its
-            GeoJSON polygon, the organization type, and pre-computed centroid lng/lat
-            (NULL until the upstream data is backfilled — the service degrades to
-            polygon-vertex extraction in that case).
+            A list of LocationGeometry objects with organization ID, disclosure
+            year, location name, GeoJSON polygon, organization type, and
+            pre-computed centroid coordinates.
         """
         async with AsyncSession(self.engine) as session:
-            statement = (
+            eligible_rows = (
                 select(
-                    DimCentral.disclosing_organization.label("name"),
-                    func.ST_AsGeoJSON(DimCentral.geometry).label("geometry"),
-                    DimCentral.disclosing_org_type.label("org_type"),
-                    func.ST_X(DimCentral.centroid).label("centroid_lng"),
-                    func.ST_Y(DimCentral.centroid).label("centroid_lat"),
+                    DimCentral.cdp_disclosing_org_number.label("organization_id"),
+                    func.max(DimCentral.disclosing_year).label("disclosing_year"),
                 )
                 .where(
                     DimCentral.has_geometry,
                     DimCentral.cdp_disclosing_org_number
                     != STALE_MEXICO_FEDERAL_DISTRICT_ORG_ID,
-                    # Disclosers (Public + Non-Public) only — non-disclosers
-                    # (empty public_status as of May 7) appear in search but not on the map.
+                    # The map only includes Public and Non-Public disclosers.
                     DimCentral.public_status.in_(["Public", "Non-Public"]),
                 )
-                .distinct(DimCentral.disclosing_organization)
+                .group_by(DimCentral.cdp_disclosing_org_number)
+                .subquery()
+            )
+            statement = select(
+                DimCentral.cdp_disclosing_org_number.label("organization_id"),
+                DimCentral.disclosing_year.label("disclosing_year"),
+                DimCentral.disclosing_organization.label("name"),
+                func.ST_AsGeoJSON(DimCentral.geometry).label("geometry"),
+                DimCentral.disclosing_org_type.label("org_type"),
+                func.ST_X(DimCentral.centroid).label("centroid_lng"),
+                func.ST_Y(DimCentral.centroid).label("centroid_lat"),
+            ).join(
+                eligible_rows,
+                (
+                    DimCentral.cdp_disclosing_org_number
+                    == eligible_rows.c.organization_id
+                )
+                & (DimCentral.disclosing_year == eligible_rows.c.disclosing_year),
             )
             results = (await session.exec(statement)).all()
             return [LocationGeometry(**row._mapping) for row in results]

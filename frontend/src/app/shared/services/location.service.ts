@@ -34,7 +34,7 @@ export class LocationService {
         client: this.client,
         path: { location_name: locationName },
         query: this.locationTranslationQuery(),
-      } as unknown as Parameters<typeof getLocationApiV1LocationsLocationNameGet>[0]),
+      }),
     ).pipe(
       map((response) => {
         const result = response as { data?: LocationResponse; error?: unknown };
@@ -46,7 +46,10 @@ export class LocationService {
     );
   }
 
-  getLocationByOrganizationId(organizationId: string): Observable<LocationProfile> {
+  getLocationByOrganizationId(
+    organizationId: string,
+    disclosingYear?: number,
+  ): Observable<LocationProfile> {
     const normalizedOrganizationId = extractOrganizationIdFromRouteSegment(organizationId);
     if (!normalizedOrganizationId) {
       throw new Error(`Invalid organization ID: ${organizationId}`);
@@ -56,7 +59,10 @@ export class LocationService {
       getLocationByOrgIdApiV1LocationsIdOrganizationIdGet({
         client: this.client,
         path: { organization_id: Number(normalizedOrganizationId) },
-        query: this.locationTranslationQuery(),
+        query: {
+          ...this.locationTranslationQuery(),
+          ...(disclosingYear === undefined ? {} : { disclosing_year: disclosingYear }),
+        },
       } as unknown as Parameters<typeof getLocationByOrgIdApiV1LocationsIdOrganizationIdGet>[0]),
     ).pipe(
       map((response) => {
@@ -80,7 +86,9 @@ export class LocationService {
           throw response.error;
         }
 
-        return (response.data as LocationNamesResponse).locations.flatMap((location) => {
+        const suggestions: LocationSuggestion[] = (
+          response.data as LocationNamesResponse
+        ).locations.flatMap((location) => {
           const locationSummary = location as LocationNameSummary;
 
           if (!location.name) {
@@ -101,15 +109,31 @@ export class LocationService {
                 locationSummary.disclosure_status ?? '',
               ),
               isReportingLeader: locationSummary.is_reporting_leader ?? false,
+              year: location.disclosing_year,
             },
           ];
         });
+        return this.keepMostRecentLocationPerOrganization(suggestions);
       }),
       catchError((error) => {
         console.error('Error fetching location names:', error);
         return of([]);
       }),
     );
+  }
+
+  private keepMostRecentLocationPerOrganization(
+    suggestions: LocationSuggestion[],
+  ): LocationSuggestion[] {
+    const mostRecentByOrganization = new Map<number, LocationSuggestion>();
+    for (const suggestion of suggestions) {
+      const current = mostRecentByOrganization.get(suggestion.organizationId);
+      if (!current || suggestion.year > current.year) {
+        mostRecentByOrganization.set(suggestion.organizationId, suggestion);
+      }
+    }
+
+    return [...mostRecentByOrganization.values()];
   }
 
   private locationTranslationQuery(): { target_language: string } {

@@ -37,6 +37,7 @@ class OrganizationSummary(SQLModel):
     name: str | None = None
     country: str | None = None
     population: int | None = None
+    disclosing_year: int
     # "Submitted" if the jurisdiction returned a questionnaire to CDP this
     # cycle, "non-disclosed" otherwise.
     disclosure_status: str | None = None
@@ -46,6 +47,8 @@ class OrganizationSummary(SQLModel):
 class LocationGeometry(SQLModel):
     """Simplified location geometry details for pins."""
 
+    organization_id: int
+    disclosing_year: int
     name: str
     geometry: str
     org_type: str | None = None
@@ -121,7 +124,7 @@ class FactAdaptationGoals(SQLModel, table=True):
 
 
 class FactActions(SQLModel, table=True):
-    """Partial model for 2025 fact actions."""
+    """Partial model for fact actions."""
 
     __tablename__ = f"{settings.CSTAR_TABLE_PREFIX}Fact_Action"
 
@@ -144,7 +147,7 @@ class FactActions(SQLModel, table=True):
 
 
 class FactHazards(SQLModel, table=True):
-    """Table for 2025 fact hazards."""
+    """Table for fact hazards."""
 
     __tablename__ = f"{settings.CSTAR_TABLE_PREFIX}Fact_Hazard"
 

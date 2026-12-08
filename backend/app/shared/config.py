@@ -17,10 +17,11 @@ class Environment(str, Enum):
     """Application environment types.
 
     Defines the possible environments the application can run in:
-    development, production, and test.
+    development, staging, production, and test.
     """
 
     DEVELOPMENT = "development"
+    STAGING = "staging"
     PRODUCTION = "production"
     TEST = "test"
 
@@ -38,6 +39,8 @@ def get_environment() -> Environment:
     match env_val:
         case "production" | "prod":
             return Environment.PRODUCTION
+        case "staging" | "stage":
+            return Environment.STAGING
         case "test":
             return Environment.TEST
         case _:
@@ -226,6 +229,12 @@ class Settings:
                 "LOG_LEVEL": "DEBUG",
                 "LOG_FORMAT": "console",
                 "RATE_LIMIT_DEFAULT": ["1000 per day", "200 per hour"],
+            },
+            Environment.STAGING: {
+                # Production-like, with INFO logs so issues are visible before prod.
+                "DEBUG": False,
+                "LOG_LEVEL": "INFO",
+                "RATE_LIMIT_DEFAULT": ["200 per day", "50 per hour"],
             },
             Environment.PRODUCTION: {
                 "DEBUG": False,

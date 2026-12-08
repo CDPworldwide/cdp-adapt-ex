@@ -39,21 +39,31 @@ class GeometryData:
 
 
 _DATA_DIR = Path(__file__).resolve().parents[2] / "data"
-_A_LIST_PATH = _DATA_DIR / "cdp_a_list_2025.json"
+_A_LIST_PATH = _DATA_DIR / "cdp_a_lists.json"
 
 
-def _load_a_list() -> frozenset[int]:
-    """Read the curated CDP A-List of org IDs at import time."""
+def _load_a_lists() -> dict[int, frozenset[int]]:
+    """Read curated CDP A-Lists keyed by disclosing year at import time."""
     try:
         with _A_LIST_PATH.open() as f:
             payload = json.load(f)
-        return frozenset(int(x) for x in payload.get("AList", []))
+        return {
+            int(year): frozenset(
+                int(org_id) for org_id in year_payload.get("AList", [])
+            )
+            for year, year_payload in payload.items()
+        }
     except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
         logger.warning("a_list_load_failed", path=str(_A_LIST_PATH), error=str(e))
-        return frozenset()
+        return {}
 
 
-_A_LIST: frozenset[int] = _load_a_list()
+_A_LISTS: dict[int, frozenset[int]] = _load_a_lists()
+
+
+def get_a_list(disclosing_year: int) -> frozenset[int]:
+    """Return the A-List for a disclosure year, or an empty set if it is unavailable."""
+    return _A_LISTS.get(disclosing_year, frozenset())
 
 
 class LocationProfileBuilder:
@@ -119,12 +129,15 @@ class LocationProfileBuilder:
             lat=geo_data.lat,
             lng=geo_data.lng,
             geometry=geo_data.geometry,
-            is_reporting_leader=org_id in _A_LIST,
+            is_reporting_leader=org_id in get_a_list(metadata.disclosing_year),
             public_status=metadata.public_status,
             has_climate_risk_assessment=(
-                None if metadata.public_status == "Non-Public"
-                else True if (metadata.climate_assess_yn or "").startswith("Yes")
-                else False if (metadata.climate_assess_yn or "").startswith("No")
+                None
+                if metadata.public_status == "Non-Public"
+                else True
+                if (metadata.climate_assess_yn or "").startswith("Yes")
+                else False
+                if (metadata.climate_assess_yn or "").startswith("No")
                 else None
             ),
             disclosure_year=metadata.disclosing_year,

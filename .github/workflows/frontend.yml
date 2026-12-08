@@ -11,7 +11,6 @@ on:
       - ".github/workflows/frontend.yml"
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: [main, production]
     paths:
       - "frontend/**"
       - "test/**"
@@ -287,6 +286,7 @@ jobs:
           FRONTEND_SENTRY_ENVIRONMENT='${{ env.ENVIRONMENT }}' \
           FRONTEND_SENTRY_RELEASE='${{ github.sha }}' \
           FRONTEND_SENTRY_TRACES_SAMPLE_RATE='${{ vars.FRONTEND_SENTRY_TRACES_SAMPLE_RATE }}' \
+          FRONTEND_DISCLOSURE_TRENDS_SUMMARY_YEAR='${{ vars.FRONTEND_DISCLOSURE_TRENDS_SUMMARY_YEAR }}' \
           bash scripts/write-environment.sh
 
       - name: Validate generated frontend environment

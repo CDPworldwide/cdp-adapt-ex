@@ -26,6 +26,11 @@ import {
 const DEFAULT_TAB: LocationCardTabKey = 'hazards';
 const VALID_TABS: readonly LocationCardTabKey[] = ['hazards', 'actions', 'solutions'];
 
+function getValidDisclosingYear(value: unknown): number | null {
+  const year = Number(value);
+  return Number.isSafeInteger(year) && year > 0 ? year : null;
+}
+
 @Component({
   selector: 'app-city-detail',
   imports: [
@@ -49,6 +54,8 @@ export class CityDetailPageComponent implements OnInit {
   activeTab: LocationCardTabKey = DEFAULT_TAB;
   isAiOpen = false;
   selectedActionHazardFilter: string | null = null;
+  private loadedDisclosingYear: number | null = null;
+  private routeDisclosingYear: number | null = null;
   private loadedOrganizationId: string | null = null;
   private loadedLanguage: string | null = null;
   private locationLoadRequestId = 0;
@@ -76,7 +83,7 @@ export class CityDetailPageComponent implements OnInit {
         return;
       }
 
-      this.loadLocationByOrganizationId(this.loadedOrganizationId);
+      this.loadLocationByOrganizationId(this.loadedOrganizationId, this.loadedDisclosingYear);
     });
   }
 
@@ -91,6 +98,8 @@ export class CityDetailPageComponent implements OnInit {
     combineLatest([this.route.paramMap, this.route.queryParamMap, this.route.data])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([params, queryParams, data]) => {
+        const selectedYear = getValidDisclosingYear(queryParams.get('disclosing_year'));
+        this.routeDisclosingYear = selectedYear;
         const organizationSegment = params.get('organizationSlug') ?? params.get('organizationId');
         const organizationId = extractOrganizationIdFromRouteSegment(organizationSegment);
         this.organizationRouteSegment = organizationSegment;
@@ -106,14 +115,17 @@ export class CityDetailPageComponent implements OnInit {
           return;
         }
 
-        if (this.loadedOrganizationId !== organizationId) {
+        if (
+          this.loadedOrganizationId !== organizationId ||
+          this.loadedDisclosingYear !== selectedYear
+        ) {
           this.loadedOrganizationId = organizationId;
-          this.loadLocationByOrganizationId(organizationId);
+          this.loadLocationByOrganizationId(organizationId, selectedYear);
           return;
         }
 
         if (this.locationData) {
-          this.ensureCanonicalOrganizationRoute(this.locationData);
+          this.ensureCanonicalOrganizationRoute(this.locationData, this.loadedDisclosingYear);
         }
         this.prefetchStarterQuestions();
       });
@@ -134,7 +146,9 @@ export class CityDetailPageComponent implements OnInit {
       return;
     }
 
-    this.router.navigate(['/org', organizationRouteSegment, tab]);
+    this.router.navigate(['/org', organizationRouteSegment, tab], {
+      queryParamsHandling: 'preserve',
+    });
   }
 
   openAiPanel(): void {
@@ -177,32 +191,64 @@ export class CityDetailPageComponent implements OnInit {
     });
   }
 
-  private loadLocationByOrganizationId(organizationId: string): void {
+  private loadLocationByOrganizationId(
+    organizationId: string,
+    disclosingYear: number | null,
+  ): void {
     const requestedLanguage = this.languageService.currentLang();
     const requestId = ++this.locationLoadRequestId;
+
     this.isLoading = true;
     this.isNotFound = false;
     this.locationData = null;
     this.loadedLanguage = requestedLanguage;
+    this.loadedDisclosingYear = disclosingYear;
 
     this.locationService
-      .getLocationByOrganizationId(organizationId)
+      .getLocationByOrganizationId(organizationId, disclosingYear ?? undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (data) => {
-          if (!this.isCurrentLocationRequest(organizationId, requestedLanguage, requestId)) {
+          if (
+            !this.isCurrentLocationRequest(
+              organizationId,
+              requestedLanguage,
+              disclosingYear,
+              requestId,
+            )
+          ) {
             return;
           }
+
+          const resolvedYear = disclosingYear ?? getValidDisclosingYear(data.disclosureYear);
+          if (resolvedYear === null) {
+            console.error(
+              `Location profile for organization ${organizationId} did not include a valid disclosure year.`,
+            );
+            this.isLoading = false;
+            this.isNotFound = true;
+            return;
+          }
+
+          this.loadedDisclosingYear = resolvedYear;
           this.locationData = data;
-          this.ensureCanonicalOrganizationRoute(data);
+          this.ensureCanonicalOrganizationRoute(data, resolvedYear);
           this.updateFeedbackContext();
           this.isLoading = false;
           this.prefetchStarterQuestions();
         },
         error: () => {
-          if (!this.isCurrentLocationRequest(organizationId, requestedLanguage, requestId)) {
+          if (
+            !this.isCurrentLocationRequest(
+              organizationId,
+              requestedLanguage,
+              disclosingYear,
+              requestId,
+            )
+          ) {
             return;
           }
+
           this.isLoading = false;
           this.isNotFound = true;
         },
@@ -212,12 +258,14 @@ export class CityDetailPageComponent implements OnInit {
   private isCurrentLocationRequest(
     organizationId: string,
     language: string,
+    disclosingYear: number | null,
     requestId: number,
   ): boolean {
     return (
       requestId === this.locationLoadRequestId &&
       organizationId === this.loadedOrganizationId &&
-      language === this.loadedLanguage
+      language === this.loadedLanguage &&
+      disclosingYear === this.loadedDisclosingYear
     );
   }
 
@@ -263,8 +311,15 @@ export class CityDetailPageComponent implements OnInit {
     return this.organizationRouteSegment ?? this.organizationId ?? '';
   }
 
-  private ensureCanonicalOrganizationRoute(locationData: LocationData): void {
+  private ensureCanonicalOrganizationRoute(
+    locationData: LocationData,
+    disclosingYear: number | null,
+  ): void {
     if (!this.organizationId) {
+      return;
+    }
+
+    if (disclosingYear === null) {
       return;
     }
 
@@ -274,7 +329,10 @@ export class CityDetailPageComponent implements OnInit {
       locationData.countryName,
     );
 
-    if (this.organizationRouteSegment === canonicalSegment) {
+    if (
+      this.organizationRouteSegment === canonicalSegment &&
+      this.routeDisclosingYear === disclosingYear
+    ) {
       return;
     }
 
@@ -282,7 +340,8 @@ export class CityDetailPageComponent implements OnInit {
     const routeSuffix = this.isChatRoute ? 'chat' : this.activeTab;
     this.router.navigate(['/org', canonicalSegment, routeSuffix], {
       replaceUrl: true,
-      queryParamsHandling: 'preserve',
+      queryParams: { disclosing_year: disclosingYear },
+      queryParamsHandling: 'merge',
     });
   }
 

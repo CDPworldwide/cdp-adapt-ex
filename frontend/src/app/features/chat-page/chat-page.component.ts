@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import type { LocationProfile } from '@pac-api/client';
-import { distinctUntilChanged, map, switchMap, of, catchError } from 'rxjs';
+import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { environment } from '@env/environment';
 import { AppHeaderComponent } from '../../shared/app-header/app-header';
 import { LocationService } from '../../shared/services/location.service';
@@ -40,11 +40,9 @@ export class ChatPageComponent implements OnInit {
             return of(null);
           }
 
-          return this.locationService.getLocationByOrganizationId(organizationId).pipe(
-            catchError(() => {
-              return of(null);
-            }),
-          );
+          return this.locationService
+            .getLocationByOrganizationId(organizationId)
+            .pipe(catchError(() => of(null)));
         }),
         takeUntilDestroyed(this.destroyRef),
       )

@@ -34,8 +34,8 @@ from app.schemas.location import (
     SolutionCard,
 )
 from app.services.clients.database.location_details_repository import (
-    LocationDetailsRepository,
     STALE_MEXICO_FEDERAL_DISTRICT_ORG_ID,
+    LocationDetailsRepository,
 )
 from app.services.impls.hazard_mapper import HazardMapper
 from app.services.impls.location_profile_builder import LocationProfileBuilder
@@ -52,6 +52,8 @@ class LocationDetailsService:
     _summaries_cache = None
     _pins_cache = None
     _seo_summaries_cache = None
+    _summaries_cache_lock = asyncio.Lock()
+    _pins_cache_lock = asyncio.Lock()
 
     def __init__(
         self,
@@ -68,7 +70,10 @@ class LocationDetailsService:
         self.profile_builder = LocationProfileBuilder(self.sector_mapper)
 
     async def _build_location_profile(
-        self, org_id: int, fallback_name: str
+        self,
+        disclosing_year: int,
+        org_id: int,
+        fallback_name: str,
     ) -> LocationProfile:
         start_time = time.time()
         (
@@ -80,13 +85,13 @@ class LocationDetailsService:
             solutions,
             peers_actions,
         ) = await asyncio.gather(
-            self.repository.get_metadata(org_id),
-            self.repository.get_hazards(org_id),
-            self.repository.get_goals(org_id),
-            self.repository.get_actions(org_id),
-            self.repository.get_projects(org_id),
-            self.repository.get_solutions(org_id),
-            self.repository.get_solution_examples(org_id),
+            self.repository.get_metadata(disclosing_year, org_id),
+            self.repository.get_hazards(disclosing_year, org_id),
+            self.repository.get_goals(disclosing_year, org_id),
+            self.repository.get_actions(disclosing_year, org_id),
+            self.repository.get_projects(disclosing_year, org_id),
+            self.repository.get_solutions(disclosing_year, org_id),
+            self.repository.get_solution_examples(disclosing_year, org_id),
         )
 
         # Suppress this org's own disclosed adaptation content for Non-Public
@@ -99,7 +104,9 @@ class LocationDetailsService:
         # Resolve each peer jurisdiction's geometry/country (keyed by
         # peer_org_id) so the solution detail header can show a map thumbnail.
         peer_org_ids = {e.peer_org_id for e in peers_actions if e.peer_org_id}
-        peer_locations = await self.repository.get_peer_locations(peer_org_ids)
+        peer_locations = await self.repository.get_peer_locations(
+            disclosing_year, peer_org_ids
+        )
         peer_locations_by_id = {loc.org_id: loc for loc in peer_locations}
 
         mapped_hazards = self._map_to_hazard_profiles(hazards, org_id)
@@ -466,42 +473,59 @@ class LocationDetailsService:
     async def get_eligible_location_details_by_name(
         self, city_name: str
     ) -> LocationProfile:
-        """Returns the first matching location details for a given city name."""
-        org_id = await self.city_resolution_service.resolve_org_id(city_name)
+        """Return the latest eligible location details matching a name."""
+        organization = await self.city_resolution_service.resolve_location(city_name)
 
-        if org_id is None:
+        if organization is None:
             raise CityNotFoundException(city_name)
 
         return await self._build_location_profile(
-            org_id=org_id, fallback_name=city_name
+            disclosing_year=organization.disclosing_year,
+            org_id=organization.id,
+            fallback_name=organization.name or city_name,
         )
 
     async def get_location_details_by_org_id(
-        self, organization_id: int
+        self, disclosing_year: int | None, organization_id: int
     ) -> LocationProfile:
-        if not await self.repository.has_organization(organization_id):
+        if disclosing_year is None:
+            latest_organization = await self.repository.get_latest_org_by_id(
+                organization_id
+            )
+            if latest_organization is None:
+                raise CityNotFoundException(str(organization_id))
+            disclosing_year = latest_organization.disclosing_year
+        elif not await self.repository.has_organization(
+            disclosing_year, organization_id
+        ):
             raise CityNotFoundException(str(organization_id))
 
         return await self._build_location_profile(
+            disclosing_year=disclosing_year,
             org_id=organization_id,
             fallback_name=str(organization_id),
         )
 
     async def get_all_location_summaries(self) -> list[OrganizationSummary]:
-        """Returns organization summaries used by location suggestions."""
+        """Return all location summaries across all disclosing years."""
         if LocationDetailsService._summaries_cache is None:
-            summaries = await self.repository.get_all_location_summaries()
-            summaries = [
-                summary
-                for summary in summaries
-                if summary.id != STALE_MEXICO_FEDERAL_DISTRICT_ORG_ID
-            ]
-            # Tag A-list reporters. Done once at cache time
-            from app.services.impls.location_profile_builder import _A_LIST
+            async with LocationDetailsService._summaries_cache_lock:
+                if LocationDetailsService._summaries_cache is None:
+                    summaries = await self.repository.get_all_location_summaries()
+                    summaries = [
+                        summary
+                        for summary in summaries
+                        if summary.id != STALE_MEXICO_FEDERAL_DISTRICT_ORG_ID
+                    ]
+                    from app.services.impls.location_profile_builder import get_a_list
 
-            for s in summaries:
-                s.is_reporting_leader = s.id in _A_LIST
-            LocationDetailsService._summaries_cache = summaries
+                    for summary in summaries:
+                        summary.is_reporting_leader = summary.id in get_a_list(
+                            summary.disclosing_year
+                        )
+
+                    LocationDetailsService._summaries_cache = summaries
+
         return LocationDetailsService._summaries_cache
 
     async def get_location_seo_summaries(self) -> list[LocationSeoSummary]:
@@ -513,9 +537,14 @@ class LocationDetailsService:
         return LocationDetailsService._seo_summaries_cache
 
     async def get_all_location_pins(self) -> list[LocationPin]:
-        """Returns a list of all unique location pins with coordinates."""
-        if LocationDetailsService._pins_cache is None:
-            LocationDetailsService._pins_cache = await self._fetch_all_location_pins()
+        """Returns the latest eligible pin for each organization."""
+        if LocationDetailsService._pins_cache is not None:
+            return LocationDetailsService._pins_cache
+        async with LocationDetailsService._pins_cache_lock:
+            if LocationDetailsService._pins_cache is None:
+                LocationDetailsService._pins_cache = (
+                    await self._fetch_all_location_pins()
+                )
         return LocationDetailsService._pins_cache
 
     async def _fetch_all_location_pins(self) -> list[LocationPin]:
@@ -551,6 +580,8 @@ class LocationDetailsService:
 
             pins.append(
                 LocationPin(
+                    organization_id=location_geom.organization_id,
+                    disclosing_year=location_geom.disclosing_year,
                     name=location_geom.name,
                     lng=lng,
                     lat=lat,
