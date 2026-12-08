@@ -12,12 +12,6 @@ TEST_CASES = [
     (
         HazardEnum.COASTAL_FLOODING,
         ScenarioEnum.HISTORICAL,
-        None,
-        "coastal-flood/coastal-flood_historical_2010_rp100",
-    ),
-    (
-        HazardEnum.COASTAL_FLOODING,
-        ScenarioEnum.HISTORICAL,
         YearRange(start=2010, end=2010),
         "coastal-flood/coastal-flood_historical_2010_rp100",
     ),
@@ -79,14 +73,8 @@ TEST_CASES = [
         YearRange(start=2020, end=2039),
         "precip/pr_rx5day_score_1to5_ssp245_2020_2039_epsg4326_lon-180_180",
     ),
-    # Riverine flood — use its historical baseline when no range is supplied;
-    # projected scenarios use the SSP→RCP shim.
-    (
-        HazardEnum.RIVER_FLOODING,
-        ScenarioEnum.HISTORICAL,
-        None,
-        "riverine-flood/riverine-flood_historical_1980_rp100",
-    ),
+    # Riverine flood — projected only (no historical asset published);
+    # SSP→RCP shim applies.
     (
         HazardEnum.RIVER_FLOODING,
         ScenarioEnum.SSP245,

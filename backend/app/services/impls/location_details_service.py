@@ -9,7 +9,7 @@ import asyncio
 import json
 import re
 import time
-from collections import defaultdict
+from collections import OrderedDict, defaultdict
 
 from app.models.location_details import (
     FactActions,
@@ -44,6 +44,7 @@ from app.services.impls.solution_category_mapper import SolutionCategoryMapper
 from app.services.impls.status_mapper import StatusMapper
 from app.services.impls.text_cleanup import clean_disclosed_text
 from app.services.interfaces.city_resolution_service import CityResolutionService
+from app.shared.config import settings
 from app.shared.exceptions import CityNotFoundException
 from app.shared.logging import logger
 
@@ -471,33 +472,24 @@ class LocationDetailsService:
         return "All"
 
     async def get_eligible_location_details_by_name(
-        self, city_name: str
+        self, disclosing_year: int, city_name: str
     ) -> LocationProfile:
-        """Return the latest eligible location details matching a name."""
-        organization = await self.city_resolution_service.resolve_location(city_name)
+        """Returns the first matching location details for a given disclosing year and city name."""
+        org_id = await self.city_resolution_service.resolve_org_id(
+            disclosing_year, city_name
+        )
 
-        if organization is None:
+        if org_id is None:
             raise CityNotFoundException(city_name)
 
         return await self._build_location_profile(
-            disclosing_year=organization.disclosing_year,
-            org_id=organization.id,
-            fallback_name=organization.name or city_name,
+            disclosing_year=disclosing_year, org_id=org_id, fallback_name=city_name
         )
 
     async def get_location_details_by_org_id(
-        self, disclosing_year: int | None, organization_id: int
+        self, disclosing_year: int, organization_id: int
     ) -> LocationProfile:
-        if disclosing_year is None:
-            latest_organization = await self.repository.get_latest_org_by_id(
-                organization_id
-            )
-            if latest_organization is None:
-                raise CityNotFoundException(str(organization_id))
-            disclosing_year = latest_organization.disclosing_year
-        elif not await self.repository.has_organization(
-            disclosing_year, organization_id
-        ):
+        if not await self.repository.has_organization(disclosing_year, organization_id):
             raise CityNotFoundException(str(organization_id))
 
         return await self._build_location_profile(
@@ -506,27 +498,44 @@ class LocationDetailsService:
             fallback_name=str(organization_id),
         )
 
-    async def get_all_location_summaries(self) -> list[OrganizationSummary]:
-        """Return all location summaries across all disclosing years."""
-        if LocationDetailsService._summaries_cache is None:
-            async with LocationDetailsService._summaries_cache_lock:
-                if LocationDetailsService._summaries_cache is None:
-                    summaries = await self.repository.get_all_location_summaries()
-                    summaries = [
-                        summary
-                        for summary in summaries
-                        if summary.id != STALE_MEXICO_FEDERAL_DISTRICT_ORG_ID
-                    ]
-                    from app.services.impls.location_profile_builder import get_a_list
+    async def get_all_location_summaries(
+        self, disclosing_year: int
+    ) -> list[OrganizationSummary]:
+        """Returns organization summaries used by location suggestions."""
+        cache = LocationDetailsService._summaries_cache
+        if cache is None:
+            cache = OrderedDict()
+            LocationDetailsService._summaries_cache = cache
 
-                    for summary in summaries:
-                        summary.is_reporting_leader = summary.id in get_a_list(
-                            summary.disclosing_year
-                        )
+        if disclosing_year in cache:
+            cache.move_to_end(disclosing_year)
+            return cache[disclosing_year]
 
-                    LocationDetailsService._summaries_cache = summaries
+        async with LocationDetailsService._summaries_cache_lock:
+            if disclosing_year in cache:
+                cache.move_to_end(disclosing_year)
+                return cache[disclosing_year]
 
-        return LocationDetailsService._summaries_cache
+            summaries = await self.repository.get_all_location_summaries(
+                disclosing_year
+            )
+            summaries = [
+                summary
+                for summary in summaries
+                if summary.id != STALE_MEXICO_FEDERAL_DISTRICT_ORG_ID
+            ]
+            from app.services.impls.location_profile_builder import get_a_list
+
+            reporting_leaders = get_a_list(disclosing_year)
+            for summary in summaries:
+                summary.is_reporting_leader = summary.id in reporting_leaders
+
+            cache[disclosing_year] = summaries
+            cache.move_to_end(disclosing_year)
+            while len(cache) > settings.MAX_YEAR_CACHE_ENTRIES:
+                cache.popitem(last=False)
+
+        return cache[disclosing_year]
 
     async def get_location_seo_summaries(self) -> list[LocationSeoSummary]:
         """Returns lightweight organization summaries used for SEO artifacts."""
@@ -536,25 +545,38 @@ class LocationDetailsService:
             )
         return LocationDetailsService._seo_summaries_cache
 
-    async def get_all_location_pins(self) -> list[LocationPin]:
-        """Returns the latest eligible pin for each organization."""
-        if LocationDetailsService._pins_cache is not None:
-            return LocationDetailsService._pins_cache
-        async with LocationDetailsService._pins_cache_lock:
-            if LocationDetailsService._pins_cache is None:
-                LocationDetailsService._pins_cache = (
-                    await self._fetch_all_location_pins()
-                )
-        return LocationDetailsService._pins_cache
+    async def get_all_location_pins(self, disclosing_year: int) -> list[LocationPin]:
+        """Returns a list of all unique location pins for a disclosing year."""
+        cache = LocationDetailsService._pins_cache
+        if cache is None:
+            cache = OrderedDict()
+            LocationDetailsService._pins_cache = cache
 
-    async def _fetch_all_location_pins(self) -> list[LocationPin]:
+        if disclosing_year in cache:
+            cache.move_to_end(disclosing_year)
+            return cache[disclosing_year]
+
+        async with LocationDetailsService._pins_cache_lock:
+            if disclosing_year in cache:
+                cache.move_to_end(disclosing_year)
+                return cache[disclosing_year]
+
+            pins = await self._fetch_all_location_pins(disclosing_year)
+            cache[disclosing_year] = pins
+            cache.move_to_end(disclosing_year)
+            while len(cache) > settings.MAX_YEAR_CACHE_ENTRIES:
+                cache.popitem(last=False)
+
+        return cache[disclosing_year]
+
+    async def _fetch_all_location_pins(self, disclosing_year: int) -> list[LocationPin]:
         """Fetches and transforms all unique location pins from the repository.
 
         Prefers the pre-computed `centroid` POINT column when present. Falls back
         to the legacy "first vertex of polygon" extraction when centroid is NULL,
         which keeps pins working for rows the upstream backfill hasn't reached.
         """
-        geometries = await self.repository.get_all_location_geometries()
+        geometries = await self.repository.get_all_location_geometries(disclosing_year)
         pins = []
         for location_geom in geometries:
             org_type = location_geom.org_type
@@ -580,8 +602,6 @@ class LocationDetailsService:
 
             pins.append(
                 LocationPin(
-                    organization_id=location_geom.organization_id,
-                    disclosing_year=location_geom.disclosing_year,
                     name=location_geom.name,
                     lng=lng,
                     lat=lat,

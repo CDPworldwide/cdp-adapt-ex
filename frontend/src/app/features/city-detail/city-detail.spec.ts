@@ -12,6 +12,7 @@ import { GoogleMapsLoaderService } from '../../shared/services/google-maps-loade
 import { AskCdpAiService } from '../../core/ask-cdp-ai/ask-cdp-ai.service';
 import { By } from '@angular/platform-browser';
 import { LanguageService } from '../../shared/services/language.service';
+import { DisclosingYearService } from '../../shared/services/disclosing-year.service';
 
 class FakeLoader implements TranslateLoader {
   getTranslation(): Observable<any> {
@@ -58,7 +59,6 @@ describe('CityDetailPageComponent', () => {
     organizationId: 867355,
     name: 'Junagadh',
     countryName: 'India',
-    disclosureYear: 2026,
     lat: 21.5222,
     lng: 70.4579,
     hazards: { statistics: {}, hazards: [] },
@@ -145,6 +145,13 @@ describe('CityDetailPageComponent', () => {
           },
         },
         { provide: AskCdpAiService, useValue: askCdpAiServiceMock },
+        {
+          provide: DisclosingYearService,
+          useValue: {
+            disclosingYear$: new BehaviorSubject<number>(2026).asObservable(),
+            disclosingYear: 2026,
+          },
+        },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     })
@@ -169,61 +176,10 @@ describe('CityDetailPageComponent', () => {
   });
 
   it('loads location details by organization ID', () => {
-    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledWith(
-      '867355',
-      undefined,
-    );
+    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledWith('867355', 2026);
     expect(component.locationData).toEqual(MOCK_LOCATION_DATA);
     expect(component.isLoading).toBeFalse();
     expect(component.isNotFound).toBeFalse();
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '867355-junagadh-india', 'hazards'], {
-      replaceUrl: true,
-      queryParams: { disclosing_year: 2026 },
-      queryParamsHandling: 'merge',
-    });
-  });
-
-  it('resolves malformed year query parameters to the latest profile year', () => {
-    mockLocationService.getLocationByOrganizationId.calls.reset();
-    mockRouter.navigate.calls.reset();
-    routeQueryParamMap$.next(convertToParamMap({ disclosing_year: 'not-a-year' }));
-    fixture.detectChanges();
-
-    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledOnceWith(
-      '867355',
-      undefined,
-    );
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '867355-junagadh-india', 'hazards'], {
-      replaceUrl: true,
-      queryParams: { disclosing_year: 2026 },
-      queryParamsHandling: 'merge',
-    });
-  });
-
-  it('uses the resolved year when reloading after a language change', () => {
-    mockLocationService.getLocationByOrganizationId.calls.reset();
-
-    TestBed.inject(LanguageService).switchLanguage('es');
-    fixture.detectChanges();
-
-    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledOnceWith(
-      '867355',
-      2026,
-    );
-  });
-
-  it('sets not found when a yearless profile has no valid disclosure year', () => {
-    const consoleError = spyOn(console, 'error');
-    mockLocationService.getLocationByOrganizationId.and.returnValue(
-      of({ ...MOCK_LOCATION_DATA, disclosureYear: null }),
-    );
-    routeQueryParamMap$.next(convertToParamMap({ disclosing_year: 'invalid' }));
-    fixture.detectChanges();
-
-    expect(component.isLoading).toBeFalse();
-    expect(component.isNotFound).toBeTrue();
-    expect(component.locationData).toBeNull();
-    expect(consoleError).toHaveBeenCalled();
   });
 
   it('passes the active tab as the AI context area', () => {
@@ -328,51 +284,19 @@ describe('CityDetailPageComponent', () => {
   it('navigates when tabs change', () => {
     component.onTabChange('actions');
 
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '867355-junagadh-india', 'actions'], {
-      queryParamsHandling: 'preserve',
-    });
-  });
-
-  it('uses the disclosure year from the route and preserves it when changing tabs', () => {
-    mockLocationService.getLocationByOrganizationId.calls.reset();
-    routeQueryParamMap$.next(convertToParamMap({ disclosing_year: '2024' }));
-    fixture.detectChanges();
-
-    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledOnceWith(
-      '867355',
-      2024,
-    );
-
-    TestBed.inject(LanguageService).switchLanguage('es');
-    fixture.detectChanges();
-    expect(mockLocationService.getLocationByOrganizationId.calls.mostRecent().args).toEqual([
-      '867355',
-      2024,
-    ]);
-
-    mockRouter.navigate.calls.reset();
-    component.onTabChange('actions');
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '867355-junagadh-india', 'actions'], {
-      queryParamsHandling: 'preserve',
-    });
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '867355-junagadh-india', 'actions']);
   });
 
   it('canonicalizes legacy numeric org routes after loading location details', () => {
     mockRouter.navigate.calls.reset();
-    mockLocationService.getLocationByOrganizationId.calls.reset();
-    routeQueryParamMap$.next(convertToParamMap({ disclosing_year: '2024' }));
 
     routeParamMap$.next(convertToParamMap({ organizationSlug: '867355', tab: 'hazards' }));
     fixture.detectChanges();
 
-    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledOnceWith(
-      '867355',
-      2024,
-    );
+    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledWith('867355', 2026);
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '867355-junagadh-india', 'hazards'], {
       replaceUrl: true,
-      queryParams: { disclosing_year: 2024 },
-      queryParamsHandling: 'merge',
+      queryParamsHandling: 'preserve',
     });
   });
 

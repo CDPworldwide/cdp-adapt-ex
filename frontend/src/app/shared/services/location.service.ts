@@ -28,13 +28,16 @@ export class LocationService {
   private client = createApiClient();
   private languageService = inject(LanguageService);
 
-  getLocation(locationName: string): Observable<LocationProfile> {
+  getLocation(locationName: string, disclosingYear: number): Observable<LocationProfile> {
     return from(
       getLocationApiV1LocationsLocationNameGet({
         client: this.client,
         path: { location_name: locationName },
-        query: this.locationTranslationQuery(),
-      }),
+        query: {
+          ...this.locationTranslationQuery(),
+          disclosing_year: disclosingYear,
+        },
+      } as unknown as Parameters<typeof getLocationApiV1LocationsLocationNameGet>[0]),
     ).pipe(
       map((response) => {
         const result = response as { data?: LocationResponse; error?: unknown };
@@ -48,7 +51,7 @@ export class LocationService {
 
   getLocationByOrganizationId(
     organizationId: string,
-    disclosingYear?: number,
+    disclosingYear: number,
   ): Observable<LocationProfile> {
     const normalizedOrganizationId = extractOrganizationIdFromRouteSegment(organizationId);
     if (!normalizedOrganizationId) {
@@ -61,7 +64,7 @@ export class LocationService {
         path: { organization_id: Number(normalizedOrganizationId) },
         query: {
           ...this.locationTranslationQuery(),
-          ...(disclosingYear === undefined ? {} : { disclosing_year: disclosingYear }),
+          disclosing_year: disclosingYear,
         },
       } as unknown as Parameters<typeof getLocationByOrgIdApiV1LocationsIdOrganizationIdGet>[0]),
     ).pipe(
@@ -75,10 +78,11 @@ export class LocationService {
     );
   }
 
-  getAllLocationNames(): Observable<LocationSuggestion[]> {
+  getAllLocationNames(disclosingYear: number): Observable<LocationSuggestion[]> {
     return from(
       getAllLocationNamesApiV1LocationsNamesGet({
         client: this.client,
+        query: { disclosing_year: disclosingYear },
       }),
     ).pipe(
       map((response) => {
@@ -86,9 +90,7 @@ export class LocationService {
           throw response.error;
         }
 
-        const suggestions: LocationSuggestion[] = (
-          response.data as LocationNamesResponse
-        ).locations.flatMap((location) => {
+        return (response.data as LocationNamesResponse).locations.flatMap((location) => {
           const locationSummary = location as LocationNameSummary;
 
           if (!location.name) {
@@ -109,31 +111,15 @@ export class LocationService {
                 locationSummary.disclosure_status ?? '',
               ),
               isReportingLeader: locationSummary.is_reporting_leader ?? false,
-              year: location.disclosing_year,
             },
           ];
         });
-        return this.keepMostRecentLocationPerOrganization(suggestions);
       }),
       catchError((error) => {
         console.error('Error fetching location names:', error);
         return of([]);
       }),
     );
-  }
-
-  private keepMostRecentLocationPerOrganization(
-    suggestions: LocationSuggestion[],
-  ): LocationSuggestion[] {
-    const mostRecentByOrganization = new Map<number, LocationSuggestion>();
-    for (const suggestion of suggestions) {
-      const current = mostRecentByOrganization.get(suggestion.organizationId);
-      if (!current || suggestion.year > current.year) {
-        mostRecentByOrganization.set(suggestion.organizationId, suggestion);
-      }
-    }
-
-    return [...mostRecentByOrganization.values()];
   }
 
   private locationTranslationQuery(): { target_language: string } {

@@ -22,7 +22,6 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
       country: 'United States of America',
       disclosesToCDP: true,
       isReportingLeader: true,
-      year: 2025,
     },
     {
       organizationId: 3420,
@@ -31,7 +30,6 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
       country: 'United Kingdom',
       disclosesToCDP: true,
       isReportingLeader: true,
-      year: 2025,
     },
     {
       organizationId: 3422,
@@ -40,7 +38,6 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
       country: 'United Kingdom',
       disclosesToCDP: true,
       isReportingLeader: true,
-      year: 2025,
     },
   ];
 
@@ -65,10 +62,6 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
     fixture = TestBed.createComponent(AskCdpAiOrganizationSelectorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
-
-  it('loads organization options', () => {
-    expect(locationService.getAllLocationNames).toHaveBeenCalledOnceWith();
   });
 
   it('moves the active mobile option with ArrowDown and selects it with Enter', () => {
@@ -185,7 +178,6 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
     component.currentOrganizationId = 35905;
     component.currentDisplayName = 'Corporation of Chennai';
     component.currentCountryName = 'India';
-    component.currentYear = 2025;
     component.currentOrganizationCleared.subscribe(() => {
       currentOrganizationCleared = true;
     });
@@ -201,7 +193,6 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
     );
 
     expect(optionLabels[0].textContent).toContain('Corporation of Chennai');
-    expect(component.currentOrganizationOption?.year).toBe(2025);
     expect(checkboxes[0].checked).toBeTrue();
     expect(checkboxes[0].disabled).toBeFalse();
     expect(optionLabels[1].textContent).not.toContain('Corporation of Chennai');

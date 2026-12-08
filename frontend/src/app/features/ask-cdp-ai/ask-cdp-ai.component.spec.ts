@@ -180,7 +180,6 @@ describe('AskCdpAiComponent', () => {
         country: 'United States of America',
         disclosesToCDP: true,
         isReportingLeader: false,
-        year: 2025,
       },
       {
         organizationId: 10894,
@@ -189,7 +188,6 @@ describe('AskCdpAiComponent', () => {
         country: 'United States of America',
         disclosesToCDP: true,
         isReportingLeader: false,
-        year: 2025,
       },
     ]);
 

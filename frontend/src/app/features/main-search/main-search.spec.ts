@@ -5,10 +5,9 @@ import { MainSearchComponent } from './main-search';
 import { SearchService } from './search.service';
 import { MapSelectionService } from './map-selection.service';
 import { LocationService } from '../../shared/services/location.service';
-import { environment } from '@env/environment';
-import { STATIC_DISCLOSURE_TRENDS } from '../location-card/disclosure-trends/disclosure-trends.stats';
+import { DisclosingYearService } from '../../shared/services/disclosing-year.service';
 import { TranslateModule, TranslateLoader, TranslateService } from '@ngx-translate/core';
-import { firstValueFrom, of, throwError, Observable, Subject, skip, take } from 'rxjs';
+import { of, throwError, Observable, Subject, skip, take } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Maps } from '../maps/maps';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -50,7 +49,6 @@ describe('MainSearchComponent', () => {
     organizationId: 101,
     name: 'London',
     countryName: 'United Kingdom',
-    disclosureYear: 2025,
     lat: 51.5074,
     lng: -0.1278,
     hazards: {
@@ -82,7 +80,6 @@ describe('MainSearchComponent', () => {
       country: 'United Kingdom',
       disclosesToCDP: true,
       isReportingLeader: false,
-      year: 2025,
     },
     {
       organizationId: 102,
@@ -91,7 +88,6 @@ describe('MainSearchComponent', () => {
       country: 'United States',
       disclosesToCDP: false,
       isReportingLeader: false,
-      year: 2025,
     },
     {
       organizationId: 103,
@@ -100,7 +96,6 @@ describe('MainSearchComponent', () => {
       country: 'United States',
       disclosesToCDP: true,
       isReportingLeader: false,
-      year: 2025,
     },
   ];
 
@@ -112,10 +107,7 @@ describe('MainSearchComponent', () => {
   };
 
   beforeEach(async () => {
-    mockSearchService = jasmine.createSpyObj('SearchService', [
-      'searchLocation',
-      'searchLocationByOrganizationId',
-    ]);
+    mockSearchService = jasmine.createSpyObj('SearchService', ['searchLocation']);
     mockLocationService = jasmine.createSpyObj('LocationService', ['getAllLocationNames']);
     mockRouter = jasmine.createSpyObj('Router', [
       'navigate',
@@ -167,29 +159,30 @@ describe('MainSearchComponent', () => {
     expect(component.allLocations).toEqual(MOCK_SUGGESTIONS);
   });
 
-  it('loads the disclosure trends summary for its configured year', async () => {
-    const summary = await firstValueFrom(component.disclosureTrendsSummary);
-    const expectedSummary = STATIC_DISCLOSURE_TRENDS[environment.disclosureTrendsSummaryYear];
+  it('updates disclosure trends when the disclosing year changes', () => {
+    TestBed.inject(DisclosingYearService).setDisclosingYear(2026);
+    const summaries: number[] = [];
+    component.disclosureTrendsSummary.pipe(take(2)).subscribe((summary) => {
+      summaries.push(summary.jurisdictionCount);
+    });
 
-    expect(component.disclosureTrendsYear).toBe(environment.disclosureTrendsSummaryYear);
-    if (!expectedSummary) {
-      throw new Error('Configured disclosure trends summary year has no static data.');
-    }
-    expect(summary).toEqual(expectedSummary);
+    expect(summaries).toEqual([0]);
+    expect(component.disclosureTrendsYear).toBe(2026);
+
+    TestBed.inject(DisclosingYearService).setDisclosingYear(2025);
+    fixture.detectChanges();
+
+    expect(summaries).toEqual([0, 1005]);
+    expect(component.disclosureTrendsYear).toBe(2025);
   });
 
-  it('loads map pin details by ID and pin year', () => {
-    mockSearchService.searchLocationByOrganizationId.and.returnValue(of(MOCK_LOCATION_DATA));
+  it('does not refetch a cleared location when the disclosure year changes', () => {
+    mockSearchService.searchLocation.and.returnValue(of(MOCK_LOCATION_DATA));
     const mapSelectionService = TestBed.inject(MapSelectionService);
+    const disclosingYearService = TestBed.inject(DisclosingYearService);
 
-    mapSelectionService.selectLocation({
-      organizationId: 101,
-      disclosingYear: 2025,
-      name: 'London',
-      lat: 51.5074,
-      lng: -0.1278,
-    });
-    expect(mockSearchService.searchLocationByOrganizationId).toHaveBeenCalledOnceWith(101, 2025);
+    mapSelectionService.selectLocation({ name: 'London', lat: 51.5074, lng: -0.1278 });
+    expect(mockSearchService.searchLocation).toHaveBeenCalledOnceWith('London', 2025);
     expect(component.selectedLocationData).toEqual(MOCK_LOCATION_DATA);
 
     mapSelectionService.clearSelection();
@@ -197,35 +190,21 @@ describe('MainSearchComponent', () => {
     expect(component.isLoadingHazardData).toBeFalse();
     expect(component.totalHazardsCount).toBe(0);
 
-    expect(mockSearchService.searchLocationByOrganizationId).toHaveBeenCalledTimes(1);
-    expect(mockSearchService.searchLocation).not.toHaveBeenCalled();
+    disclosingYearService.setDisclosingYear(2026);
+
+    expect(mockSearchService.searchLocation).toHaveBeenCalledTimes(1);
     expect(component.isLoadingHazardData).toBeFalse();
   });
 
   it('does not display the previous location data while a new pin is loading', () => {
     const nextLocationData$ = new Subject<any>();
-    mockSearchService.searchLocationByOrganizationId.and.returnValues(
-      of(MOCK_LOCATION_DATA),
-      nextLocationData$,
-    );
+    mockSearchService.searchLocation.and.returnValues(of(MOCK_LOCATION_DATA), nextLocationData$);
     const mapSelectionService = TestBed.inject(MapSelectionService);
 
-    mapSelectionService.selectLocation({
-      organizationId: 101,
-      disclosingYear: 2025,
-      name: 'London',
-      lat: 51.5074,
-      lng: -0.1278,
-    });
+    mapSelectionService.selectLocation({ name: 'London', lat: 51.5074, lng: -0.1278 });
     expect(component.selectedLocationData).toEqual(MOCK_LOCATION_DATA);
 
-    mapSelectionService.selectLocation({
-      organizationId: 102,
-      disclosingYear: 2024,
-      name: 'Los Angeles',
-      lat: 34.0522,
-      lng: -118.2437,
-    });
+    mapSelectionService.selectLocation({ name: 'Los Angeles', lat: 34.0522, lng: -118.2437 });
 
     expect(component.selectedLocationData).toBeNull();
     expect(component.selectedLocationDisplay?.name).toBe('Los Angeles');
@@ -241,33 +220,6 @@ describe('MainSearchComponent', () => {
 
     expect(component.selectedLocationData?.name).toBe('Los Angeles');
     expect(component.isLoadingHazardData).toBeFalse();
-  });
-
-  it('navigates from a map pin using its ID and disclosure year', () => {
-    component.allLocations = [];
-    component.selectedLocation = {
-      organizationId: 101,
-      disclosingYear: 2024,
-      name: 'London',
-      lat: 51.5074,
-      lng: -0.1278,
-    };
-    component.selectedLocationData = {
-      ...MOCK_LOCATION_DATA,
-      disclosureYear: 2024,
-    };
-
-    component.goToLocationDetails();
-
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
-      queryParams: { disclosing_year: 2024 },
-    });
-    expect(mockAnalyticsService.capture).toHaveBeenCalledWith('search_location_selected', {
-      location_id: 101,
-      location_name: 'London',
-      country: 'United Kingdom',
-      source: 'map_pin',
-    });
   });
 
   it('should render the search input', () => {
@@ -360,7 +312,6 @@ describe('MainSearchComponent', () => {
           country: 'Mexico',
           disclosesToCDP: true,
           isReportingLeader: false,
-          year: 2025,
         },
         {
           organizationId: 50353,
@@ -369,7 +320,6 @@ describe('MainSearchComponent', () => {
           country: 'Brazil',
           disclosesToCDP: true,
           isReportingLeader: false,
-          year: 2025,
         },
         {
           organizationId: 50354,
@@ -378,7 +328,6 @@ describe('MainSearchComponent', () => {
           country: 'Brazil',
           disclosesToCDP: true,
           isReportingLeader: false,
-          year: 2025,
         },
       ];
       mockLocationService.getAllLocationNames.and.returnValue(of(federalDistrictSuggestions));
@@ -419,7 +368,6 @@ describe('MainSearchComponent', () => {
           country: 'France',
           disclosesToCDP: true,
           isReportingLeader: false,
-          year: 2025,
         },
         {
           organizationId: 202,
@@ -428,7 +376,6 @@ describe('MainSearchComponent', () => {
           country: 'Australia',
           disclosesToCDP: false,
           isReportingLeader: false,
-          year: 2025,
         },
         {
           organizationId: 203,
@@ -437,7 +384,6 @@ describe('MainSearchComponent', () => {
           country: 'Portugal',
           disclosesToCDP: true,
           isReportingLeader: false,
-          year: 2025,
         },
         {
           organizationId: 204,
@@ -446,7 +392,6 @@ describe('MainSearchComponent', () => {
           country: 'Czechia',
           disclosesToCDP: false,
           isReportingLeader: false,
-          year: 2025,
         },
         {
           organizationId: 205,
@@ -455,7 +400,6 @@ describe('MainSearchComponent', () => {
           country: 'United States',
           disclosesToCDP: true,
           isReportingLeader: false,
-          year: 2025,
         },
         {
           organizationId: 206,
@@ -464,7 +408,6 @@ describe('MainSearchComponent', () => {
           country: 'United States',
           disclosesToCDP: true,
           isReportingLeader: false,
-          year: 2025,
         },
       ];
       mockLocationService.getAllLocationNames.and.returnValue(of(manySuggestions));
@@ -506,9 +449,7 @@ describe('MainSearchComponent', () => {
       component.onSearchKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
       component.onSearchKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
-        queryParams: { disclosing_year: 2025 },
-      });
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom']);
     });
 
     it('should select the first visible suggestion when Enter is pressed without an active suggestion', () => {
@@ -517,27 +458,11 @@ describe('MainSearchComponent', () => {
 
       component.onSearchKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
-        queryParams: { disclosing_year: 2025 },
-      });
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom']);
     });
   });
 
   describe('Search Functionality', () => {
-    it('uses the year returned by the free-text lookup when navigating', () => {
-      mockSearchService.searchLocation.and.returnValue(
-        of({ ...MOCK_LOCATION_DATA, disclosureYear: 2024 }),
-      );
-
-      component.searchControl.setValue('Old London');
-      component.onSearch();
-
-      expect(mockSearchService.searchLocation).toHaveBeenCalledOnceWith('Old London');
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
-        queryParams: { disclosing_year: 2024 },
-      });
-    });
-
     it('should display error dropdown when search fails', () => {
       mockSearchService.searchLocation.and.returnValue(throwError(() => new Error('Not Found')));
 
@@ -597,17 +522,13 @@ describe('MainSearchComponent', () => {
 
       component.onSearch();
 
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
-        queryParams: { disclosing_year: 2025 },
-      });
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom']);
     });
 
     it('should navigate to org route when selecting autocomplete suggestion', () => {
       component.onSearch('Los Angeles');
 
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '102-los-angeles-united-states'], {
-        queryParams: { disclosing_year: 2025 },
-      });
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '102-los-angeles-united-states']);
     });
 
     it('opens the search overlay when openSearchOverlay is called', () => {
