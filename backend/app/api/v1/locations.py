@@ -4,8 +4,8 @@ from app.api.v1.deps import (
 )
 from app.schemas.location import (
     LocationNamesResponse,
-    LocationProfile,
     LocationPinsResponse,
+    LocationProfile,
     LocationResponse,
     LocationSeoResponse,
 )
@@ -14,13 +14,13 @@ from app.services.impls.location_profile_translation_service import (
     LocationProfileTranslationService,
     normalize_translation_language,
 )
+from app.shared.config import settings
 from app.shared.exceptions import (
     CityGeometryMissingException,
     CityNotFoundException,
     MultipleCitiesFoundException,
 )
-from app.shared.config import settings
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 
 router = APIRouter()
@@ -30,7 +30,6 @@ router = APIRouter()
 async def get_all_location_names(
     location_service: LocationDetailsService = Depends(get_location_details_service),
 ) -> LocationNamesResponse:
-    # TODO: Also get country names
     """Get all location names.
 
     Args:
@@ -74,6 +73,7 @@ async def get_location_seo_summaries(
 )
 async def get_location_by_org_id(
     organization_id: int,
+    disclosing_year: int | None = Query(default=None, gt=0),
     location_service: LocationDetailsService = Depends(get_location_details_service),
     profile_translation_service: LocationProfileTranslationService = Depends(
         get_location_profile_translation_service
@@ -83,7 +83,7 @@ async def get_location_by_org_id(
     """Get location details by organization ID."""
     try:
         location = await location_service.get_location_details_by_org_id(
-            organization_id
+            disclosing_year, organization_id
         )
         location = await translate_location_response(
             location,
@@ -159,10 +159,10 @@ async def get_location(
     ),
     target_language: str = "en",
 ) -> LocationResponse:
-    """Get location details by name.
+    """Get the latest eligible location details matching a name.
 
     Args:
-        location_name: The unique name of the location to retrieve.
+        location_name: A current or historical name of the location to retrieve.
         location_service: Service dependency used to fetch location details.
 
     Returns:
@@ -174,7 +174,7 @@ async def get_location(
 
     try:
         location = await location_service.get_eligible_location_details_by_name(
-            location_name
+            city_name=location_name,
         )
     except CityNotFoundException as e:
         raise HTTPException(status_code=404, detail=str(e)) from e

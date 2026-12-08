@@ -33,13 +33,18 @@ from app.shared.exceptions import (
     MultipleCitiesFoundException,
 )
 
+TEST_ORG_ID = 3203
+TEST_PEER_ORG_ID = 3333
+TEST_CITY = "TestCity"
+DEFAULT_DISCLOSING_YEAR = 2025
+
 
 def build_mock_metadata(**kwargs):
     defaults = {
-        "cdp_disclosing_org_number": 3203,
-        "disclosing_organization": "TestCity",
+        "cdp_disclosing_org_number": TEST_ORG_ID,
+        "disclosing_organization": TEST_CITY,
         "discloser_country_or_area": "USA",
-        "cdp_requesting_org_number": 3203,
+        "cdp_requesting_org_number": TEST_ORG_ID,
         "has_geometry": True,
         "geometry": json.dumps({"type": "Point", "coordinates": [10.0, 20.0]}),
     }
@@ -49,7 +54,7 @@ def build_mock_metadata(**kwargs):
 
 def build_mock_hazard(**kwargs):
     defaults = {
-        "cdp_disclosing_org_number": 3203,
+        "cdp_disclosing_org_number": TEST_ORG_ID,
         "hazard_english": "Extreme heat",
         "summary_text": "Default summary",
         "public_status": "Public",
@@ -61,9 +66,9 @@ def build_mock_hazard(**kwargs):
 
 def build_mock_goal(**kwargs):
     defaults = {
-        "cdp_disclosing_org_number": 3203,
+        "cdp_disclosing_org_number": TEST_ORG_ID,
         "disclosure_cycle": "2025",
-        "disclosing_organization": "TestCity",
+        "disclosing_organization": TEST_CITY,
         "public_status": "Public",
         "goal_english": "Default goal",
         "hazard_addressed_english": "Extreme heat",
@@ -78,7 +83,7 @@ def build_mock_goal(**kwargs):
 
 def build_mock_action(**kwargs):
     defaults = {
-        "cdp_disclosing_org_number": 3203,
+        "cdp_disclosing_org_number": TEST_ORG_ID,
         "action_english": "Default action",
         "hazard_addressed_english": "Extreme heat",
         "action_status_english": "Scoping",
@@ -95,9 +100,9 @@ def build_mock_action(**kwargs):
 
 def build_mock_solution(**kwargs):
     defaults = {
-        "cdp_disclosing_org_number": 3203,
-        "disclosing_year": 2025,
-        "target_org_id": 3203,
+        "cdp_disclosing_org_number": TEST_ORG_ID,
+        "disclosing_year": DEFAULT_DISCLOSING_YEAR,
+        "target_org_id": TEST_ORG_ID,
         "solution_category": "Engineered and built environment actions",
         "solution": None,
         "action_rank": 1,
@@ -116,11 +121,11 @@ def build_mock_solution(**kwargs):
 
 def build_mock_solution_example(**kwargs):
     defaults = {
-        "disclosing_year": 2025,
-        "target_org_id": 3203,
+        "disclosing_year": DEFAULT_DISCLOSING_YEAR,
+        "target_org_id": TEST_ORG_ID,
         "hazard_filter": "All",
         "action_english": "Install green roofs",
-        "peer_org_id": 3333,
+        "peer_org_id": TEST_PEER_ORG_ID,
         "peer_org_name": "Peer Org Name",
         "action_index": 1,
         "hazard_addressed_english": "Urban flooding",
@@ -155,7 +160,11 @@ def mock_repository():
 def mock_city_resolution_service():
     """Create a mock CityResolutionService with safe defaults."""
     service = AsyncMock(spec=CityResolutionService)
-    service.resolve_org_id.return_value = 3203
+    service.resolve_location.return_value = OrganizationSummary(
+        id=TEST_ORG_ID,
+        name=TEST_CITY,
+        disclosing_year=DEFAULT_DISCLOSING_YEAR,
+    )
     return service
 
 
@@ -174,7 +183,7 @@ class TestGetEligibleLocationDetailsByName:
         mock_city_resolution_service: AsyncMock,
     ):
         """Test that requesting an unknown city raises CityNotFoundException."""
-        mock_city_resolution_service.resolve_org_id.return_value = None
+        mock_city_resolution_service.resolve_location.return_value = None
         with pytest.raises(CityNotFoundException) as exc_info:
             await location_details_service.get_eligible_location_details_by_name(
                 "UnknownCity"
@@ -187,7 +196,7 @@ class TestGetEligibleLocationDetailsByName:
         mock_city_resolution_service: AsyncMock,
     ):
         """Test that MultipleCitiesFoundException is propagated."""
-        mock_city_resolution_service.resolve_org_id.side_effect = (
+        mock_city_resolution_service.resolve_location.side_effect = (
             MultipleCitiesFoundException("City", [])
         )
         with pytest.raises(MultipleCitiesFoundException):
@@ -204,10 +213,10 @@ class TestGetEligibleLocationDetailsByName:
         mock_repository.get_actions.return_value = [build_mock_action()]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
 
-        assert result.name == "TestCity"
+        assert result.name == TEST_CITY
         assert result.country_name == "USA"
         assert result.lat == 20.0
         assert result.lng == 10.0
@@ -228,7 +237,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
 
         assert len(result.solutions.solutions) == 1
@@ -263,7 +272,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
 
         solution_cards = result.solutions.solutions[
@@ -284,7 +293,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
 
         solution_cards = result.solutions.solutions[
@@ -309,7 +318,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
 
         solution_cards = result.solutions.solutions[
@@ -338,7 +347,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
 
         peer_actions = result.solutions.solutions[
@@ -352,17 +361,32 @@ class TestGetEligibleLocationDetailsByName:
         assert "HEAVY_PRECIPITATION" in addressed_types
         assert "DROUGHT" in addressed_types
 
-    async def test_get_location_with_missing_metadata(
+    async def test_get_location_not_available_for_latest_year_raises_exception(
         self,
         location_details_service: LocationDetailsService,
         mock_repository: AsyncMock,
+        mock_city_resolution_service: AsyncMock,
     ):
-        """Test retrieving location details when metadata is None."""
+        """A resolved location without metadata for its latest year is not found."""
+        disclosing_year = 2024
+        mock_city_resolution_service.resolve_location.return_value = (
+            OrganizationSummary(
+                id=TEST_ORG_ID,
+                name=TEST_CITY,
+                disclosing_year=disclosing_year,
+            )
+        )
         mock_repository.get_metadata.return_value = None
         with pytest.raises(CityNotFoundException):
             await location_details_service.get_eligible_location_details_by_name(
-                "TestCity"
+                TEST_CITY
             )
+        mock_city_resolution_service.resolve_location.assert_awaited_once_with(
+            TEST_CITY
+        )
+        mock_repository.get_metadata.assert_awaited_once_with(
+            disclosing_year, TEST_ORG_ID
+        )
 
     async def test_get_location_with_missing_disclosing_organization_raises_exception(
         self,
@@ -376,10 +400,10 @@ class TestGetEligibleLocationDetailsByName:
 
         with pytest.raises(CityNotFoundException) as exc_info:
             await location_details_service.get_eligible_location_details_by_name(
-                "TestCity"
+                TEST_CITY
             )
 
-        assert exc_info.value.city_name == "TestCity"
+        assert exc_info.value.city_name == TEST_CITY
 
     async def test_get_location_with_invalid_geometry_coordinates(
         self,
@@ -393,9 +417,50 @@ class TestGetEligibleLocationDetailsByName:
         )
         with pytest.raises(CityGeometryMissingException) as exc_info:
             await location_details_service.get_eligible_location_details_by_name(
-                "TestCity"
+                TEST_CITY
             )
         assert "has invalid or missing geometry data" in str(exc_info.value)
+
+    async def test_profile_fetches_use_resolved_latest_disclosing_year(
+        self,
+        location_details_service,
+        mock_repository,
+        mock_city_resolution_service,
+    ):
+        disclosing_year = 2024
+
+        mock_repository.get_projects.return_value = []
+        mock_repository.get_solution_examples.return_value = [
+            build_mock_solution_example(peer_org_id=TEST_PEER_ORG_ID)
+        ]
+        mock_repository.get_peer_locations.return_value = []
+
+        mock_city_resolution_service.resolve_location.return_value = (
+            OrganizationSummary(
+                id=TEST_ORG_ID,
+                name=TEST_CITY,
+                disclosing_year=disclosing_year,
+            )
+        )
+        await location_details_service.get_eligible_location_details_by_name(TEST_CITY)
+
+        mock_city_resolution_service.resolve_location.assert_awaited_once_with(
+            TEST_CITY
+        )
+        for fetch in (
+            mock_repository.get_metadata,
+            mock_repository.get_hazards,
+            mock_repository.get_goals,
+            mock_repository.get_actions,
+            mock_repository.get_projects,
+            mock_repository.get_solutions,
+            mock_repository.get_solution_examples,
+        ):
+            fetch.assert_awaited_once_with(disclosing_year, TEST_ORG_ID)
+
+        mock_repository.get_peer_locations.assert_awaited_once_with(
+            disclosing_year, {TEST_PEER_ORG_ID}
+        )
 
     # ---------------------------------------------------------------------
     # Hazard Mapping Tests
@@ -412,7 +477,7 @@ class TestGetEligibleLocationDetailsByName:
             build_mock_hazard(hazard_english="Unknown hazard type", hazard_rank=2),
         ]
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
         assert len(result.hazards.hazards) == 1
         assert result.hazards.hazards[0].hazard.hazard_type == HazardEnum.EXTREME_HEAT
@@ -433,7 +498,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
         hazard_profile = result.hazards.hazards[0]
 
@@ -469,7 +534,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
         hazard_profile = result.hazards.hazards[0]
 
@@ -511,7 +576,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
         hazards_addressed = result.government_actions.goals[0].hazards_addressed
 
@@ -543,7 +608,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
         action = result.government_actions.actions[0]
 
@@ -584,7 +649,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
         action = result.government_actions.actions[0]
 
@@ -622,7 +687,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
         assert result.government_actions.actions[0].co_benefits == expected_benefits
 
@@ -647,7 +712,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
         assert (
             result.government_actions.actions[0].resilience_enhanced
@@ -670,7 +735,7 @@ class TestGetEligibleLocationDetailsByName:
         ]
 
         result = await location_details_service.get_eligible_location_details_by_name(
-            "TestCity"
+            TEST_CITY
         )
         assert len(result.government_actions.actions) == 1
         assert result.government_actions.actions[0].title == "Valid action"
@@ -694,12 +759,57 @@ class TestGetLocationDetailsByOrgId:
             public_status=None,
         )
 
-        result = await location_details_service.get_location_details_by_org_id(72990)
+        result = await location_details_service.get_location_details_by_org_id(
+            DEFAULT_DISCLOSING_YEAR, 72990
+        )
 
         assert result.organization_id == 72990
         assert result.name == "Vestland County"
         assert result.geometry == {"type": "Point", "coordinates": [10.0, 20.0]}
-        mock_repository.has_organization.assert_awaited_once_with(72990)
+        mock_repository.has_organization.assert_awaited_once_with(
+            DEFAULT_DISCLOSING_YEAR, 72990
+        )
+
+    async def test_get_location_by_org_id_uses_latest_year_when_omitted(
+        self,
+        location_details_service: LocationDetailsService,
+        mock_repository: AsyncMock,
+    ):
+        mock_repository.get_latest_org_by_id.return_value = OrganizationSummary(
+            id=72990,
+            name="Vestland County",
+            country="Norway",
+            population=None,
+            disclosing_year=2025,
+        )
+        mock_repository.get_metadata.return_value = build_mock_metadata(
+            cdp_disclosing_org_number=72990,
+            disclosing_organization="Vestland County",
+            disclosing_year=2025,
+            public_status=None,
+        )
+
+        result = await location_details_service.get_location_details_by_org_id(
+            None, 72990
+        )
+
+        assert result.organization_id == 72990
+        assert result.disclosure_year == 2025
+        mock_repository.get_latest_org_by_id.assert_awaited_once_with(72990)
+        mock_repository.has_organization.assert_not_awaited()
+
+    async def test_get_location_by_org_id_raises_when_no_latest_record(
+        self,
+        location_details_service: LocationDetailsService,
+        mock_repository: AsyncMock,
+    ):
+        mock_repository.get_latest_org_by_id.return_value = None
+
+        with pytest.raises(CityNotFoundException) as exc_info:
+            await location_details_service.get_location_details_by_org_id(None, 999999)
+
+        assert exc_info.value.city_name == "999999"
+        mock_repository.get_metadata.assert_not_awaited()
 
     async def test_get_location_by_org_id_raises_when_org_missing(
         self,
@@ -709,7 +819,9 @@ class TestGetLocationDetailsByOrgId:
         mock_repository.has_organization.return_value = False
 
         with pytest.raises(CityNotFoundException) as exc_info:
-            await location_details_service.get_location_details_by_org_id(999999)
+            await location_details_service.get_location_details_by_org_id(
+                DEFAULT_DISCLOSING_YEAR, 999999
+            )
 
         assert exc_info.value.city_name == "999999"
         mock_repository.get_metadata.assert_not_awaited()
@@ -730,12 +842,20 @@ class TestGetAllLocationSummaries:
         mock_repository: AsyncMock,
     ):
         mock_repository.get_all_location_summaries.return_value = [
-            OrganizationSummary(id=31172, name="Mexico City", country="Mexico"),
-            OrganizationSummary(id=906800, name="Federal District", country="Mexico"),
+            OrganizationSummary(
+                id=31172, name="Mexico City", country="Mexico", disclosing_year=2025
+            ),
+            OrganizationSummary(
+                id=906800,
+                name="Federal District",
+                country="Mexico",
+                disclosing_year=2025,
+            ),
             OrganizationSummary(
                 id=50353,
                 name="Distrito Federal, Brasil",
                 country="Brazil",
+                disclosing_year=2025,
             ),
         ]
 
@@ -746,6 +866,41 @@ class TestGetAllLocationSummaries:
             "Mexico City",
             "Distrito Federal, Brasil",
         ]
+
+    async def test_get_all_location_summaries_is_cached_across_disclosing_years(
+        self,
+        location_details_service: LocationDetailsService,
+        mock_repository: AsyncMock,
+        monkeypatch: pytest.MonkeyPatch,
+    ):
+        summaries = [
+            OrganizationSummary(
+                id=1, name="2025", country="Country", disclosing_year=2025
+            ),
+            OrganizationSummary(
+                id=2, name="2024", country="Country", disclosing_year=2024
+            ),
+            OrganizationSummary(
+                id=3, name="Non-leader", country="Country", disclosing_year=2025
+            ),
+        ]
+        mock_repository.get_all_location_summaries.return_value = summaries
+        reporting_leaders_by_year = {2025: {1}, 2024: {2}}
+        monkeypatch.setattr(
+            "app.services.impls.location_profile_builder.get_a_list",
+            lambda year: reporting_leaders_by_year[year],
+        )
+
+        first_result = await location_details_service.get_all_location_summaries()
+        second_result = await location_details_service.get_all_location_summaries()
+
+        assert second_result is first_result
+        assert [summary.is_reporting_leader for summary in first_result] == [
+            True,
+            True,
+            False,
+        ]
+        mock_repository.get_all_location_summaries.assert_awaited_once_with()
 
 
 class TestGetAllLocationPins:
@@ -766,6 +921,8 @@ class TestGetAllLocationPins:
     ):
         """When centroid is NULL, pins are derived from the first polygon vertex."""
         mock_geom_1 = MagicMock()
+        mock_geom_1.organization_id = 101
+        mock_geom_1.disclosing_year = 2025
         mock_geom_1.name = "City 1"
         mock_geom_1.org_type = "City"
         mock_geom_1.geometry = json.dumps(
@@ -775,6 +932,8 @@ class TestGetAllLocationPins:
         mock_geom_1.centroid_lat = None
 
         mock_geom_2 = MagicMock()
+        mock_geom_2.organization_id = 102
+        mock_geom_2.disclosing_year = 2024
         mock_geom_2.name = "Region 1"
         mock_geom_2.org_type = "States & Regions"
         mock_geom_2.geometry = json.dumps(
@@ -784,6 +943,8 @@ class TestGetAllLocationPins:
         mock_geom_2.centroid_lat = None
 
         mock_geom_invalid = MagicMock()
+        mock_geom_invalid.organization_id = 103
+        mock_geom_invalid.disclosing_year = 2025
         mock_geom_invalid.name = "Invalid 1"
         mock_geom_invalid.org_type = "Unknown"
         mock_geom_invalid.geometry = json.dumps({"type": "Point", "coordinates": []})
@@ -802,12 +963,16 @@ class TestGetAllLocationPins:
 
         assert isinstance(result[0], LocationPin)
         assert result[0].name == "City 1"
+        assert result[0].organization_id == 101
+        assert result[0].disclosing_year == 2025
         assert result[0].lng == -87.62
         assert result[0].lat == 41.88
         assert result[0].org_type == OrgTypeEnum.CITY
 
         assert isinstance(result[1], LocationPin)
         assert result[1].name == "Region 1"
+        assert result[1].organization_id == 102
+        assert result[1].disclosing_year == 2024
         assert result[1].lng == -100.0
         assert result[1].lat == 50.0
         assert result[1].org_type == OrgTypeEnum.STATE_AND_REGION
@@ -819,6 +984,8 @@ class TestGetAllLocationPins:
     ):
         """Centroid lng/lat take precedence over the polygon vertex extraction."""
         mock_geom = MagicMock()
+        mock_geom.organization_id = 101
+        mock_geom.disclosing_year = 2025
         mock_geom.name = "Bacolod City"
         mock_geom.org_type = "City"
         # Polygon's first vertex is intentionally far from the centroid so the
@@ -838,3 +1005,24 @@ class TestGetAllLocationPins:
         assert result[0].lng == 122.939129
         assert result[0].lat == 10.657663
         assert result[0].org_type == OrgTypeEnum.CITY
+
+    async def test_get_all_location_pins_uses_single_cached_all_years_result(
+        self,
+        location_details_service: LocationDetailsService,
+        mock_repository: AsyncMock,
+    ):
+        mock_geom = MagicMock()
+        mock_geom.organization_id = 101
+        mock_geom.disclosing_year = 2025
+        mock_geom.name = "Bacolod City"
+        mock_geom.org_type = "City"
+        mock_geom.geometry = "{}"
+        mock_geom.centroid_lng = 122.939129
+        mock_geom.centroid_lat = 10.657663
+        mock_repository.get_all_location_geometries.return_value = [mock_geom]
+
+        first_result = await location_details_service.get_all_location_pins()
+        second_result = await location_details_service.get_all_location_pins()
+
+        assert first_result == second_result
+        mock_repository.get_all_location_geometries.assert_awaited_once_with()

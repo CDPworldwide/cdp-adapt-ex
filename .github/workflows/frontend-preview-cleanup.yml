@@ -3,7 +3,6 @@ name: Frontend Preview Cleanup
 on:
   pull_request:
     types: [closed]
-    branches: [main, production]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -16,7 +15,7 @@ env:
 jobs:
   cleanup-preview:
     name: Frontend preview / cleanup
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       id-token: write

@@ -14,7 +14,7 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, Observable, combineLatest, map, of, startWith } from 'rxjs';
-import { catchError, filter, switchMap, tap } from 'rxjs/operators';
+import { catchError, switchMap, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { SearchService, LocationData } from './search.service';
 import { LocationService } from '../../shared/services/location.service';
@@ -36,6 +36,7 @@ import type { DisclosureTrendsSummary } from '../location-card/disclosure-trends
 import { Footer } from '../../core/footer/footer';
 import { AnalyticsService } from '../../core/analytics/analytics.service';
 import { buildOrganizationSlugSegment } from '../../shared/utils/org-slug.util';
+import { environment } from '@env/environment';
 
 type LocationRouteTarget = {
   organizationId: number;
@@ -87,7 +88,7 @@ export class MainSearchComponent implements OnInit {
   selectedLocationData: LocationData | null = null;
   isLoadingHazardData = false;
 
-  readonly disclosureTrendsYear = 2025;
+  disclosureTrendsYear = environment.disclosureTrendsSummaryYear;
   disclosureTrendsSummary!: Observable<DisclosureTrendsSummary>;
   totalHazardsCount = 0;
   disclosedActionsCount = 0;
@@ -138,10 +139,16 @@ export class MainSearchComponent implements OnInit {
       .subscribe({
         next: (names) => {
           this.allLocations = names;
+
           this.defaultSuggestions = [...names]
-            .map((loc) => ({ loc, group: loc.isReportingLeader ? 0 : 1, key: Math.random() }))
+            .map((loc) => ({
+              loc,
+              group: loc.isReportingLeader ? 0 : 1,
+              key: Math.random(),
+            }))
             .sort((a, b) => a.group - b.group || a.key - b.key)
             .map((entry) => entry.loc);
+
           this.allLocations$.next(names);
         },
       });
@@ -150,25 +157,32 @@ export class MainSearchComponent implements OnInit {
       .pipe(
         tap((location) => {
           this.selectedLocation = location;
-          if (location) {
-            this.totalHazardsCount = 0;
-            this.disclosedActionsCount = 0;
-            this.projectsRequiringFundingCount = 0;
-            this.topFourHazards = [];
-            this.isLoadingHazardData = true;
-          }
         }),
-        filter((location): location is LocationPin => location !== null),
-        switchMap((location) =>
-          this.searchService.searchLocation(location.name).pipe(
-            tap(() => (this.isLoadingHazardData = false)),
-            catchError((err) => {
-              console.error('Error fetching location details:', err);
-              this.isLoadingHazardData = false;
-              return of(null);
-            }),
-          ),
-        ),
+        switchMap((location) => {
+          this.totalHazardsCount = 0;
+          this.disclosedActionsCount = 0;
+          this.projectsRequiringFundingCount = 0;
+          this.topFourHazards = [];
+          this.selectedLocationData = null;
+
+          if (!location) {
+            this.isLoadingHazardData = false;
+            return of(null);
+          }
+
+          this.isLoadingHazardData = true;
+
+          return this.searchService
+            .searchLocationByOrganizationId(location.organizationId, location.disclosingYear)
+            .pipe(
+              tap(() => (this.isLoadingHazardData = false)),
+              catchError((err) => {
+                console.error('Error fetching location details:', err);
+                this.isLoadingHazardData = false;
+                return of(null);
+              }),
+            );
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((data) => {
@@ -179,7 +193,11 @@ export class MainSearchComponent implements OnInit {
   }
 
   get resolvedYear(): number {
-    return this.selectedLocationData?.disclosureYear ?? new Date().getFullYear();
+    return (
+      this.selectedLocationData?.disclosureYear ??
+      this.selectedLocation?.disclosingYear ??
+      new Date().getFullYear()
+    );
   }
 
   get selectedLocationDisplay(): LocationPin | null {
@@ -209,20 +227,28 @@ export class MainSearchComponent implements OnInit {
   }
 
   goToLocationDetails(): void {
-    if (!this.selectedLocation) {
+    const selectedLocation = this.selectedLocation;
+    if (!selectedLocation) {
       return;
     }
-    const suggestion = this.allLocations.find((loc) => loc.name === this.selectedLocation?.name);
-    if (suggestion) {
-      this.posthog.capture('search_location_selected', {
-        location_id: suggestion.organizationId,
-        location_name: suggestion.name,
-        country: suggestion.country,
-        source: 'map_pin',
-      });
-      this.mapSelectionService.clearSelection();
-      this.openLocation(suggestion);
-    }
+
+    const name = this.selectedLocationData?.name ?? selectedLocation.name;
+    const countryName = this.selectedLocationData?.countryName;
+    this.posthog.capture('search_location_selected', {
+      location_id: selectedLocation.organizationId,
+      location_name: name,
+      country: countryName,
+      source: 'map_pin',
+    });
+    this.mapSelectionService.clearSelection();
+    this.openLocation(
+      {
+        organizationId: selectedLocation.organizationId,
+        name,
+        countryName,
+      },
+      selectedLocation.disclosingYear,
+    );
   }
 
   openSearchOverlay(): void {
@@ -391,7 +417,7 @@ export class MainSearchComponent implements OnInit {
         query_length: trimmedQuery.length,
         result_rank: resultRank || undefined,
       });
-      this.openLocation(selectedLocation);
+      this.openLocation(selectedLocation, selectedLocation.year);
     } else {
       this.loadLocation(trimmedQuery);
     }
@@ -404,14 +430,16 @@ export class MainSearchComponent implements OnInit {
     this.router.navigate(['/']);
   }
 
-  private openLocation(location: LocationRouteTarget) {
+  private openLocation(location: LocationRouteTarget, disclosingYear: number) {
     this.closeSearchOverlay();
     const country = location.country ?? location.countryName;
     const slug =
       location.slug ??
       buildOrganizationSlugSegment(location.organizationId, location.name, country);
 
-    this.router.navigate(['/org', slug]);
+    this.router.navigate(['/org', slug], {
+      queryParams: { disclosing_year: disclosingYear },
+    });
   }
 
   private loadLocation(locationName: string) {
@@ -429,7 +457,7 @@ export class MainSearchComponent implements OnInit {
             source: 'search',
             query_length: locationName.length,
           });
-          this.openLocation(data);
+          this.openLocation(data, data.disclosureYear);
         },
         error: () => {
           this.isNotFound = true;

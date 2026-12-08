@@ -15,24 +15,40 @@ export type DisclosureTrendsSummary = ApiDisclosureTrendsSummary & {
   floodingRisksPct: number;
 };
 
-export const STATIC_DISCLOSURE_TRENDS_2025: DisclosureTrendsSummary = {
-  jurisdictionCount: 1005,
-  countryCount: 80,
-  adaptationActionsCount: 6355,
-  climateProjectsCount: 2871,
-  projectFocusBreakdown:
-    '52% mitigation-focused, 30% adaptation-focused, 12% dual-focused, 6% unknown',
-  waterSecurityRisksPct: 54,
-  floodingRisksPct: 73,
-  jurisdictionsExposedPct: 66,
-  adaptationPlanCount: 1005,
-  waterSecurityRisksCount: 54,
-  projectsSeekingFinanceCount: 2871,
-  topHazards: [
-    { rank: 1, type: 'EXTREME_HEAT', range: '58%' },
-    { rank: 2, type: 'URBAN_FLOODING', range: '49%' },
-    { rank: 3, type: 'DROUGHT', range: '45%' },
-  ],
+export const STATIC_DISCLOSURE_TRENDS: Partial<Record<number, DisclosureTrendsSummary>> = {
+  2025: {
+    jurisdictionCount: 1005,
+    countryCount: 80,
+    adaptationActionsCount: 6355,
+    climateProjectsCount: 2871,
+    projectFocusBreakdown:
+      '52% mitigation-focused, 30% adaptation-focused, 12% dual-focused, 6% unknown',
+    waterSecurityRisksPct: 54,
+    floodingRisksPct: 73,
+    jurisdictionsExposedPct: 66,
+    adaptationPlanCount: 1005,
+    waterSecurityRisksCount: 54,
+    projectsSeekingFinanceCount: 2871,
+    topHazards: [
+      { rank: 1, type: 'EXTREME_HEAT', range: '58%' },
+      { rank: 2, type: 'URBAN_FLOODING', range: '49%' },
+      { rank: 3, type: 'DROUGHT', range: '45%' },
+    ],
+  },
+  2026: {
+    jurisdictionCount: 0,
+    countryCount: 0,
+    adaptationActionsCount: 0,
+    climateProjectsCount: 0,
+    projectFocusBreakdown: '100% unknown',
+    waterSecurityRisksPct: 0,
+    floodingRisksPct: 0,
+    jurisdictionsExposedPct: 0,
+    adaptationPlanCount: 0,
+    waterSecurityRisksCount: 0,
+    projectsSeekingFinanceCount: 0,
+    topHazards: [],
+  },
 };
 
 // Scarcity-side water hazards only; commented entries are intentionally excluded but

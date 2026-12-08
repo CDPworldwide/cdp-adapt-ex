@@ -32,6 +32,7 @@ export class AskCdpAiOrganizationSelectorComponent implements OnInit, OnChanges 
   @Input() currentOrganizationId: number | null | undefined = null;
   @Input() currentDisplayName = '';
   @Input() currentCountryName = '';
+  @Input() currentYear: number | null | undefined = null;
   @Input() selectedOrganizations: LocationSuggestion[] = [];
   @Output() selectedOrganizationsChange = new EventEmitter<LocationSuggestion[]>();
   @Output() currentOrganizationCleared = new EventEmitter<void>();
@@ -92,7 +93,11 @@ export class AskCdpAiOrganizationSelectorComponent implements OnInit, OnChanges 
   }
 
   get currentOrganizationOption(): LocationSuggestion | null {
-    if (this.currentOrganizationId == null || !this.currentDisplayName) {
+    if (
+      this.currentOrganizationId == null ||
+      !this.currentDisplayName ||
+      this.currentYear == null
+    ) {
       return null;
     }
 
@@ -103,6 +108,7 @@ export class AskCdpAiOrganizationSelectorComponent implements OnInit, OnChanges 
       country: this.currentCountryName || undefined,
       disclosesToCDP: true,
       isReportingLeader: true,
+      year: this.currentYear,
     };
   }
 
@@ -234,6 +240,7 @@ export class AskCdpAiOrganizationSelectorComponent implements OnInit, OnChanges 
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((organizations) => {
         this.allOrganizations = organizations;
+
         this.defaultOrganizationOptions = [...organizations]
           .map((organization) => ({
             organization,
@@ -242,6 +249,7 @@ export class AskCdpAiOrganizationSelectorComponent implements OnInit, OnChanges 
           }))
           .sort((a, b) => a.group - b.group || a.key.localeCompare(b.key))
           .map((entry) => entry.organization);
+
         this.updateOrganizationOptions(this.searchControl.value);
       });
   }

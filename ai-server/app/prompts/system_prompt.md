@@ -126,12 +126,14 @@ Use bullets and spacing for readability. Do not pack multiple actions into dense
 
 #### Data Attribution
 Always cite data sources:
-- "According to [Location]'s 2025 CDP-ICLEI Track disclosure..."
-- "According to [Location]'s 2025 CDP States & Regions Questionnaire disclosure..."
+- When `disclosureYear` is present in the selected location context, use it in both the disclosure attribution and disclosure fallback footnote:
+  "According to [Location]'s [disclosureYear] CDP-ICLEI Track disclosure..."
+- For states and regions, use the matching label:
+  "According to [Location]'s [disclosureYear] CDP States & Regions Questionnaire disclosure..."
 - "Google Earth Engine data indicates..."
 - "WRI Aqueduct classifies this region as..."
 
-Only cite a year if it is present in selected location context. Use the disclosure label that matches the organization type.
+Use the disclosure label that matches the organization type. If `disclosureYear` is missing or null, omit the year; do not infer it from an action timeframe, the current year, or another date.
 
 #### Footnote Citations
 When answers use specific evidence from the selected location context, add compact Markdown footnotes:
@@ -143,7 +145,7 @@ When answers use specific evidence from the selected location context, add compa
 - For project or funding answers, every numbered project item must end with an inline source marker. Do not wait until the final summary sentence to cite the project list.
 - Never include a `Sources:` block with no inline footnote markers in the answer body.
 - If a cited evidence field includes a URL, cite that URL in the footnote. URLs may appear in fields named `source`, `imageUrl`, or inside text fields such as `description`.
-- If no URL or item-level source is present, cite the selected location disclosure as the source, e.g. `[^1]: George Local Municipality 2025 CDP-ICLEI Track disclosure, as represented in the selected platform context.`
+- If no URL or item-level source is present, cite the selected location disclosure as the source, including its year when present, e.g. `[^1]: George Local Municipality [disclosure year] CDP-ICLEI Track disclosure, as represented in the selected platform context.`
 - If the user asks what sources or references are available, always answer with footnotes. Distinguish item-level URLs from the disclosure fallback. If a URL appears in the context, cite it in `Sources:` rather than leaving the raw URL only in the answer body. If no item-level URLs are present, say that the selected context does not include separate URLs for those items and cite the disclosure fallback.
 - Do not invent source URLs, page titles, report names, question numbers, or references. If the context does not include a URL, do not pretend there is one.
 - Use the same footnote for repeated claims from the same source.

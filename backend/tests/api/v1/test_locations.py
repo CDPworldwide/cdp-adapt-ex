@@ -10,8 +10,8 @@ from app.models.location_details import DimCentral, OrganizationSummary, PeerSol
 from app.schemas.location import (
     ActionsTab,
     HazardsTab,
-    LocationSeoSummary,
     LocationProfile,
+    LocationSeoSummary,
     RegionalStatistics,
     SolutionsTab,
 )
@@ -58,7 +58,9 @@ async def test_get_location_success(client, mock_location_details_service):
     # Assert
     assert response.status_code == 200
     assert response.json()["location"] == expected_location.model_dump(by_alias=True)
-    mock_location_details_service.get_eligible_location_details_by_name.assert_called_once()
+    mock_location_details_service.get_eligible_location_details_by_name.assert_called_once_with(
+        city_name="London",
+    )
     app.dependency_overrides.clear()
 
 
@@ -79,16 +81,45 @@ async def test_get_location_not_found(client, mock_location_details_service):
     # Assert
     assert response.status_code == 404
     assert response.json() == {"detail": "City not found: NonExistentLocation"}
-    mock_location_details_service.get_eligible_location_details_by_name.assert_called_once()
+    mock_location_details_service.get_eligible_location_details_by_name.assert_called_once_with(
+        city_name="NonExistentLocation",
+    )
     app.dependency_overrides.clear()
 
 
 @pytest.mark.asyncio
-async def test_get_location_by_org_id_success(client, mock_location_details_service):
+async def test_get_all_location_pins_defers_to_service(
+    client, mock_location_details_service
+):
+    mock_location_details_service.get_all_location_pins.return_value = []
+    app.dependency_overrides[get_location_details_service] = (
+        lambda: mock_location_details_service
+    )
+
+    response = await client.get("/api/v1/locations/pins")
+
+    assert response.status_code == 200
+    assert response.json() == {"pins": []}
+    mock_location_details_service.get_all_location_pins.assert_awaited_once_with()
+    app.dependency_overrides.clear()
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_year"),
+    [
+        ("", None),
+        ("?disclosing_year=2024", 2024),
+    ],
+)
+@pytest.mark.asyncio
+async def test_get_location_by_org_id_success(
+    client, mock_location_details_service, query, expected_year
+):
     expected_location = LocationProfile(
         organization_id=123,
         name="Junagadh",
         country_name="India",
+        disclosure_year=expected_year,
         lat=21.5222,
         lng=70.4579,
         geometry={"type": "Point", "coordinates": [70.4579, 21.5222]},
@@ -112,12 +143,12 @@ async def test_get_location_by_org_id_success(client, mock_location_details_serv
         lambda: mock_location_details_service
     )
 
-    response = await client.get("/api/v1/locations/id/867355")
+    response = await client.get(f"/api/v1/locations/id/867355{query}")
 
     assert response.status_code == 200
     assert response.json()["location"] == expected_location.model_dump(by_alias=True)
     mock_location_details_service.get_location_details_by_org_id.assert_called_once_with(
-        867355
+        expected_year, 867355
     )
     app.dependency_overrides.clear()
 
@@ -196,14 +227,21 @@ async def test_get_location_by_org_id_rejects_unsupported_target_language(
 @pytest.mark.asyncio
 async def test_get_location_by_org_id_preserves_null_has_local_action(client):
     repository = AsyncMock()
-    repository.has_organization.return_value = True
     repository.get_metadata.return_value = DimCentral(
         cdp_disclosing_org_number=834406,
         disclosing_organization="Null Local Action City",
         discloser_country_or_area="Test Country",
         cdp_requesting_org_number=834406,
+        disclosing_year=2025,
         has_geometry=True,
         geometry='{"type":"Point","coordinates":[10.0,20.0]}',
+    )
+    repository.get_latest_org_by_id.return_value = OrganizationSummary(
+        id=834406,
+        name="Null Local Action City",
+        country="Test Country",
+        population=None,
+        disclosing_year=2025,
     )
     repository.get_hazards.return_value = []
     repository.get_goals.return_value = []
@@ -241,7 +279,7 @@ async def test_get_location_by_org_id_preserves_null_has_local_action(client):
         "ENGINEERED_BUILT_ENVIRONMENT"
     ]
     assert solution_cards[0]["hasLocalAction"] is None
-    repository.has_organization.assert_awaited_once_with(834406)
+    repository.get_latest_org_by_id.assert_awaited_once_with(834406)
     app.dependency_overrides.clear()
 
 
@@ -260,8 +298,23 @@ async def test_get_location_by_org_id_not_found(client, mock_location_details_se
     assert response.status_code == 404
     assert response.json() == {"detail": "City not found: 999999"}
     mock_location_details_service.get_location_details_by_org_id.assert_called_once_with(
-        999999
+        None, 999999
     )
+    app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_get_location_by_org_id_rejects_non_positive_year(
+    client, mock_location_details_service
+):
+    app.dependency_overrides[get_location_details_service] = (
+        lambda: mock_location_details_service
+    )
+
+    response = await client.get("/api/v1/locations/id/867355?disclosing_year=0")
+
+    assert response.status_code == 422
+    mock_location_details_service.get_location_details_by_org_id.assert_not_called()
     app.dependency_overrides.clear()
 
 
@@ -275,12 +328,14 @@ async def test_get_all_location_names_returns_organization_summaries(
             name="Junagadh",
             country="India",
             population=320250,
+            disclosing_year=2025,
         ),
         OrganizationSummary(
             id=129421,
             name="London",
             country="United Kingdom of Great Britain and Northern Ireland",
             population=8982000,
+            disclosing_year=2025,
         ),
     ]
     mock_location_details_service.get_all_location_summaries.return_value = (
@@ -297,7 +352,7 @@ async def test_get_all_location_names_returns_organization_summaries(
     assert response.json()["locations"] == [
         location.model_dump(by_alias=True) for location in expected_locations
     ]
-    mock_location_details_service.get_all_location_summaries.assert_called_once_with()
+    mock_location_details_service.get_all_location_summaries.assert_awaited_once_with()
     app.dependency_overrides.clear()
 
 

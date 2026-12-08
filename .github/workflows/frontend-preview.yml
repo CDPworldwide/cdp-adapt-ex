@@ -3,9 +3,9 @@ name: Frontend Preview Deploy
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
-    branches: [main, production]
     paths:
       - "frontend/**"
+      - "backend/**"
       - "test/**"
       - "client/**"
       - "docs/**"
@@ -16,8 +16,10 @@ on:
       - ".github/scripts/preview-service-name.sh"
       - ".github/workflows/frontend-preview.yml"
 
+# An edit that doesn't change the title is skipped by the job below, so give it its
+# own group: otherwise it cancels the real deploy still running for that PR.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}${{ (github.event.action == 'edited' && github.event.changes.title == null) && format('-noop-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 env:
@@ -32,7 +34,7 @@ env:
 jobs:
   deploy-preview:
     name: Frontend preview / deploy
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: github.event.pull_request.draft == false && (github.event.action != 'edited' || github.event.changes.title != null)
     permissions:
       contents: read
@@ -122,6 +124,7 @@ jobs:
           FRONTEND_SENTRY_ENVIRONMENT='${{ env.ENVIRONMENT }}' \
           FRONTEND_SENTRY_RELEASE='${{ github.sha }}' \
           FRONTEND_SENTRY_TRACES_SAMPLE_RATE='${{ vars.FRONTEND_SENTRY_TRACES_SAMPLE_RATE }}' \
+          FRONTEND_DISCLOSURE_TRENDS_SUMMARY_YEAR='${{ vars.FRONTEND_DISCLOSURE_TRENDS_SUMMARY_YEAR }}' \
           bash scripts/write-environment.sh
 
       - name: Validate generated frontend environment
