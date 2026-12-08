@@ -269,6 +269,21 @@ class LocationDetailsRepository:
     async def get_location_seo_summaries(self) -> List[LocationSeoSummary]:
         """Return lightweight organization data for build-time SEO page generation."""
         async with AsyncSession(self.engine) as session:
+            latest_year_sq = (
+                select(
+                    DimCentral.cdp_disclosing_org_number.label("org_id"),
+                    func.max(DimCentral.disclosing_year).label("latest_year"),
+                )
+                .where(
+                    DimCentral.has_geometry,
+                    DimCentral.disclosing_organization.is_not(None),
+                    DimCentral.cdp_disclosing_org_number
+                    != STALE_MEXICO_FEDERAL_DISTRICT_ORG_ID,
+                )
+                .group_by(DimCentral.cdp_disclosing_org_number)
+                .subquery()
+            )
+
             base_statement = (
                 select(
                     DimCentral.cdp_disclosing_org_number,
@@ -280,11 +295,11 @@ class LocationDetailsRepository:
                     DimCentral.public_status,
                     DimCentral.disclosing_year,
                 )
-                .where(
-                    DimCentral.has_geometry,
-                    DimCentral.disclosing_organization.is_not(None),
+                .join(
+                    latest_year_sq,
+                    (DimCentral.cdp_disclosing_org_number == latest_year_sq.c.org_id)
+                    & (DimCentral.disclosing_year == latest_year_sq.c.latest_year),
                 )
-                .distinct()
             )
             base_rows = (await session.exec(base_statement)).all()
 
@@ -293,6 +308,11 @@ class LocationDetailsRepository:
                     FactHazards.cdp_disclosing_org_number,
                     FactHazards.hazard_rank,
                     FactHazards.hazard_english,
+                )
+                .join(
+                    latest_year_sq,
+                    (FactHazards.cdp_disclosing_org_number == latest_year_sq.c.org_id)
+                    & (FactHazards.disclosing_year == latest_year_sq.c.latest_year),
                 )
                 .where(
                     FactHazards.hazard_rank <= 3,
@@ -312,18 +332,26 @@ class LocationDetailsRepository:
                 session,
                 FactAdaptationGoals.cdp_disclosing_org_number,
                 FactAdaptationGoals.public_status,
+                FactAdaptationGoals.disclosing_year,
+                latest_year_sq,
             )
             actions_by_org = await self._count_public_rows_by_org(
                 session,
                 FactActions.cdp_disclosing_org_number,
                 FactActions.public_status,
+                FactActions.disclosing_year,
+                latest_year_sq,
             )
             projects_by_org = await self._count_public_rows_by_org(
                 session,
                 FactProjects.cdp_disclosing_org_number,
                 FactProjects.public_status,
+                FactProjects.disclosing_year,
+                latest_year_sq,
             )
-            solutions_by_org = await self._count_solution_rows_by_org(session)
+            solutions_by_org = await self._count_solution_rows_by_org(
+                session, latest_year_sq
+            )
 
         hazards_by_org: dict[int, list[str]] = {}
         for row in hazard_rows:
@@ -358,9 +386,16 @@ class LocationDetailsRepository:
         session: AsyncSession,
         org_column,
         public_status_column,
+        disclosing_year_column,
+        latest_year_sq,
     ) -> dict[int, int]:
         statement = (
             select(org_column, func.count())
+            .join(
+                latest_year_sq,
+                (org_column == latest_year_sq.c.org_id)
+                & (disclosing_year_column == latest_year_sq.c.latest_year),
+            )
             .where(public_status_column == "Public")
             .group_by(org_column)
         )
@@ -368,10 +403,15 @@ class LocationDetailsRepository:
         return {row[0]: row[1] for row in rows}
 
     async def _count_solution_rows_by_org(
-        self, session: AsyncSession
+        self, session: AsyncSession, latest_year_sq
     ) -> dict[int, int]:
         statement = (
             select(PeerSolutions.target_org_id, func.count())
+            .join(
+                latest_year_sq,
+                (PeerSolutions.target_org_id == latest_year_sq.c.org_id)
+                & (PeerSolutions.disclosing_year == latest_year_sq.c.latest_year),
+            )
             .where(PeerSolutions.hazard_filter == "All")
             .group_by(PeerSolutions.target_org_id)
         )
