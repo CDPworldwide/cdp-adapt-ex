@@ -105,10 +105,11 @@ Sensitive variables must be defined in Secret Manager with the appropriate envir
 | `ALLOWED_ORIGINS` | CORS origins (comma-separated). |
 | `GOOGLE_MAPS_API_KEY` | Google Maps API Key. |
 
-Optional frontend analytics and error reporting are configured through GitHub Actions variables:
+Frontend build-time settings are configured through GitHub Actions variables:
 
 | Variable Name | Description |
 |---------------|-------------|
+| `FRONTEND_DISCLOSURE_TRENDS_SUMMARY_YEAR` | Year used to select the static disclosure trends summary; must correspond to a year with configured summary data. Defaults to `2025`. |
 | `FRONTEND_GOOGLE_ANALYTICS_MEASUREMENT_ID` | GA4 web stream measurement ID, for example `G-XXXXXXXXXX`, compiled into the frontend when Google Analytics should be enabled. |
 | `FRONTEND_GOOGLE_ANALYTICS_ENABLED` | Set to `true` to enable Google Analytics during frontend builds. Defaults to `false` when unset. |
 | `FRONTEND_POSTHOG_KEY` | PostHog project key compiled into the frontend when analytics should be enabled. |
