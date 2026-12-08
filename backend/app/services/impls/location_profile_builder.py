@@ -113,7 +113,11 @@ class LocationProfileBuilder:
             gdp_at_risk_value=None,
             gdp_at_risk_percentage=None,
             gdp_at_risk_currency_code=None,
-            vulnerable_sectors=self.sector_mapper.split_and_map_sectors(
+            # ranked_sectors comes from the org's own disclosure (GEE-Derived
+            # orgs have none), so hide it for Non-Public disclosers.
+            vulnerable_sectors=[]
+            if metadata.public_status == "Non-Public"
+            else self.sector_mapper.split_and_map_sectors(
                 metadata.ranked_sectors, org_id=org_id
             ),
         )

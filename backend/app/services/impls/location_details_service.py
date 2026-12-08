@@ -95,11 +95,14 @@ class LocationDetailsService:
         )
 
         # Suppress this org's own disclosed adaptation content for Non-Public
-        # disclosers
+        # disclosers. `has_local_action` is derived from the org's own actions,
+        # so it would reveal them through the Solutions tab.
         if metadata is not None and metadata.public_status == "Non-Public":
             goals = []
             actions = []
             projects = []
+            for solution in solutions:
+                solution.has_local_action = None
 
         # Resolve each peer jurisdiction's geometry/country (keyed by
         # peer_org_id) so the solution detail header can show a map thumbnail.

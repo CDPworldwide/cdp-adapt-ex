@@ -12,7 +12,7 @@ def test_build_profile_uses_null_statistics_without_real_source():
         cdp_disclosing_org_number=123,
         disclosing_organization="Chengdu",
         discloser_country_or_area="China",
-        public_status="Non-Public",
+        public_status="Public",
         disclosure_status="Submitted",
         current_pop=20937757,
         ranked_sectors="Agriculture|Manufacturing",

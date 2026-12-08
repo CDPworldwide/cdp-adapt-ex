@@ -95,9 +95,23 @@ class LocationDetailsRepository:
         self, disclosing_year: int, org_id: int
     ) -> List[SolutionsExamples]:
         async with AsyncSession(self.engine) as session:
-            statement = select(SolutionsExamples).where(
-                SolutionsExamples.disclosing_year == disclosing_year,
-                SolutionsExamples.target_org_id == org_id,
+            # Only show examples from Public peers: each example carries the
+            # peer's name and full action text.
+            statement = (
+                select(SolutionsExamples)
+                .join(
+                    DimCentral,
+                    (
+                        DimCentral.cdp_disclosing_org_number
+                        == SolutionsExamples.peer_org_id
+                    )
+                    & (DimCentral.disclosing_year == SolutionsExamples.disclosing_year),
+                )
+                .where(
+                    SolutionsExamples.disclosing_year == disclosing_year,
+                    SolutionsExamples.target_org_id == org_id,
+                    DimCentral.public_status == "Public",
+                )
             )
             return list((await session.exec(statement)).all())
 
