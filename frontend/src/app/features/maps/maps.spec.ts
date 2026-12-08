@@ -36,8 +36,22 @@ describe('Maps', () => {
   let mockMapInstance: any;
 
   const mockPins: LocationPin[] = [
-    { name: 'City A', lat: 10, lng: 20, orgType: OrgTypeEnum.CITY },
-    { name: 'Region B', lat: 30, lng: 40, orgType: OrgTypeEnum.STATE_AND_REGION },
+    {
+      organizationId: 1,
+      disclosingYear: 2025,
+      name: 'City A',
+      lat: 10,
+      lng: 20,
+      orgType: OrgTypeEnum.CITY,
+    },
+    {
+      organizationId: 2,
+      disclosingYear: 2024,
+      name: 'Region B',
+      lat: 30,
+      lng: 40,
+      orgType: OrgTypeEnum.STATE_AND_REGION,
+    },
   ];
 
   const selectedMapLocation$ = new BehaviorSubject<LocationPin | null>(null);
@@ -107,6 +121,7 @@ describe('Maps', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(locationPinsService.getAllLocationPins).toHaveBeenCalledOnceWith();
   });
 
   describe('Pin Styling Logic', () => {
@@ -167,7 +182,7 @@ describe('Maps', () => {
 
     it('should update marker appearance when a location is selected', fakeAsync(() => {
       // Initially no selection
-      const cityAMarkerData = (component as any).markers.get('City A');
+      const cityAMarkerData = (component as any).markers.get(1);
       const unselectedZIndex = cityAMarkerData.marker.zIndex;
       const unselectedSrc = (cityAMarkerData.marker.content as HTMLImageElement).src;
 
@@ -175,7 +190,7 @@ describe('Maps', () => {
       selectedMapLocation$.next(mockPins[0]);
       tick();
 
-      const selectedMarkerData = (component as any).markers.get('City A');
+      const selectedMarkerData = (component as any).markers.get(1);
       expect(selectedMarkerData.marker.zIndex).toBeGreaterThan(unselectedZIndex);
       expect((selectedMarkerData.marker.content as HTMLImageElement).src).not.toBe(unselectedSrc);
 
@@ -186,12 +201,12 @@ describe('Maps', () => {
       expect(cityAMarkerData.marker.zIndex).toBe(unselectedZIndex);
       expect((cityAMarkerData.marker.content as HTMLImageElement).src).toBe(unselectedSrc);
 
-      const regionBMarkerData = (component as any).markers.get('Region B');
+      const regionBMarkerData = (component as any).markers.get(2);
       expect(regionBMarkerData.marker.zIndex).toBeGreaterThan(unselectedZIndex);
     }));
 
     it('should reset markers when selection is cleared', fakeAsync(() => {
-      const cityAMarkerData = (component as any).markers.get('City A');
+      const cityAMarkerData = (component as any).markers.get(1);
       const unselectedZIndex = cityAMarkerData.marker.zIndex;
 
       // Select City A
@@ -224,8 +239,8 @@ describe('Maps', () => {
       fixture.componentRef.setInput('categoryFilter', 'cities');
       fixture.detectChanges();
 
-      const cityAMarkerData = (component as any).markers.get('City A');
-      const regionBMarkerData = (component as any).markers.get('Region B');
+      const cityAMarkerData = (component as any).markers.get(1);
+      const regionBMarkerData = (component as any).markers.get(2);
 
       expect(cityAMarkerData.marker.map).toBe(mockMapInstance);
       expect(regionBMarkerData.marker.map).toBeNull();
