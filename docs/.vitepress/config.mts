@@ -9,8 +9,7 @@ const posthogSessionReplayEnabled =
 
 export default defineConfig({
   title: "CDP Adaptation & Action Explorer",
-  description:
-    "How the CDP Adaptation & Action Explorer is structured and operated.",
+  description: "An introduction to the CDP Adaptation & Action Explorer site.",
   base: "/docs/",
   head: [
     ["link", { rel: "icon", href: "/docs/favicon.ico?v=cdp-20260617" }],
@@ -48,36 +47,24 @@ export default defineConfig({
   themeConfig: {
     logo: "/icon.svg",
     nav: [
-      { text: "Overview", link: "/" },
-      { text: "Data", link: "/data" },
-      { text: "FX Rates", link: "/fx-rates" },
-      { text: "Deployment", link: "/deployment" },
+      { text: "Introduction", link: "/" },
+      { text: "Site tour", link: "/tour" },
     ],
     sidebar: [
       {
-        text: "Overview",
+        text: "About the site",
         items: [
           { text: "Introduction", link: "/" },
-          { text: "Data", link: "/data" },
-          { text: "FX Rates", link: "/fx-rates" },
-          { text: "Data Pipeline", link: "/data_pipeline" },
-          { text: "Deployment", link: "/deployment" },
-          { text: "Translation", link: "/translation" },
+          { text: "Site tour", link: "/tour" },
         ],
       },
       {
-        text: "Backend",
+        text: "For developers",
         items: [
-          { text: "Overview", link: "/backend/" },
-          { text: "Database", link: "/backend/database" },
-          { text: "Hazard Service", link: "/backend/hazard-service" },
-        ],
-      },
-      {
-        text: "AI Server",
-        items: [
-          { text: "Overview", link: "/ai-server/" },
-          { text: "Testing", link: "/ai-server/testing" },
+          {
+            text: "Backend & data docs",
+            link: "https://github.com/CDPworldwide/CDPworldwide-aex-admin/tree/main/docs",
+          },
         ],
       },
     ],
