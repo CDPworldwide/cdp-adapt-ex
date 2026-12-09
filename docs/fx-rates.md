@@ -17,13 +17,16 @@ numbers.
 
 ## Where the rates come from, per cycle
 
-**2025 (CDP-supplied).** The rate for each country came from CDP's Countries
-Metadata master list, one FX column carried the whole cycle. The values are
-a spot snapshot taken when CDP assembled the export (mid-December 2025).
-They were cross-checked against CDP's separate exchange-rate sheet for the
-same year, and every currency matched within 2%.
+**2025 (CDP-supplied).** The rate for each country came from a metadata
+list supplied with the CDP export, one currency-rate column carrying the
+whole cycle. The values are a spot snapshot taken when the export was
+assembled (mid-December 2025). They were cross-checked against a separate
+rate sheet for the same year, and every currency matched within 2%. The
+workflow that turns that source into the rate set used by the app now
+lives in the data-operations repository, so each future cycle is built
+the same way from whatever source CDP supplies.
 
-**2026 (self-built).** CDP had not supplied a rate table for 2026 at the
+**2026 (self-built).** No rate table had been supplied for 2026 at the
 time of the build, so the team sourced the rates from public, documented
 references: ECB reference rates as the primary source, with a market-rate
 endpoint as fallback for the currencies the ECB does not publish. One
