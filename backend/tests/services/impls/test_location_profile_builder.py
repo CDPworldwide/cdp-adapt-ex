@@ -51,7 +51,7 @@ def test_build_profile_uses_null_statistics_without_real_source():
 
 def test_get_a_list_is_keyed_by_disclosing_year():
     assert 1093 in get_a_list(2025)
-    assert get_a_list(2026) == frozenset()
+    assert 3417 in get_a_list(2026)
     assert get_a_list(2024) == frozenset()
 
 
