@@ -50,6 +50,7 @@ export default defineConfig({
     nav: [
       { text: "Overview", link: "/" },
       { text: "Data", link: "/data" },
+      { text: "FX Rates", link: "/fx-rates" },
       { text: "Deployment", link: "/deployment" },
     ],
     sidebar: [
@@ -58,6 +59,7 @@ export default defineConfig({
         items: [
           { text: "Introduction", link: "/" },
           { text: "Data", link: "/data" },
+          { text: "FX Rates", link: "/fx-rates" },
           { text: "Data Pipeline", link: "/data_pipeline" },
           { text: "Deployment", link: "/deployment" },
           { text: "Translation", link: "/translation" },

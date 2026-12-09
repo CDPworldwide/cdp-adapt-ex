@@ -4,6 +4,8 @@ This repository provides the necessary data to replicate the tool. By following 
 
 We provide a static data dump consisting of Cities, States and Regions entities mapped to Overture geometry data. This combined dataset allows for a 1:1 replication of the product without requiring access to CDP's internal services.
 
+How local-currency amounts are converted to USD (rate source per cycle, with the 2025 and 2026 comparison): [FX rates and currency conversion](fx-rates.md).
+
 # Data Privacy and Licensing
 
 * **Public Data Only:** The exported CSV files strictly exclude all non-public disclosure data to prevent the release of confidential information.
