@@ -1,0 +1,66 @@
+<div class="flex flex-col h-full w-full bg-white overflow-hidden">
+  <!-- Modal Header -->
+  <div
+    class="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-cdp-neutral-02 bg-white shrink-0"
+  >
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
+      <h2 class="text-lg lg:text-xl font-roboto font-medium text-cdp-dark leading-tight truncate">
+        {{ data.locationName }}@if (data.countryName) {<span class="font-normal text-cdp-text-secondary">, {{ data.countryName }}</span>}
+      </h2>
+
+      @if (data.geometry) {
+        <div
+          class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cdp-bg border border-cdp-neutral-02 text-xs font-roboto text-cdp-dark shrink-0"
+        >
+          <span
+            class="inline-block w-3.5 h-3.5 rounded-[3px] border-2 border-cdp-red bg-cdp-red/15"
+            aria-hidden="true"
+          ></span>
+          <span>{{ 'locationCard.boundaryMap.jurisdictionBoundary' | translate }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        (click)="resetView()"
+        [matTooltip]="'locationCard.boundaryMap.resetView' | translate"
+        [attr.aria-label]="'locationCard.boundaryMap.resetView' | translate"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-cdp-neutral-02 text-xs font-roboto font-medium text-cdp-dark hover:bg-cdp-bg hover:border-cdp-dark/40 active:bg-cdp-neutral-01 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-1 transition-colors"
+      >
+        <mat-icon class="!text-base !w-4 !h-4 !leading-none">center_focus_strong</mat-icon>
+        <span class="hidden sm:inline">{{
+          'locationCard.boundaryMap.resetView' | translate
+        }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="close()"
+        [attr.aria-label]="'shared.close' | translate"
+        class="flex h-9 w-9 items-center justify-center rounded-full text-cdp-dark hover:bg-cdp-bg active:bg-cdp-neutral-01 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-1 transition-colors"
+      >
+        <app-close-icon color="#1B232C" size="20"></app-close-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Interactive Map Area -->
+  <div class="flex-1 min-h-0 relative bg-cdp-bg">
+    <app-hazard-map
+      [lat]="data.lat"
+      [lng]="data.lng"
+      [locationName]="data.locationName"
+      [zoom]="10"
+      [showExpand]="false"
+      [static]="false"
+      [interactive]="true"
+      [grayscale]="false"
+      [geometry]="data.geometry"
+      [calculatedBounds]="calculatedBounds"
+      [boundaryStyle]="boundaryStyle"
+      [fitBoundsPadding]="fitBoundsPadding"
+    ></app-hazard-map>
+  </div>
+</div>

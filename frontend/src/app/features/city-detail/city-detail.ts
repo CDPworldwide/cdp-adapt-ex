@@ -48,6 +48,7 @@ export class CityDetailPageComponent implements OnInit {
   private organizationRouteSegment: string | null = null;
   activeTab: LocationCardTabKey = DEFAULT_TAB;
   isAiOpen = false;
+  isBoundaryMapOpen = false;
   selectedActionHazardFilter: string | null = null;
   private loadedOrganizationId: string | null = null;
   private loadedLanguage: string | null = null;
@@ -98,6 +99,9 @@ export class CityDetailPageComponent implements OnInit {
         this.activeTab = this.normalizeTab(params.get('tab'));
         this.isChatRoute = data['openAiPanel'] === true;
         this.isAiOpen = this.isChatRoute || queryParams.has('chatopen');
+        const mapOpenParam = queryParams.get('mapopen');
+        this.isBoundaryMapOpen =
+          queryParams.has('mapopen') && mapOpenParam !== 'false' && mapOpenParam !== '0';
         this.updatePageScrollLock();
 
         if (!organizationId) {
@@ -156,20 +160,49 @@ export class CityDetailPageComponent implements OnInit {
     }
   }
 
+  onBoundaryMapOpenChange(isOpen: boolean): void {
+    this.isBoundaryMapOpen = isOpen;
+
+    if (isOpen) {
+      this.navigateToFlagUrl(this.buildQueryFlagUrl('mapopen'));
+      return;
+    }
+
+    if (this.route.snapshot.queryParamMap.has('mapopen')) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { mapopen: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
+  }
+
   private buildChatOpenUrl(path = this.router.url.split('?')[0].split('#')[0]): string {
+    return this.buildQueryFlagUrl('chatopen', path);
+  }
+
+  private buildQueryFlagUrl(
+    flagName: string,
+    path = this.router.url.split('?')[0].split('#')[0],
+  ): string {
     const [_currentPath, fragment = ''] = this.router.url.split('#');
     const queryString = this.router.url.split('#')[0].split('?')[1] || '';
     const queryParams = queryString
       .split('&')
       .filter(Boolean)
-      .filter((param) => decodeURIComponent(param.split('=')[0]) !== 'chatopen');
+      .filter((param) => decodeURIComponent(param.split('=')[0]) !== flagName);
 
-    queryParams.push('chatopen');
+    queryParams.push(flagName);
 
     return `${path}?${queryParams.join('&')}${fragment ? `#${fragment}` : ''}`;
   }
 
   private navigateToChatOpenUrl(url: string): void {
+    this.navigateToFlagUrl(url);
+  }
+
+  private navigateToFlagUrl(url: string): void {
     void this.router.navigateByUrl(url).then((navigated) => {
       if (navigated) {
         this.browserLocation.replaceState(url);
