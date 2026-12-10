@@ -236,7 +236,7 @@ export class AskCdpAiOrganizationSelectorComponent implements OnInit, OnChanges 
 
   private loadOrganizationOptions(): void {
     this.locationService
-      .getAllLocationNames()
+      .getEnrichedLocationNames()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((organizations) => {
         this.allOrganizations = organizations;

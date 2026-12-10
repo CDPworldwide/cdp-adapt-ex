@@ -69,7 +69,7 @@ describe('CityDetailPageComponent', () => {
   beforeEach(async () => {
     mockLocationService = jasmine.createSpyObj('LocationService', [
       'getLocationByOrganizationId',
-      'getAllLocationNames',
+      'getEnrichedLocationNames',
     ]);
     mockRouter = jasmine.createSpyObj('Router', [
       'navigate',
@@ -118,7 +118,7 @@ describe('CityDetailPageComponent', () => {
       sendChatQuery: jasmine.createSpy('sendChatQuery').and.returnValue(of(void 0)),
     };
 
-    mockLocationService.getAllLocationNames.and.returnValue(of([]));
+    mockLocationService.getEnrichedLocationNames.and.returnValue(of([]));
     mockHazardMapService.getHazardLayer.and.returnValue(of(null));
     mockGoogleMapsLoaderService.loadApi.and.returnValue(EMPTY);
     routeData$ = new BehaviorSubject({});

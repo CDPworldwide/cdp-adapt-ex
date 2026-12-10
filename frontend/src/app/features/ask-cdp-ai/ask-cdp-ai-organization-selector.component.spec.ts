@@ -5,7 +5,10 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { LocationService } from '../../shared/services/location.service';
 import { MobileKeyboardViewportService } from '../../shared/services/mobile-keyboard-viewport.service';
-import { LocationSuggestion } from '../../shared/services/location-suggestion';
+import type {
+  EnrichedLocationSuggestion,
+  LocationSuggestion,
+} from '../../shared/services/location-suggestion';
 import { AskCdpAiOrganizationSelectorComponent } from './ask-cdp-ai-organization-selector.component';
 
 describe('AskCdpAiOrganizationSelectorComponent', () => {
@@ -14,7 +17,7 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
   let locationService: jasmine.SpyObj<LocationService>;
   let mobileKeyboardViewportService: jasmine.SpyObj<MobileKeyboardViewportService>;
 
-  const organizations: LocationSuggestion[] = [
+  const organizations: EnrichedLocationSuggestion[] = [
     {
       organizationId: 3417,
       slug: '3417-new-york-city-ny-united-states-of-america',
@@ -23,6 +26,12 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
       disclosesToCDP: true,
       isReportingLeader: true,
       year: 2025,
+      disclosureStatus: 'Submitted',
+      publicStatus: 'Public',
+      displayYear: 2025,
+      messageStatus: 'None',
+      hasEverDisclosed: true,
+      latestDisclosingYear: 2025,
     },
     {
       organizationId: 3420,
@@ -32,6 +41,12 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
       disclosesToCDP: true,
       isReportingLeader: true,
       year: 2025,
+      disclosureStatus: 'Submitted',
+      publicStatus: 'Public',
+      displayYear: 2025,
+      messageStatus: 'None',
+      hasEverDisclosed: true,
+      latestDisclosingYear: 2025,
     },
     {
       organizationId: 3422,
@@ -41,14 +56,20 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
       disclosesToCDP: true,
       isReportingLeader: true,
       year: 2025,
+      disclosureStatus: 'Submitted',
+      publicStatus: 'Public',
+      displayYear: 2025,
+      messageStatus: 'None',
+      hasEverDisclosed: true,
+      latestDisclosingYear: 2025,
     },
   ];
 
   beforeEach(async () => {
     locationService = jasmine.createSpyObj<LocationService>('LocationService', [
-      'getAllLocationNames',
+      'getEnrichedLocationNames',
     ]);
-    locationService.getAllLocationNames.and.returnValue(of(organizations));
+    locationService.getEnrichedLocationNames.and.returnValue(of(organizations));
     mobileKeyboardViewportService = jasmine.createSpyObj<MobileKeyboardViewportService>(
       'MobileKeyboardViewportService',
       ['keepElementVisible'],
@@ -68,7 +89,7 @@ describe('AskCdpAiOrganizationSelectorComponent', () => {
   });
 
   it('loads organization options', () => {
-    expect(locationService.getAllLocationNames).toHaveBeenCalledOnceWith();
+    expect(locationService.getEnrichedLocationNames).toHaveBeenCalledOnceWith();
   });
 
   it('moves the active mobile option with ArrowDown and selects it with Enter', () => {

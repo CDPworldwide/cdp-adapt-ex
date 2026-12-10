@@ -191,7 +191,7 @@ export class GlobalSearchOverlayComponent implements OnInit {
     );
 
     this.locationService
-      .getAllLocationNames()
+      .getEnrichedLocationNames()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((names) => {
         this.allLocations = names;

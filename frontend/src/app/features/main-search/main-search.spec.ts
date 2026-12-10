@@ -11,8 +11,11 @@ import { TranslateModule, TranslateLoader, TranslateService } from '@ngx-transla
 import { firstValueFrom, of, throwError, Observable, Subject, skip, take } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Maps } from '../maps/maps';
-import { ReactiveFormsModule } from '@angular/forms';
 import { AnalyticsService } from '../../core/analytics/analytics.service';
+import type {
+  EnrichedLocationSuggestion,
+  LocationSuggestion,
+} from '../../shared/services/location-suggestion';
 
 class FakeLoader implements TranslateLoader {
   getTranslation(): Observable<any> {
@@ -74,7 +77,21 @@ describe('MainSearchComponent', () => {
     },
   } as any;
 
-  const MOCK_SUGGESTIONS = [
+  const withEnrichment = (
+    suggestions: LocationSuggestion[],
+    latestDisclosingYear = 2025,
+  ): EnrichedLocationSuggestion[] =>
+    suggestions.map((suggestion) => ({
+      ...suggestion,
+      disclosureStatus: suggestion.disclosesToCDP ? 'Submitted' : 'Non-Disclosed',
+      publicStatus: suggestion.disclosesToCDP ? 'Public' : 'GEE-Derived',
+      displayYear: suggestion.disclosesToCDP ? suggestion.year : null,
+      messageStatus: suggestion.disclosesToCDP ? 'None' : 'Warning',
+      hasEverDisclosed: suggestion.disclosesToCDP,
+      latestDisclosingYear,
+    }));
+
+  const MOCK_SUGGESTIONS = withEnrichment([
     {
       organizationId: 101,
       slug: '101-london-united-kingdom',
@@ -102,7 +119,7 @@ describe('MainSearchComponent', () => {
       isReportingLeader: false,
       year: 2025,
     },
-  ];
+  ]);
 
   const recreateComponent = () => {
     fixture.destroy();
@@ -116,7 +133,7 @@ describe('MainSearchComponent', () => {
       'searchLocation',
       'searchLocationByOrganizationId',
     ]);
-    mockLocationService = jasmine.createSpyObj('LocationService', ['getAllLocationNames']);
+    mockLocationService = jasmine.createSpyObj('LocationService', ['getEnrichedLocationNames']);
     mockRouter = jasmine.createSpyObj('Router', [
       'navigate',
       'createUrlTree',
@@ -157,13 +174,13 @@ describe('MainSearchComponent', () => {
     translate = TestBed.inject(TranslateService);
     translate.use('en');
     // mock location names
-    mockLocationService.getAllLocationNames.and.returnValue(of(MOCK_SUGGESTIONS));
+    mockLocationService.getEnrichedLocationNames.and.returnValue(of(MOCK_SUGGESTIONS));
     fixture.detectChanges();
   });
 
   it('should create and load location names', () => {
     expect(component).toBeTruthy();
-    expect(mockLocationService.getAllLocationNames).toHaveBeenCalled();
+    expect(mockLocationService.getEnrichedLocationNames).toHaveBeenCalled();
     expect(component.allLocations).toEqual(MOCK_SUGGESTIONS);
   });
 
@@ -321,8 +338,8 @@ describe('MainSearchComponent', () => {
     });
 
     it('should update empty-state suggestions when locations load after init', fakeAsync(() => {
-      const suggestions$ = new Subject<any[]>();
-      mockLocationService.getAllLocationNames.and.returnValue(suggestions$);
+      const suggestions$ = new Subject<EnrichedLocationSuggestion[]>();
+      mockLocationService.getEnrichedLocationNames.and.returnValue(suggestions$);
       recreateComponent();
 
       let suggestions: string[] = [];
@@ -381,7 +398,9 @@ describe('MainSearchComponent', () => {
           year: 2025,
         },
       ];
-      mockLocationService.getAllLocationNames.and.returnValue(of(federalDistrictSuggestions));
+      mockLocationService.getEnrichedLocationNames.and.returnValue(
+        of(withEnrichment(federalDistrictSuggestions)),
+      );
 
       recreateComponent();
 
@@ -467,7 +486,9 @@ describe('MainSearchComponent', () => {
           year: 2025,
         },
       ];
-      mockLocationService.getAllLocationNames.and.returnValue(of(manySuggestions));
+      mockLocationService.getEnrichedLocationNames.and.returnValue(
+        of(withEnrichment(manySuggestions)),
+      );
 
       recreateComponent();
 

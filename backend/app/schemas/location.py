@@ -403,6 +403,7 @@ class LocationNamesResponse(APIBaseModel):
     """Response wrapper for a list of location names."""
 
     locations: list[OrganizationSummary]
+    latest_disclosing_year: int | None = None
 
 
 class LocationSeoSummary(APIBaseModel):

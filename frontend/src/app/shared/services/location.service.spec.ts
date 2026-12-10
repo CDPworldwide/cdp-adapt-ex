@@ -116,6 +116,7 @@ describe('LocationService', () => {
   it('returns one enriched location suggestion per organization', async () => {
     const response = new Response(
       JSON.stringify({
+        latestDisclosingYear: 2025,
         locations: [
           {
             id: 1,
@@ -151,7 +152,7 @@ describe('LocationService', () => {
     );
     spyOn(globalThis, 'fetch').and.resolveTo(response);
 
-    const suggestions = await firstValueFrom(service.getEnrichedLocationNames(2025));
+    const suggestions = await firstValueFrom(service.getEnrichedLocationNames());
 
     expect(
       suggestions.map(({ organizationId, name, year, displayYear, messageStatus }) => ({
@@ -177,29 +178,6 @@ describe('LocationService', () => {
         messageStatus: 'Warning',
       },
     ]);
-  });
-
-  it('preserves the current latest-record suggestions until the latest year is wired', async () => {
-    const response = new Response(
-      JSON.stringify({
-        locations: [
-          { id: 1, name: 'Old name', disclosing_year: 2024 },
-          { id: 1, name: 'Current name', disclosing_year: 2025 },
-        ],
-      }),
-      { headers: { 'Content-Type': 'application/json' } },
-    );
-    spyOn(globalThis, 'fetch').and.resolveTo(response);
-
-    const suggestions = await firstValueFrom(service.getAllLocationNames());
-
-    expect(
-      suggestions.map(({ organizationId, name, year }) => ({
-        organizationId,
-        name,
-        year,
-      })),
-    ).toEqual([{ organizationId: 1, name: 'Current name', year: 2025 }]);
   });
 
   it('returns all location records with disclosure statuses', async () => {

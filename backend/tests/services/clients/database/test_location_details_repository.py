@@ -46,6 +46,26 @@ async def test_get_all_location_summaries_returns_row_disclosing_year(monkeypatc
 
 
 @pytest.mark.asyncio
+async def test_get_latest_disclosing_year_uses_all_dim_central_rows(monkeypatch):
+    session = MagicMock()
+    session.exec = AsyncMock(return_value=MagicMock(first=MagicMock(return_value=2026)))
+    session_context = MagicMock()
+    session_context.__aenter__ = AsyncMock(return_value=session)
+    session_context.__aexit__ = AsyncMock(return_value=None)
+    monkeypatch.setattr(
+        location_details_repository, "AsyncSession", lambda engine: session_context
+    )
+
+    latest_year = await LocationDetailsRepository(
+        MagicMock()
+    ).get_latest_disclosing_year()
+
+    statement = session.exec.await_args.args[0]
+    assert statement.whereclause is None
+    assert latest_year == 2026
+
+
+@pytest.mark.asyncio
 async def test_get_orgs_by_name_matches_historical_names_and_returns_latest_rows(
     monkeypatch,
 ):

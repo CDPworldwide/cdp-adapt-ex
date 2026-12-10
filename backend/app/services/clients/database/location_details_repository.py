@@ -339,6 +339,12 @@ class LocationDetailsRepository:
                 if row.disclosing_organization
             ]
 
+    async def get_latest_disclosing_year(self) -> int | None:
+        """Return the latest disclosure year present in DimCentral."""
+        async with AsyncSession(self.engine) as session:
+            statement = select(func.max(DimCentral.disclosing_year))
+            return (await session.exec(statement)).first()
+
     async def get_location_seo_summaries(self) -> List[LocationSeoSummary]:
         """Return lightweight organization data for build-time SEO page generation."""
         async with AsyncSession(self.engine) as session:

@@ -531,6 +531,10 @@ class LocationDetailsService:
 
         return LocationDetailsService._summaries_cache
 
+    async def get_latest_disclosing_year(self) -> int | None:
+        """Return the latest disclosure year available in DimCentral."""
+        return await self.repository.get_latest_disclosing_year()
+
     async def get_location_seo_summaries(self) -> list[LocationSeoSummary]:
         """Returns lightweight organization summaries used for SEO artifacts."""
         if LocationDetailsService._seo_summaries_cache is None:

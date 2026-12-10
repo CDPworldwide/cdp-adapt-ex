@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { SearchService } from '../../features/main-search/search.service';
 import { LocationService } from '../../shared/services/location.service';
-import { LocationSuggestion } from '../../shared/services/location-suggestion';
+import type { EnrichedLocationSuggestion } from '../../shared/services/location-suggestion';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { GlobalSearchOverlayComponent } from './global-search-overlay.component';
 import { GlobalSearchService } from './global-search.service';
@@ -21,7 +21,7 @@ describe('GlobalSearchOverlayComponent', () => {
   let locationService: jasmine.SpyObj<LocationService>;
   let router: jasmine.SpyObj<Router>;
 
-  const suggestions: LocationSuggestion[] = [
+  const suggestions: EnrichedLocationSuggestion[] = [
     {
       organizationId: 101,
       slug: '101-london-united-kingdom',
@@ -30,14 +30,20 @@ describe('GlobalSearchOverlayComponent', () => {
       disclosesToCDP: true,
       isReportingLeader: false,
       year: 2025,
+      disclosureStatus: 'Submitted',
+      publicStatus: 'Public',
+      displayYear: 2025,
+      messageStatus: 'None',
+      hasEverDisclosed: true,
+      latestDisclosingYear: 2025,
     },
   ];
 
   beforeEach(async () => {
     locationService = jasmine.createSpyObj<LocationService>('LocationService', [
-      'getAllLocationNames',
+      'getEnrichedLocationNames',
     ]);
-    locationService.getAllLocationNames.and.returnValue(of(suggestions));
+    locationService.getEnrichedLocationNames.and.returnValue(of(suggestions));
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
 
     await TestBed.configureTestingModule({

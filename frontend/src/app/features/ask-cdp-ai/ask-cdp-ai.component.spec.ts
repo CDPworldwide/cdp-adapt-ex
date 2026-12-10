@@ -41,9 +41,9 @@ describe('AskCdpAiComponent', () => {
     askCdpAiService.sendChatQuery.and.returnValue(of(''));
     posthog = jasmine.createSpyObj<AnalyticsService>('AnalyticsService', ['capture']);
     locationService = jasmine.createSpyObj<LocationService>('LocationService', [
-      'getAllLocationNames',
+      'getEnrichedLocationNames',
     ]);
-    locationService.getAllLocationNames.and.returnValue(of([]));
+    locationService.getEnrichedLocationNames.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [AskCdpAiComponent, TranslateModule.forRoot()],

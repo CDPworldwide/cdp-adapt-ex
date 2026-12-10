@@ -134,7 +134,7 @@ export class MainSearchComponent implements OnInit {
     );
 
     this.locationService
-      .getAllLocationNames()
+      .getEnrichedLocationNames()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (names) => {

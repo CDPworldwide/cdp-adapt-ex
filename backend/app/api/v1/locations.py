@@ -39,7 +39,11 @@ async def get_all_location_names(
         A list of location names with organization IDs.
     """
     locations = await location_service.get_all_location_summaries()
-    return LocationNamesResponse(locations=locations)
+    latest_disclosing_year = await location_service.get_latest_disclosing_year()
+    return LocationNamesResponse(
+        locations=locations,
+        latest_disclosing_year=latest_disclosing_year,
+    )
 
 
 @router.get("/seo", response_model=LocationSeoResponse)

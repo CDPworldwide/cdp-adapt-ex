@@ -53,10 +53,10 @@ describe('ChatPageComponent', () => {
       ['keepElementVisible', 'startTracking'],
     );
     locationService = jasmine.createSpyObj<LocationService>('LocationService', [
-      'getAllLocationNames',
+      'getEnrichedLocationNames',
       'getLocationByOrganizationId',
     ]);
-    locationService.getAllLocationNames.and.returnValue(of([]));
+    locationService.getEnrichedLocationNames.and.returnValue(of([]));
     locationService.getLocationByOrganizationId.and.returnValue(of(mockLocationData));
 
     await TestBed.configureTestingModule({
