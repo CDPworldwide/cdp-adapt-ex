@@ -172,6 +172,12 @@
       "reportingLeader": "CDP报告负责人",
       "populationTooltipNonDiscloser": "人口估算来自 Overture Maps 或 Wikidata 中公开可用的数据。"
     },
+    "boundaryMap": {
+      "openAriaLabel": "打开{{location}}的放大边界地图",
+      "tooltip": "查看大图",
+      "jurisdictionBoundary": "管辖区域边界",
+      "resetView": "重置视图"
+    },
     "footer": {
       "termsOfUse": "使用条款",
       "methodology": "方法论",
