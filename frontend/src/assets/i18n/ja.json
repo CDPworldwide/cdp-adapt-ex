@@ -301,7 +301,10 @@
       "EDUCATIONAL_INFORMATIONAL": "教育・情報提供に関する取り組み",
       "ECOSYSTEM_BASED": "生態系を活用した取り組み",
       "SERVICES": "サービス面の取り組み",
-      "GOVERNMENT_POLICIES_PROGRAMS": "政府の政策・制度に関する取り組み"
+      "GOVERNMENT_POLICIES_PROGRAMS": "政府の政策・制度に関する取り組み",
+      "INFRASTRUCTURAL_ADAPTATION": "インフラ適応",
+      "NATURE_BASED_SOLUTIONS": "自然に基づく解決策",
+      "PLANNING": "計画策定"
     },
     "hazardDetail": {
       "topNHazards": "上位 {{count}} の危険",

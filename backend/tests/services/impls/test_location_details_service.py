@@ -259,6 +259,63 @@ class TestGetEligibleLocationDetailsByName:
         )
         assert solution_card.has_local_action is False
 
+    async def test_get_location_includes_mapped_2026_solutions(
+        self,
+        location_details_service: LocationDetailsService,
+        mock_repository: AsyncMock,
+    ):
+        """2026 solution category strings map and group into three distinct categories."""
+        mock_repository.get_solutions.return_value = [
+            build_mock_solution(
+                disclosing_year=2026,
+                action_index=27,
+                action_rank=1,
+                solution_category="Infrastructural adaptation",
+                solution="Hazard resistant infrastructure design and construction",
+            ),
+            build_mock_solution(
+                disclosing_year=2026,
+                action_index=35,
+                action_rank=2,
+                solution_category="Nature-based solutions",
+                solution="Green spaces, afforestation and reforestation",
+            ),
+            build_mock_solution(
+                disclosing_year=2026,
+                action_index=504,
+                action_rank=5,
+                solution_category="Planning",
+                solution="Disaster and/or hazard planning and preparedness",
+            ),
+        ]
+
+        result = await location_details_service.get_eligible_location_details_by_name(
+            TEST_CITY
+        )
+
+        assert set(result.solutions.solutions.keys()) == {
+            SolutionCategoryEnum.INFRASTRUCTURAL_ADAPTATION,
+            SolutionCategoryEnum.NATURE_BASED_SOLUTIONS,
+            SolutionCategoryEnum.PLANNING,
+        }
+        assert sum(len(cards) for cards in result.solutions.solutions.values()) == 3
+        assert (
+            result.solutions.solutions[SolutionCategoryEnum.INFRASTRUCTURAL_ADAPTATION][
+                0
+            ].solution
+            == "Hazard resistant infrastructure design and construction"
+        )
+        assert (
+            result.solutions.solutions[SolutionCategoryEnum.NATURE_BASED_SOLUTIONS][
+                0
+            ].solution
+            == "Green spaces, afforestation and reforestation"
+        )
+        assert (
+            result.solutions.solutions[SolutionCategoryEnum.PLANNING][0].solution
+            == "Disaster and/or hazard planning and preparedness"
+        )
+
     async def test_get_location_maps_has_local_action_true(
         self,
         location_details_service: LocationDetailsService,

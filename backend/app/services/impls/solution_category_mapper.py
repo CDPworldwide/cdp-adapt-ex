@@ -13,6 +13,9 @@ _SOLUTION_CATEGORY_MAPPING: dict[str, SolutionCategoryEnum] = {
     "Ecosystem-based actions": SolutionCategoryEnum.ECOSYSTEM_BASED,
     "Services actions": SolutionCategoryEnum.SERVICES,
     "Government policies and programs actions": SolutionCategoryEnum.GOVERNMENT_POLICIES_PROGRAMS,
+    "Infrastructural adaptation": SolutionCategoryEnum.INFRASTRUCTURAL_ADAPTATION,
+    "Nature-based solutions": SolutionCategoryEnum.NATURE_BASED_SOLUTIONS,
+    "Planning": SolutionCategoryEnum.PLANNING,
 }
 
 

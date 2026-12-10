@@ -301,7 +301,10 @@
       "EDUCATIONAL_INFORMATIONAL": "Acciones educativas/informativas",
       "ECOSYSTEM_BASED": "Acciones basadas en el ecosistema",
       "SERVICES": "Acciones de los servicios",
-      "GOVERNMENT_POLICIES_PROGRAMS": "Políticas y programas gubernamentales"
+      "GOVERNMENT_POLICIES_PROGRAMS": "Políticas y programas gubernamentales",
+      "INFRASTRUCTURAL_ADAPTATION": "Adaptación de infraestructuras",
+      "NATURE_BASED_SOLUTIONS": "Soluciones basadas en la naturaleza",
+      "PLANNING": "Planificación"
     },
     "hazardDetail": {
       "topNHazards": "Los {{count}} principales riesgos",
