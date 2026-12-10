@@ -1,4 +1,4 @@
-"""Seed the CSTAR tables with one sample discloser (local, preview and test DBs).
+"""Seed the CSTAR tables with sample disclosers (local, preview and test DBs).
 
 Run from backend/ after migrating: `uv run python -m seeds.seed`.
 Safe to re-run (upserts by primary key); refuses to run in production.
@@ -13,6 +13,8 @@ from seeds import (
     dim_central,
     goals,
     hazards,
+    lapsed_discloser,
+    multi_year_discloser,
     peer_solutions,
     projects,
     solution_examples,
@@ -27,6 +29,8 @@ TABLES = [
     projects,
     peer_solutions,
     solution_examples,
+    multi_year_discloser,
+    lapsed_discloser,
 ]
 
 
