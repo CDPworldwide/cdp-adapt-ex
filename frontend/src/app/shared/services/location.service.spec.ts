@@ -113,14 +113,78 @@ describe('LocationService', () => {
     ).toBeFalse();
   });
 
-  it('returns only the most recent location suggestion for each organization', async () => {
+  it('returns one enriched location suggestion per organization', async () => {
     const response = new Response(
       JSON.stringify({
         locations: [
-          { id: 1, name: 'Old name', disclosing_year: 2022 },
-          { id: 2, name: 'Another org', disclosing_year: 2024 },
+          {
+            id: 1,
+            name: 'Old name',
+            disclosing_year: 2022,
+            disclosure_status: 'Submitted',
+            public_status: 'Public',
+          },
+          {
+            id: 2,
+            name: 'Another org',
+            disclosing_year: 2024,
+            disclosure_status: 'Submitted',
+            public_status: 'Public',
+          },
+          {
+            id: 1,
+            name: 'Current name',
+            disclosing_year: 2025,
+            disclosure_status: 'Submitted',
+            public_status: 'Non-Public',
+          },
+          {
+            id: 1,
+            name: 'Middle name',
+            disclosing_year: 2023,
+            disclosure_status: 'Non-Disclosed',
+            public_status: 'GEE-Derived',
+          },
+        ],
+      }),
+      { headers: { 'Content-Type': 'application/json' } },
+    );
+    spyOn(globalThis, 'fetch').and.resolveTo(response);
+
+    const suggestions = await firstValueFrom(service.getEnrichedLocationNames(2025));
+
+    expect(
+      suggestions.map(({ organizationId, name, year, displayYear, messageStatus }) => ({
+        organizationId,
+        name,
+        year,
+        displayYear,
+        messageStatus,
+      })),
+    ).toEqual([
+      {
+        organizationId: 1,
+        name: 'Old name',
+        year: 2022,
+        displayYear: 2022,
+        messageStatus: 'Advisory',
+      },
+      {
+        organizationId: 2,
+        name: 'Another org',
+        year: 2024,
+        displayYear: 2024,
+        messageStatus: 'Warning',
+      },
+    ]);
+  });
+
+  it('preserves the current latest-record suggestions until the latest year is wired', async () => {
+    const response = new Response(
+      JSON.stringify({
+        locations: [
+          { id: 1, name: 'Old name', disclosing_year: 2024 },
           { id: 1, name: 'Current name', disclosing_year: 2025 },
-          { id: 1, name: 'Middle name', disclosing_year: 2023 },
         ],
       }),
       { headers: { 'Content-Type': 'application/json' } },
@@ -135,10 +199,7 @@ describe('LocationService', () => {
         name,
         year,
       })),
-    ).toEqual([
-      { organizationId: 1, name: 'Current name', year: 2025 },
-      { organizationId: 2, name: 'Another org', year: 2024 },
-    ]);
+    ).toEqual([{ organizationId: 1, name: 'Current name', year: 2025 }]);
   });
 
   it('returns all location records with disclosure statuses', async () => {

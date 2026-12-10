@@ -7,7 +7,11 @@ import {
   type LocationNamesResponse,
 } from '@pac-api/client';
 import type { LocationProfile, LocationResponse } from '@pac-api/client';
-import { LocationNameRecord, LocationSuggestion } from './location-suggestion';
+import type {
+  EnrichedLocationSuggestion,
+  LocationNameRecord,
+  LocationSuggestion,
+} from './location-suggestion';
 import { createApiClient } from './api-client';
 import { LanguageService } from './language.service';
 import { normalizeTranslationLanguage } from './translation-language.util';
@@ -15,6 +19,7 @@ import {
   buildOrganizationSlugSegment,
   extractOrganizationIdFromRouteSegment,
 } from '../utils/org-slug.util';
+import { LocationEnrichmentService } from './location-enrichment.service';
 
 @Injectable({
   providedIn: 'root',
@@ -22,6 +27,7 @@ import {
 export class LocationService {
   private client = createApiClient();
   private languageService = inject(LanguageService);
+  private locationEnrichmentService = inject(LocationEnrichmentService);
 
   getLocation(locationName: string): Observable<LocationProfile> {
     return from(
@@ -76,6 +82,12 @@ export class LocationService {
     );
   }
 
+  getEnrichedLocationNames(latestDisclosingYear: number): Observable<EnrichedLocationSuggestion[]> {
+    return this.getAllLocationNameRecords().pipe(
+      map((records) => this.locationEnrichmentService.enrich(records, latestDisclosingYear)),
+    );
+  }
+
   getAllLocationNameRecords(): Observable<LocationNameRecord[]> {
     return from(
       getAllLocationNamesApiV1LocationsNamesGet({
@@ -119,13 +131,13 @@ export class LocationService {
   }
 
   private keepMostRecentLocationPerOrganization(
-    suggestions: LocationSuggestion[],
-  ): LocationSuggestion[] {
-    const mostRecentByOrganization = new Map<number, LocationSuggestion>();
-    for (const suggestion of suggestions) {
-      const current = mostRecentByOrganization.get(suggestion.organizationId);
-      if (!current || suggestion.year > current.year) {
-        mostRecentByOrganization.set(suggestion.organizationId, suggestion);
+    records: LocationNameRecord[],
+  ): LocationNameRecord[] {
+    const mostRecentByOrganization = new Map<number, LocationNameRecord>();
+    for (const record of records) {
+      const current = mostRecentByOrganization.get(record.organizationId);
+      if (!current || record.year > current.year) {
+        mostRecentByOrganization.set(record.organizationId, record);
       }
     }
 
