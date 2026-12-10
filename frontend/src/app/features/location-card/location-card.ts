@@ -17,11 +17,17 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { GovernmentActionsComponent } from './government-actions/government-actions.component';
 import { HazardsComponent } from './hazards/hazards.component';
 import { HazardMapComponent } from '../hazard-map/hazard-map';
+import {
+  BoundaryMapModalComponent,
+  type BoundaryMapModalData,
+} from './boundary-map-modal/boundary-map-modal.component';
 import { InfoIconComponent } from '../../shared/icons';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -61,6 +67,7 @@ export type { LocationCardTabKey } from './location-card-tabs';
     CommonModule,
     MatTabsModule,
     MatIconModule,
+    MatDialogModule,
     TranslateModule,
     GovernmentActionsComponent,
     HazardsComponent,
@@ -90,6 +97,13 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
 
   @Input()
   activeTab: LocationCardTabKey = DEFAULT_LOCATION_CARD_TAB;
+
+  @Input()
+  boundaryMapOpen = false;
+
+  @Output()
+  boundaryMapOpenChange = new EventEmitter<boolean>();
+
   selectedHazardFilter: string | null = null;
   jurisdictionBounds?: google.maps.LatLngBounds;
 
@@ -114,6 +128,8 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
 
   private lastTrackedLocationName: string | null = null;
   private geometry$ = new ReplaySubject<{ [key: string]: unknown } | undefined>(1);
+  private boundaryMapDialogRef?: MatDialogRef<BoundaryMapModalComponent>;
+  private isDestroyed = false;
 
   constructor(
     private geometryService: GeometryService,
@@ -122,6 +138,8 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
     private zone: NgZone,
     private posthog: AnalyticsService,
     private globalSearchService: GlobalSearchService,
+    private dialog: MatDialog,
+    private breakpointObserver: BreakpointObserver,
   ) {}
 
   ngOnInit(): void {
@@ -137,10 +155,18 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
       )
       .subscribe((bounds) => {
         this.jurisdictionBounds = bounds;
+        this.boundaryMapDialogRef?.componentInstance?.updateCalculatedBounds(bounds);
       });
   }
 
   ngAfterViewInit(): void {
+    if (this.boundaryMapOpen) {
+      queueMicrotask(() => {
+        if (!this.isDestroyed && this.boundaryMapOpen) {
+          this.openBoundaryMap(false);
+        }
+      });
+    }
     if (!this.stickyTrigger) return;
     const scrollRoot = this.findScrollableParent(this.stickyTrigger.nativeElement);
     if (!scrollRoot) return;
@@ -153,6 +179,9 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
   }
 
   ngOnDestroy(): void {
+    this.isDestroyed = true;
+    this.boundaryMapDialogRef?.close();
+    this.boundaryMapDialogRef = undefined;
     if (this.scrollHandler) {
       this.scrollRoot?.removeEventListener('scroll', this.scrollHandler);
     }
@@ -212,6 +241,18 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
     if (changes['activeTab'] && shouldClearHazardFilter(changes['activeTab'].currentValue)) {
       this.updateSelectedHazardFilter(null);
     }
+
+    if (changes['boundaryMapOpen'] && !changes['boundaryMapOpen'].firstChange) {
+      if (this.boundaryMapOpen) {
+        queueMicrotask(() => {
+          if (!this.isDestroyed && this.boundaryMapOpen) {
+            this.openBoundaryMap(false);
+          }
+        });
+      } else if (this.boundaryMapDialogRef) {
+        this.boundaryMapDialogRef.close();
+      }
+    }
   }
 
   setActiveTab(tab: LocationCardTabKey): void {
@@ -248,6 +289,54 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
 
   openGlobalSearch(): void {
     this.globalSearchService.open();
+  }
+
+  openBoundaryMap(emitChange = true): void {
+    if (this.boundaryMapDialogRef || !this.data || this.data.lat == null || this.data.lng == null) {
+      return;
+    }
+
+    this.posthog.capture('boundary_map_opened', locationProperties(this.data));
+
+    const isMobile =
+      this.breakpointObserver.isMatched(Breakpoints.Handset) ||
+      this.breakpointObserver.isMatched('(max-width: 1023px)');
+
+    const dialogData: BoundaryMapModalData = {
+      locationName: this.data.name ?? '',
+      countryName: this.data.countryName,
+      lat: this.data.lat,
+      lng: this.data.lng,
+      geometry: this.data.geometry,
+      calculatedBounds: this.jurisdictionBounds,
+    };
+
+    const dialogRef = this.dialog.open(BoundaryMapModalComponent, {
+      data: dialogData,
+      width: isMobile ? '100%' : '80vw',
+      height: isMobile ? '100%' : '80vh',
+      maxWidth: '100vw',
+      maxHeight: '100vh',
+      position: isMobile ? { top: '0', left: '0' } : undefined,
+      panelClass: ['boundary-map-dialog', 'm-0', 'p-0'],
+      autoFocus: 'dialog',
+    });
+
+    this.boundaryMapDialogRef = dialogRef;
+
+    if (emitChange && !this.boundaryMapOpen) {
+      this.boundaryMapOpenChange.emit(true);
+    }
+
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.boundaryMapDialogRef === dialogRef) {
+          this.boundaryMapDialogRef = undefined;
+        }
+        this.boundaryMapOpenChange.emit(false);
+      });
   }
 
   exploreHazardActions(hazard: Hazard): void {

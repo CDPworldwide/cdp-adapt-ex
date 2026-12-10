@@ -164,6 +164,12 @@
       "populationTooltipNonDiscloser": "Population estimates sourced from openly available data in Overture Maps or Wikidata.",
       "reportingLeader": "CDP Reporting Leader"
     },
+    "boundaryMap": {
+      "openAriaLabel": "Open larger boundary map for {{location}}",
+      "tooltip": "View larger map",
+      "jurisdictionBoundary": "Jurisdiction boundary",
+      "resetView": "Reset view"
+    },
     "footer": {
       "termsOfUse": "Terms of use",
       "methodology": "Methodology",

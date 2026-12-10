@@ -206,9 +206,11 @@
             <app-location-card
               [data]="locationData"
               [activeTab]="activeTab"
+              [boundaryMapOpen]="isBoundaryMapOpen"
               (backToMap)="onBackHome()"
               (activeTabChange)="onTabChange($event)"
               (actionHazardFilterChange)="onActionHazardFilterChange($event)"
+              (boundaryMapOpenChange)="onBoundaryMapOpenChange($event)"
             ></app-location-card>
           </div>
         </div>
