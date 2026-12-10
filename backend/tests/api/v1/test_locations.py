@@ -329,6 +329,8 @@ async def test_get_all_location_names_returns_organization_summaries(
             country="India",
             population=320250,
             disclosing_year=2025,
+            disclosure_status="Submitted",
+            public_status="Public",
         ),
         OrganizationSummary(
             id=129421,
@@ -336,6 +338,8 @@ async def test_get_all_location_names_returns_organization_summaries(
             country="United Kingdom of Great Britain and Northern Ireland",
             population=8982000,
             disclosing_year=2025,
+            disclosure_status="Amended",
+            public_status="Non-Public",
         ),
     ]
     mock_location_details_service.get_all_location_summaries.return_value = (

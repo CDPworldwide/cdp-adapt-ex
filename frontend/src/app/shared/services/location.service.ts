@@ -7,7 +7,7 @@ import {
   type LocationNamesResponse,
 } from '@pac-api/client';
 import type { LocationProfile, LocationResponse } from '@pac-api/client';
-import { LocationSuggestion } from './location-suggestion';
+import { LocationNameRecord, LocationSuggestion } from './location-suggestion';
 import { createApiClient } from './api-client';
 import { LanguageService } from './language.service';
 import { normalizeTranslationLanguage } from './translation-language.util';
@@ -15,11 +15,6 @@ import {
   buildOrganizationSlugSegment,
   extractOrganizationIdFromRouteSegment,
 } from '../utils/org-slug.util';
-
-type LocationNameSummary = LocationNamesResponse['locations'][number] & {
-  disclosure_status?: string | null;
-  is_reporting_leader?: boolean;
-};
 
 @Injectable({
   providedIn: 'root',
@@ -76,6 +71,12 @@ export class LocationService {
   }
 
   getAllLocationNames(): Observable<LocationSuggestion[]> {
+    return this.getAllLocationNameRecords().pipe(
+      map((records) => this.keepMostRecentLocationPerOrganization(records)),
+    );
+  }
+
+  getAllLocationNameRecords(): Observable<LocationNameRecord[]> {
     return from(
       getAllLocationNamesApiV1LocationsNamesGet({
         client: this.client,
@@ -86,11 +87,7 @@ export class LocationService {
           throw response.error;
         }
 
-        const suggestions: LocationSuggestion[] = (
-          response.data as LocationNamesResponse
-        ).locations.flatMap((location) => {
-          const locationSummary = location as LocationNameSummary;
-
+        return (response.data as LocationNamesResponse).locations.flatMap((location) => {
           if (!location.name) {
             return [];
           }
@@ -101,19 +98,18 @@ export class LocationService {
               slug: buildOrganizationSlugSegment(location.id, location.name, location.country),
               name: location.name,
               country: location.country?.trim() || undefined,
+              disclosureStatus: location.disclosure_status ?? null,
+              publicStatus: location.public_status ?? null,
               // `disclosure_status` is "Submitted" if the jurisdiction returned
               // a questionnaire this cycle, or "Amended" if they updated a
               // prior submission. Both count as disclosers. Anything else
               // (including "non-disclosed" or NULL) is treated as a non-discloser.
-              disclosesToCDP: ['Submitted', 'Amended'].includes(
-                locationSummary.disclosure_status ?? '',
-              ),
-              isReportingLeader: locationSummary.is_reporting_leader ?? false,
+              disclosesToCDP: ['Submitted', 'Amended'].includes(location.disclosure_status ?? ''),
+              isReportingLeader: location.is_reporting_leader ?? false,
               year: location.disclosing_year,
             },
           ];
         });
-        return this.keepMostRecentLocationPerOrganization(suggestions);
       }),
       catchError((error) => {
         console.error('Error fetching location names:', error);

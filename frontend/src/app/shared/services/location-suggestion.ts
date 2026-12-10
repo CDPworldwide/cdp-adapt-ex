@@ -7,3 +7,8 @@ export interface LocationSuggestion {
   isReportingLeader: boolean;
   year: number;
 }
+
+export interface LocationNameRecord extends LocationSuggestion {
+  disclosureStatus: string | null;
+  publicStatus: string | null;
+}

@@ -141,6 +141,55 @@ describe('LocationService', () => {
     ]);
   });
 
+  it('returns all location records with disclosure statuses', async () => {
+    const response = new Response(
+      JSON.stringify({
+        locations: [
+          {
+            id: 1,
+            name: 'Test City',
+            disclosing_year: 2025,
+            disclosure_status: 'Submitted',
+            public_status: 'Public',
+          },
+          {
+            id: 1,
+            name: 'Test City',
+            disclosing_year: 2026,
+            disclosure_status: 'Submitted',
+            public_status: 'Non-Public',
+          },
+        ],
+      }),
+      { headers: { 'Content-Type': 'application/json' } },
+    );
+    spyOn(globalThis, 'fetch').and.resolveTo(response);
+
+    const records = await firstValueFrom(service.getAllLocationNameRecords());
+
+    expect(
+      records.map(({ organizationId, year, disclosureStatus, publicStatus }) => ({
+        organizationId,
+        year,
+        disclosureStatus,
+        publicStatus,
+      })),
+    ).toEqual([
+      {
+        organizationId: 1,
+        year: 2025,
+        disclosureStatus: 'Submitted',
+        publicStatus: 'Public',
+      },
+      {
+        organizationId: 1,
+        year: 2026,
+        disclosureStatus: 'Submitted',
+        publicStatus: 'Non-Public',
+      },
+    ]);
+  });
+
   describe('getLocation error handling', () => {
     xit('should handle errors from API and log them', (done) => {
       spyOn(console, 'error');

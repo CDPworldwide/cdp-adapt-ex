@@ -20,6 +20,7 @@ async def test_get_all_location_summaries_returns_row_disclosing_year(monkeypatc
         discloser_country_or_area="Test Country",
         current_pop=100,
         disclosure_status="Submitted",
+        public_status="Public",
         disclosing_year=2024,
     )
     session = MagicMock()
@@ -37,9 +38,11 @@ async def test_get_all_location_summaries_returns_row_disclosing_year(monkeypatc
 
     statement = session.exec.await_args.args[0]
     assert "disclosing_year" in statement.selected_columns.keys()
+    assert "public_status" in statement.selected_columns.keys()
     assert "disclosing_year" not in str(statement.whereclause)
     assert len(summaries) == 1
     assert summaries[0].disclosing_year == 2024
+    assert summaries[0].public_status == "Public"
 
 
 @pytest.mark.asyncio
