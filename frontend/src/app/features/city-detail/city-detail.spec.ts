@@ -84,7 +84,8 @@ describe('CityDetailPageComponent', () => {
     mockRouter.serializeUrl.and.returnValue('');
     mockRouter.isActive.and.returnValue(false);
     mockRouter.navigateByUrl.and.returnValue(Promise.resolve(true));
-    mockBrowserLocation = jasmine.createSpyObj<Location>('Location', ['replaceState']);
+    mockBrowserLocation = jasmine.createSpyObj<Location>('Location', ['replaceState', 'getState']);
+    mockBrowserLocation.getState.and.returnValue({});
     mockHazardMapService = jasmine.createSpyObj('HazardMapService', ['getHazardLayer']);
     mockGoogleMapsLoaderService = jasmine.createSpyObj('GoogleMapsLoaderService', ['loadApi']);
     routeParamMap$ = new BehaviorSubject(
@@ -181,6 +182,72 @@ describe('CityDetailPageComponent', () => {
       queryParams: { disclosing_year: 2026 },
       queryParamsHandling: 'merge',
     });
+  });
+
+  it('accepts a GEE-only route with its enriched data without requesting a profile', () => {
+    const enrichedLocation = {
+      organizationId: 867355,
+      slug: '867355-junagadh-india',
+      name: 'Junagadh',
+      country: 'India',
+      disclosesToCDP: false,
+      isReportingLeader: false,
+      year: 2026,
+      disclosureStatus: 'Non-Disclosed',
+      publicStatus: 'GEE-Derived',
+      displayYear: null,
+      messageStatus: 'Warning',
+      hasEverDisclosed: false,
+      latestDisclosingYear: 2026,
+    };
+    const selectedPin = {
+      organizationId: 867355,
+      disclosingYear: 2026,
+      name: 'Junagadh',
+      lat: 21.5222,
+      lng: 70.4579,
+    };
+    mockBrowserLocation.getState.and.returnValue({ enrichedLocation, selectedPin });
+    mockLocationService.getLocationByOrganizationId.calls.reset();
+    routeQueryParamMap$.next(convertToParamMap({ display_year: 'null' }));
+    fixture.detectChanges();
+
+    expect(mockLocationService.getLocationByOrganizationId).not.toHaveBeenCalled();
+    expect(component.isGeeOnly).toBeTrue();
+    expect(component.displayYear).toBeNull();
+    expect(component.enrichedLocation).toEqual(jasmine.objectContaining(enrichedLocation));
+    expect(component.selectedPin).toEqual(jasmine.objectContaining(selectedPin));
+    expect(component.isLoading).toBeFalse();
+    expect(component.isNotFound).toBeFalse();
+  });
+
+  it('loads the profile for a non-null display year and retains the enriched item', () => {
+    const enrichedLocation = {
+      organizationId: 867355,
+      slug: '867355-junagadh-india',
+      name: 'Junagadh',
+      country: 'India',
+      disclosesToCDP: true,
+      isReportingLeader: false,
+      year: 2026,
+      disclosureStatus: 'Submitted',
+      publicStatus: 'Public',
+      displayYear: 2025,
+      messageStatus: 'None',
+      hasEverDisclosed: true,
+      latestDisclosingYear: 2026,
+    };
+    mockBrowserLocation.getState.and.returnValue({ enrichedLocation, selectedPin: null });
+    mockLocationService.getLocationByOrganizationId.calls.reset();
+    routeQueryParamMap$.next(convertToParamMap({ display_year: '2025', disclosing_year: '2025' }));
+    fixture.detectChanges();
+
+    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledOnceWith(
+      '867355',
+      2025,
+    );
+    expect(component.enrichedLocation).toEqual(jasmine.objectContaining(enrichedLocation));
+    expect(component.isGeeOnly).toBeFalse();
   });
 
   it('resolves malformed year query parameters to the latest profile year', () => {

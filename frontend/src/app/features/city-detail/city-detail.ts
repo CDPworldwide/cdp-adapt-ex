@@ -22,6 +22,11 @@ import {
   buildOrganizationSlugSegment,
   extractOrganizationIdFromRouteSegment,
 } from '../../shared/utils/org-slug.util';
+import type {
+  EnrichedLocationSuggestion,
+  LocationDetailNavigationState,
+} from '../../shared/services/location-suggestion';
+import type { LocationPin } from '@pac-api/client';
 
 const DEFAULT_TAB: LocationCardTabKey = 'hazards';
 const VALID_TABS: readonly LocationCardTabKey[] = ['hazards', 'actions', 'solutions'];
@@ -50,6 +55,10 @@ export class CityDetailPageComponent implements OnInit {
   isLoading = true;
   isNotFound = false;
   organizationId: string | null = null;
+  displayYear: number | null = null;
+  isGeeOnly = false;
+  enrichedLocation: EnrichedLocationSuggestion | null = null;
+  selectedPin: LocationPin | null = null;
   private organizationRouteSegment: string | null = null;
   activeTab: LocationCardTabKey = DEFAULT_TAB;
   isAiOpen = false;
@@ -79,7 +88,7 @@ export class CityDetailPageComponent implements OnInit {
   ) {
     effect(() => {
       const lang = this.languageService.currentLang();
-      if (!this.loadedOrganizationId || this.loadedLanguage === lang) {
+      if (!this.loadedOrganizationId || this.loadedLanguage === lang || this.isGeeOnly) {
         return;
       }
 
@@ -98,7 +107,16 @@ export class CityDetailPageComponent implements OnInit {
     combineLatest([this.route.paramMap, this.route.queryParamMap, this.route.data])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([params, queryParams, data]) => {
-        const selectedYear = getValidDisclosingYear(queryParams.get('disclosing_year'));
+        const hasDisplayYear = queryParams.has('display_year');
+        const displayYearParam = queryParams.get('display_year');
+        const isGeeOnly = hasDisplayYear && displayYearParam === 'null';
+        const selectedYear = hasDisplayYear
+          ? isGeeOnly
+            ? null
+            : getValidDisclosingYear(displayYearParam)
+          : getValidDisclosingYear(queryParams.get('disclosing_year'));
+        this.displayYear = selectedYear;
+        this.isGeeOnly = isGeeOnly;
         this.routeDisclosingYear = selectedYear;
         const organizationSegment = params.get('organizationSlug') ?? params.get('organizationId');
         const organizationId = extractOrganizationIdFromRouteSegment(organizationSegment);
@@ -112,6 +130,30 @@ export class CityDetailPageComponent implements OnInit {
         if (!organizationId) {
           this.isLoading = false;
           this.isNotFound = true;
+          return;
+        }
+
+        this.setNavigationContext(Number(organizationId), selectedYear);
+
+        if (hasDisplayYear && !isGeeOnly && selectedYear === null) {
+          console.error(`Invalid display year in location route: ${displayYearParam}`);
+          this.isLoading = false;
+          this.isNotFound = true;
+          this.locationData = null;
+          return;
+        }
+
+        if (isGeeOnly) {
+          this.loadedOrganizationId = organizationId;
+          this.loadedDisclosingYear = null;
+          this.loadedLanguage = this.languageService.currentLang();
+          this.locationData = null;
+          this.isNotFound = false;
+          this.isLoading = false;
+          this.updateFeedbackContext();
+          if (!this.enrichedLocation) {
+            this.loadEnrichedLocationForOrganization(organizationId);
+          }
           return;
         }
 
@@ -249,6 +291,66 @@ export class CityDetailPageComponent implements OnInit {
             return;
           }
 
+          this.isLoading = false;
+          this.isNotFound = true;
+        },
+      });
+  }
+
+  private setNavigationContext(organizationId: number, displayYear: number | null): void {
+    const state = this.browserLocation.getState();
+    if (!state || typeof state !== 'object') {
+      this.enrichedLocation = null;
+      this.selectedPin = null;
+      return;
+    }
+
+    const navigationState = state as Partial<LocationDetailNavigationState>;
+    const enrichedLocation = navigationState.enrichedLocation;
+    this.enrichedLocation =
+      enrichedLocation?.organizationId === organizationId &&
+      enrichedLocation.displayYear === displayYear
+        ? enrichedLocation
+        : null;
+
+    const selectedPin = navigationState.selectedPin;
+    this.selectedPin = selectedPin?.organizationId === organizationId ? selectedPin : null;
+  }
+
+  private loadEnrichedLocationForOrganization(organizationId: string): void {
+    const requestedLanguage = this.languageService.currentLang();
+    const requestId = ++this.locationLoadRequestId;
+    this.isLoading = true;
+    this.loadedOrganizationId = organizationId;
+    this.loadedDisclosingYear = null;
+    this.loadedLanguage = requestedLanguage;
+
+    this.locationService
+      .getEnrichedLocationNames()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (locations) => {
+          if (!this.isCurrentLocationRequest(organizationId, requestedLanguage, null, requestId)) {
+            return;
+          }
+
+          const enrichedLocation = locations.find(
+            (location) => location.organizationId === Number(organizationId),
+          );
+          if (!enrichedLocation || enrichedLocation.displayYear !== null) {
+            console.error(
+              `No GEE-only enrichment record found for organization ${organizationId}.`,
+            );
+            this.isLoading = false;
+            this.isNotFound = true;
+            return;
+          }
+
+          this.enrichedLocation = enrichedLocation;
+          this.isLoading = false;
+        },
+        error: (error) => {
+          console.error('Error fetching enriched location details:', error);
           this.isLoading = false;
           this.isNotFound = true;
         },

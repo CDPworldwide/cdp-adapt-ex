@@ -73,11 +73,12 @@ describe('GlobalSearchOverlayComponent', () => {
     fixture.detectChanges();
   });
 
-  it('navigates from a suggestion with its disclosure year', () => {
+  it('passes the enriched organization to the details page', () => {
     component.onSearch('London');
 
     expect(router.navigate).toHaveBeenCalledOnceWith(['/org', 101], {
-      queryParams: { disclosing_year: 2025 },
+      queryParams: { display_year: 2025, disclosing_year: 2025 },
+      state: { enrichedLocation: suggestions[0], selectedPin: null },
     });
   });
 });

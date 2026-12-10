@@ -18,7 +18,10 @@ import { catchError, switchMap, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { SearchService, LocationData } from './search.service';
 import { LocationService } from '../../shared/services/location.service';
-import { LocationSuggestion } from '../../shared/services/location-suggestion';
+import type {
+  EnrichedLocationSuggestion,
+  LocationSuggestion,
+} from '../../shared/services/location-suggestion';
 import { MapSelectionService } from './map-selection.service';
 import {
   filterLocationSuggestions,
@@ -74,12 +77,12 @@ export class MainSearchComponent implements OnInit {
   // Session-only: when the user dismisses the intro card it stays gone for the
   // current page load and reappears on reload. No persistence by design.
   isInfoCardDismissed = false;
-  allLocations: LocationSuggestion[] = [];
+  allLocations: EnrichedLocationSuggestion[] = [];
   // Cached default-suggestion ordering: A-list reporters first, then everyone else,
   // each group uniformly shuffled once per page load
   private defaultSuggestions: LocationSuggestion[] = [];
   filteredLocations!: Observable<LocationSuggestion[]>;
-  private readonly allLocations$ = new BehaviorSubject<LocationSuggestion[]>([]);
+  private readonly allLocations$ = new BehaviorSubject<EnrichedLocationSuggestion[] | null>(null);
   activeSuggestionIndex = -1;
   private visibleSuggestions: LocationSuggestion[] = [];
   selectedMapCategoryFilter: MapCategoryFilter = 'all';
@@ -123,7 +126,7 @@ export class MainSearchComponent implements OnInit {
       ),
       this.allLocations$,
     ]).pipe(
-      map(([value, locations]) => this._filter(value || '', locations)),
+      map(([value, locations]) => this._filter(value || '', locations ?? [])),
       tap((locations) => {
         this.visibleSuggestions = locations;
         if (this.activeSuggestionIndex >= locations.length) {
@@ -153,12 +156,12 @@ export class MainSearchComponent implements OnInit {
         },
       });
 
-    this.mapSelectionService.selectedMapLocation$
+    combineLatest([this.mapSelectionService.selectedMapLocation$, this.allLocations$])
       .pipe(
-        tap((location) => {
+        tap(([location]) => {
           this.selectedLocation = location;
         }),
-        switchMap((location) => {
+        switchMap(([location, locations]) => {
           this.totalHazardsCount = 0;
           this.disclosedActionsCount = 0;
           this.projectsRequiringFundingCount = 0;
@@ -170,10 +173,31 @@ export class MainSearchComponent implements OnInit {
             return of(null);
           }
 
+          if (!locations) {
+            this.isLoadingHazardData = true;
+            return of(null);
+          }
+
+          const enrichedLocation = locations.find(
+            (entry) => entry.organizationId === location.organizationId,
+          );
+          if (!enrichedLocation) {
+            console.error(
+              `No enriched location record found for map pin organization ${location.organizationId}.`,
+            );
+            this.isLoadingHazardData = false;
+            return of(null);
+          }
+
+          if (enrichedLocation.displayYear === null) {
+            this.isLoadingHazardData = false;
+            return of(null);
+          }
+
           this.isLoadingHazardData = true;
 
           return this.searchService
-            .searchLocationByOrganizationId(location.organizationId, location.disclosingYear)
+            .searchLocationByOrganizationId(location.organizationId, enrichedLocation.displayYear)
             .pipe(
               tap(() => (this.isLoadingHazardData = false)),
               catchError((err) => {
@@ -211,6 +235,18 @@ export class MainSearchComponent implements OnInit {
     };
   }
 
+  get selectedEnrichedLocation(): EnrichedLocationSuggestion | null {
+    if (!this.selectedLocation) {
+      return null;
+    }
+
+    return (
+      this.allLocations.find(
+        (location) => location.organizationId === this.selectedLocation?.organizationId,
+      ) ?? null
+    );
+  }
+
   private processLocationData(data: LocationData): void {
     this.selectedLocationData = data;
     this.totalHazardsCount = data.hazards?.hazards?.length || 0;
@@ -231,6 +267,13 @@ export class MainSearchComponent implements OnInit {
     if (!selectedLocation) {
       return;
     }
+    const enrichedLocation = this.selectedEnrichedLocation;
+    if (!enrichedLocation) {
+      console.error(
+        `No enriched location record found for map pin organization ${selectedLocation.organizationId}.`,
+      );
+      return;
+    }
 
     const name = this.selectedLocationData?.name ?? selectedLocation.name;
     const countryName = this.selectedLocationData?.countryName;
@@ -241,14 +284,7 @@ export class MainSearchComponent implements OnInit {
       source: 'map_pin',
     });
     this.mapSelectionService.clearSelection();
-    this.openLocation(
-      {
-        organizationId: selectedLocation.organizationId,
-        name,
-        countryName,
-      },
-      selectedLocation.disclosingYear,
-    );
+    this.openEnrichedLocation(enrichedLocation, selectedLocation);
   }
 
   openSearchOverlay(): void {
@@ -417,7 +453,7 @@ export class MainSearchComponent implements OnInit {
         query_length: trimmedQuery.length,
         result_rank: resultRank || undefined,
       });
-      this.openLocation(selectedLocation, selectedLocation.year);
+      this.openEnrichedLocation(selectedLocation);
     } else {
       this.loadLocation(trimmedQuery);
     }
@@ -442,6 +478,23 @@ export class MainSearchComponent implements OnInit {
     });
   }
 
+  private openEnrichedLocation(
+    location: EnrichedLocationSuggestion,
+    selectedPin: LocationPin | null = null,
+  ): void {
+    this.closeSearchOverlay();
+    this.router.navigate(['/org', location.slug], {
+      queryParams: {
+        display_year: location.displayYear === null ? 'null' : location.displayYear,
+        ...(location.displayYear === null ? {} : { disclosing_year: location.displayYear }),
+      },
+      state: {
+        enrichedLocation: location,
+        selectedPin,
+      },
+    });
+  }
+
   private loadLocation(locationName: string) {
     this.mapSelectionService.clearSelection();
     this.isNotFound = false;
@@ -457,7 +510,14 @@ export class MainSearchComponent implements OnInit {
             source: 'search',
             query_length: locationName.length,
           });
-          this.openLocation(data, data.disclosureYear);
+          const enrichedLocation = this.allLocations.find(
+            (location) => location.organizationId === data.organizationId,
+          );
+          if (enrichedLocation) {
+            this.openEnrichedLocation(enrichedLocation);
+          } else {
+            this.openLocation(data, data.disclosureYear);
+          }
         },
         error: () => {
           this.isNotFound = true;

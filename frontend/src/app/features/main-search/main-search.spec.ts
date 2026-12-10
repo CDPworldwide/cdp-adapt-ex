@@ -195,13 +195,13 @@ describe('MainSearchComponent', () => {
     expect(summary).toEqual(expectedSummary);
   });
 
-  it('loads map pin details by ID and pin year', () => {
+  it('loads map pin details by ID and enriched display year', () => {
     mockSearchService.searchLocationByOrganizationId.and.returnValue(of(MOCK_LOCATION_DATA));
     const mapSelectionService = TestBed.inject(MapSelectionService);
 
     mapSelectionService.selectLocation({
       organizationId: 101,
-      disclosingYear: 2025,
+      disclosingYear: 2024,
       name: 'London',
       lat: 51.5074,
       lng: -0.1278,
@@ -216,6 +216,22 @@ describe('MainSearchComponent', () => {
 
     expect(mockSearchService.searchLocationByOrganizationId).toHaveBeenCalledTimes(1);
     expect(mockSearchService.searchLocation).not.toHaveBeenCalled();
+    expect(component.isLoadingHazardData).toBeFalse();
+  });
+
+  it('does not request location details for a pin with a null display year', () => {
+    const mapSelectionService = TestBed.inject(MapSelectionService);
+
+    mapSelectionService.selectLocation({
+      organizationId: 102,
+      disclosingYear: 2025,
+      name: 'Los Angeles',
+      lat: 34.0522,
+      lng: -118.2437,
+    });
+
+    expect(component.selectedEnrichedLocation?.displayYear).toBeNull();
+    expect(mockSearchService.searchLocationByOrganizationId).not.toHaveBeenCalled();
     expect(component.isLoadingHazardData).toBeFalse();
   });
 
@@ -237,38 +253,38 @@ describe('MainSearchComponent', () => {
     expect(component.selectedLocationData).toEqual(MOCK_LOCATION_DATA);
 
     mapSelectionService.selectLocation({
-      organizationId: 102,
+      organizationId: 103,
       disclosingYear: 2024,
-      name: 'Los Angeles',
-      lat: 34.0522,
-      lng: -118.2437,
+      name: 'Vegas',
+      lat: 36.1699,
+      lng: -115.1398,
     });
 
     expect(component.selectedLocationData).toBeNull();
-    expect(component.selectedLocationDisplay?.name).toBe('Los Angeles');
+    expect(component.selectedLocationDisplay?.name).toBe('Vegas');
     expect(component.isLoadingHazardData).toBeTrue();
 
     nextLocationData$.next({
       ...MOCK_LOCATION_DATA,
-      organizationId: 102,
-      name: 'Los Angeles',
-      lat: 34.0522,
-      lng: -118.2437,
+      organizationId: 103,
+      name: 'Vegas',
+      lat: 36.1699,
+      lng: -115.1398,
     });
 
-    expect(component.selectedLocationData?.name).toBe('Los Angeles');
+    expect(component.selectedLocationData?.name).toBe('Vegas');
     expect(component.isLoadingHazardData).toBeFalse();
   });
 
   it('navigates from a map pin using its ID and disclosure year', () => {
-    component.allLocations = [];
-    component.selectedLocation = {
+    const selectedPin = {
       organizationId: 101,
       disclosingYear: 2024,
       name: 'London',
       lat: 51.5074,
       lng: -0.1278,
     };
+    component.selectedLocation = selectedPin;
     component.selectedLocationData = {
       ...MOCK_LOCATION_DATA,
       disclosureYear: 2024,
@@ -277,13 +293,38 @@ describe('MainSearchComponent', () => {
     component.goToLocationDetails();
 
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
-      queryParams: { disclosing_year: 2024 },
+      queryParams: { display_year: 2025, disclosing_year: 2025 },
+      state: {
+        enrichedLocation: MOCK_SUGGESTIONS[0],
+        selectedPin,
+      },
     });
     expect(mockAnalyticsService.capture).toHaveBeenCalledWith('search_location_selected', {
       location_id: 101,
       location_name: 'London',
       country: 'United Kingdom',
       source: 'map_pin',
+    });
+  });
+
+  it('passes a null display year to the details page without a disclosure year query', () => {
+    const selectedPin = {
+      organizationId: 102,
+      disclosingYear: 2025,
+      name: 'Los Angeles',
+      lat: 34.0522,
+      lng: -118.2437,
+    };
+    component.selectedLocation = selectedPin;
+
+    component.goToLocationDetails();
+
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '102-los-angeles-united-states'], {
+      queryParams: { display_year: 'null' },
+      state: {
+        enrichedLocation: MOCK_SUGGESTIONS[1],
+        selectedPin,
+      },
     });
   });
 
@@ -528,7 +569,8 @@ describe('MainSearchComponent', () => {
       component.onSearchKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
-        queryParams: { disclosing_year: 2025 },
+        queryParams: { display_year: 2025, disclosing_year: 2025 },
+        state: { enrichedLocation: MOCK_SUGGESTIONS[0], selectedPin: null },
       });
     });
 
@@ -539,13 +581,14 @@ describe('MainSearchComponent', () => {
       component.onSearchKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
-        queryParams: { disclosing_year: 2025 },
+        queryParams: { display_year: 2025, disclosing_year: 2025 },
+        state: { enrichedLocation: MOCK_SUGGESTIONS[0], selectedPin: null },
       });
     });
   });
 
   describe('Search Functionality', () => {
-    it('uses the year returned by the free-text lookup when navigating', () => {
+    it('uses the enriched organization record after a free-text lookup', () => {
       mockSearchService.searchLocation.and.returnValue(
         of({ ...MOCK_LOCATION_DATA, disclosureYear: 2024 }),
       );
@@ -555,7 +598,8 @@ describe('MainSearchComponent', () => {
 
       expect(mockSearchService.searchLocation).toHaveBeenCalledOnceWith('Old London');
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
-        queryParams: { disclosing_year: 2024 },
+        queryParams: { display_year: 2025, disclosing_year: 2025 },
+        state: { enrichedLocation: MOCK_SUGGESTIONS[0], selectedPin: null },
       });
     });
 
@@ -619,7 +663,8 @@ describe('MainSearchComponent', () => {
       component.onSearch();
 
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '101-london-united-kingdom'], {
-        queryParams: { disclosing_year: 2025 },
+        queryParams: { display_year: 2025, disclosing_year: 2025 },
+        state: { enrichedLocation: MOCK_SUGGESTIONS[0], selectedPin: null },
       });
     });
 
@@ -627,7 +672,8 @@ describe('MainSearchComponent', () => {
       component.onSearch('Los Angeles');
 
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/org', '102-los-angeles-united-states'], {
-        queryParams: { disclosing_year: 2025 },
+        queryParams: { display_year: 'null' },
+        state: { enrichedLocation: MOCK_SUGGESTIONS[1], selectedPin: null },
       });
     });
 

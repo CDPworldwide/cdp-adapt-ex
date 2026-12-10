@@ -24,7 +24,10 @@ import {
 import { AnalyticsService } from '../analytics/analytics.service';
 import { CdpLogoIconComponent, WarningIconComponent } from '../../shared/icons';
 import { LocationService } from '../../shared/services/location.service';
-import { LocationSuggestion } from '../../shared/services/location-suggestion';
+import type {
+  EnrichedLocationSuggestion,
+  LocationSuggestion,
+} from '../../shared/services/location-suggestion';
 import { GlobalSearchService } from './global-search.service';
 
 @Component({
@@ -157,10 +160,10 @@ export class GlobalSearchOverlayComponent implements OnInit {
   isOpen = false;
   activeSuggestionIndex = -1;
 
-  private allLocations: LocationSuggestion[] = [];
+  private allLocations: EnrichedLocationSuggestion[] = [];
   private defaultSuggestions: LocationSuggestion[] = [];
   private visibleSuggestions: LocationSuggestion[] = [];
-  private readonly allLocations$ = new BehaviorSubject<LocationSuggestion[]>([]);
+  private readonly allLocations$ = new BehaviorSubject<EnrichedLocationSuggestion[]>([]);
   private readonly destroyRef = inject(DestroyRef);
   private readonly globalSearchService = inject(GlobalSearchService);
   private readonly locationService = inject(LocationService);
@@ -320,7 +323,7 @@ export class GlobalSearchOverlayComponent implements OnInit {
         query_length: trimmedQuery.length,
         result_rank: resultRank || undefined,
       });
-      this.openLocation(selectedLocation.organizationId, selectedLocation.year);
+      this.openEnrichedLocation(selectedLocation);
       return;
     }
 
@@ -335,7 +338,14 @@ export class GlobalSearchOverlayComponent implements OnInit {
             source: 'global_search',
             query_length: trimmedQuery.length,
           });
-          this.openLocation(data.organizationId, data.disclosureYear);
+          const enrichedLocation = this.allLocations.find(
+            (location) => location.organizationId === data.organizationId,
+          );
+          if (enrichedLocation) {
+            this.openEnrichedLocation(enrichedLocation);
+          } else {
+            this.openLocation(data.organizationId, data.disclosureYear);
+          }
           return of(data);
         }),
         catchError(() => of(null)),
@@ -354,6 +364,20 @@ export class GlobalSearchOverlayComponent implements OnInit {
     this.close();
     this.router.navigate(['/org', organizationId], {
       queryParams: { disclosing_year: disclosingYear },
+    });
+  }
+
+  private openEnrichedLocation(location: EnrichedLocationSuggestion): void {
+    this.close();
+    this.router.navigate(['/org', location.organizationId], {
+      queryParams: {
+        display_year: location.displayYear === null ? 'null' : location.displayYear,
+        ...(location.displayYear === null ? {} : { disclosing_year: location.displayYear }),
+      },
+      state: {
+        enrichedLocation: location,
+        selectedPin: null,
+      },
     });
   }
 

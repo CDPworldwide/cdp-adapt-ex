@@ -1,3 +1,5 @@
+import type { LocationPin } from '@pac-api/client';
+
 export interface LocationSuggestion {
   organizationId: number;
   slug: string;
@@ -20,4 +22,9 @@ export interface EnrichedLocationSuggestion extends LocationNameRecord {
   messageStatus: LocationMessageStatus;
   hasEverDisclosed: boolean;
   latestDisclosingYear: number;
+}
+
+export interface LocationDetailNavigationState {
+  enrichedLocation: EnrichedLocationSuggestion;
+  selectedPin: LocationPin | null;
 }
