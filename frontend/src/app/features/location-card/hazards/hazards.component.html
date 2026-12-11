@@ -1,5 +1,9 @@
 @if (data && data.hazards) {
   <div>
+    @if (banner) {
+      <app-edge-case-banner [banner]="banner"></app-edge-case-banner>
+    }
+
     <!-- Hazard Overview Section -->
     @if (disclosedHazards.length) {
       <div>
@@ -24,7 +28,7 @@
                         location: data.name,
                         country: data.countryName,
                         year:
-                          data.disclosureYear || ('locationCard.hazardDetail.unknown' | translate)
+                          data.disclosureYear || ('locationCard.hazardDetail.unknown' | translate),
                       }
               }}
             </span>
@@ -251,7 +255,7 @@
                         location: data.name,
                         country: data.countryName,
                         year:
-                          data.disclosureYear || ('locationCard.hazardDetail.unknown' | translate)
+                          data.disclosureYear || ('locationCard.hazardDetail.unknown' | translate),
                       }
               }}
             </span>
@@ -370,7 +374,7 @@
                             location: data.name,
                             year:
                               data.disclosureYear ||
-                              ('locationCard.hazardDetail.unknown' | translate)
+                              ('locationCard.hazardDetail.unknown' | translate),
                           }
                   }}
                 </span>
@@ -454,7 +458,7 @@
                 'h-full overflow-hidden max-h-[400px] lg:max-h-none': !isHazardExpanded(
                   hazard.hazard
                 ),
-                'h-auto pb-20': isHazardExpanded(hazard.hazard)
+                'h-auto pb-20': isHazardExpanded(hazard.hazard),
               }"
             >
               <!-- Proportion -->
@@ -622,8 +626,6 @@
         </button>
       </div>
     }
-
-    <app-edge-case-banner [variant]="bannerVariant"></app-edge-case-banner>
 
     @if (geeFallback.length) {
       <h2

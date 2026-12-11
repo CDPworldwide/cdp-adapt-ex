@@ -5,6 +5,7 @@ module.exports = {
     extend: {
       colors: {
         'cdp-red': '#E81647',
+        'cdp-purple': '#C70FF4',
         'cdp-dark': '#1B232C',
         'cdp-gray': '#D9D9D9',
         'cdp-border': '#1E1E1E',

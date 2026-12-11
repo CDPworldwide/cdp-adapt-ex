@@ -68,6 +68,7 @@ export class CityDetailPageComponent implements OnInit {
   private loadedOrganizationId: string | null = null;
   private loadedLanguage: string | null = null;
   private locationLoadRequestId = 0;
+  private enrichmentRequestedFor: string | null = null;
   private isChatRoute = false;
 
   private destroyRef = inject(DestroyRef);
@@ -88,7 +89,7 @@ export class CityDetailPageComponent implements OnInit {
   ) {
     effect(() => {
       const lang = this.languageService.currentLang();
-      if (!this.loadedOrganizationId || this.loadedLanguage === lang || this.isGeeOnly) {
+      if (!this.loadedOrganizationId || this.loadedLanguage === lang) {
         return;
       }
 
@@ -115,6 +116,7 @@ export class CityDetailPageComponent implements OnInit {
             ? null
             : getValidDisclosingYear(displayYearParam)
           : getValidDisclosingYear(queryParams.get('disclosing_year'));
+        const wasGeeOnly = this.isGeeOnly;
         this.displayYear = selectedYear;
         this.isGeeOnly = isGeeOnly;
         this.routeDisclosingYear = selectedYear;
@@ -133,7 +135,7 @@ export class CityDetailPageComponent implements OnInit {
           return;
         }
 
-        this.setNavigationContext(Number(organizationId), selectedYear);
+        this.setNavigationContext(Number(organizationId));
 
         if (hasDisplayYear && !isGeeOnly && selectedYear === null) {
           console.error(`Invalid display year in location route: ${displayYearParam}`);
@@ -143,23 +145,12 @@ export class CityDetailPageComponent implements OnInit {
           return;
         }
 
-        if (isGeeOnly) {
-          this.loadedOrganizationId = organizationId;
-          this.loadedDisclosingYear = null;
-          this.loadedLanguage = this.languageService.currentLang();
-          this.locationData = null;
-          this.isNotFound = false;
-          this.isLoading = false;
-          this.updateFeedbackContext();
-          if (!this.enrichedLocation) {
-            this.loadEnrichedLocationForOrganization(organizationId);
-          }
-          return;
-        }
+        this.loadEnrichedLocation(organizationId);
 
         if (
           this.loadedOrganizationId !== organizationId ||
-          this.loadedDisclosingYear !== selectedYear
+          // A GEE-only route has no year, so it never matches the year that was loaded.
+          (this.loadedDisclosingYear !== selectedYear && !(isGeeOnly && wasGeeOnly))
         ) {
           this.loadedOrganizationId = organizationId;
           this.loadLocationByOrganizationId(organizationId, selectedYear);
@@ -297,63 +288,44 @@ export class CityDetailPageComponent implements OnInit {
       });
   }
 
-  private setNavigationContext(organizationId: number, displayYear: number | null): void {
-    const state = this.browserLocation.getState();
-    if (!state || typeof state !== 'object') {
+  private setNavigationContext(organizationId: number): void {
+    const state = this.browserLocation.getState() as Partial<LocationDetailNavigationState> | null;
+
+    if (state?.enrichedLocation?.organizationId === organizationId) {
+      this.enrichedLocation = state.enrichedLocation;
+    } else if (this.enrichedLocation?.organizationId !== organizationId) {
+      // Switching tabs drops the navigation state, so keep what we have for the same org.
       this.enrichedLocation = null;
-      this.selectedPin = null;
-      return;
     }
 
-    const navigationState = state as Partial<LocationDetailNavigationState>;
-    const enrichedLocation = navigationState.enrichedLocation;
-    this.enrichedLocation =
-      enrichedLocation?.organizationId === organizationId &&
-      enrichedLocation.displayYear === displayYear
-        ? enrichedLocation
-        : null;
-
-    const selectedPin = navigationState.selectedPin;
+    const selectedPin = state?.selectedPin;
     this.selectedPin = selectedPin?.organizationId === organizationId ? selectedPin : null;
   }
 
-  private loadEnrichedLocationForOrganization(organizationId: string): void {
-    const requestedLanguage = this.languageService.currentLang();
-    const requestId = ++this.locationLoadRequestId;
-    this.isLoading = true;
-    this.loadedOrganizationId = organizationId;
-    this.loadedDisclosingYear = null;
-    this.loadedLanguage = requestedLanguage;
+  // Direct links arrive without navigation state. The page works without this record: the banner
+  // then only describes the year on screen.
+  private loadEnrichedLocation(organizationId: string): void {
+    if (this.enrichmentRequestedFor === organizationId) {
+      return;
+    }
+    this.enrichmentRequestedFor = organizationId;
+    if (this.enrichedLocation) {
+      return;
+    }
 
     this.locationService
       .getEnrichedLocationNames()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (locations) => {
-          if (!this.isCurrentLocationRequest(organizationId, requestedLanguage, null, requestId)) {
+          if (this.organizationId !== organizationId) {
             return;
           }
-
-          const enrichedLocation = locations.find(
-            (location) => location.organizationId === Number(organizationId),
-          );
-          if (!enrichedLocation || enrichedLocation.displayYear !== null) {
-            console.error(
-              `No GEE-only enrichment record found for organization ${organizationId}.`,
-            );
-            this.isLoading = false;
-            this.isNotFound = true;
-            return;
-          }
-
-          this.enrichedLocation = enrichedLocation;
-          this.isLoading = false;
+          this.enrichedLocation =
+            locations.find((location) => location.organizationId === Number(organizationId)) ??
+            null;
         },
-        error: (error) => {
-          console.error('Error fetching enriched location details:', error);
-          this.isLoading = false;
-          this.isNotFound = true;
-        },
+        error: (error) => console.error('Error fetching enriched location details:', error),
       });
   }
 
@@ -417,7 +389,7 @@ export class CityDetailPageComponent implements OnInit {
     locationData: LocationData,
     disclosingYear: number | null,
   ): void {
-    if (!this.organizationId) {
+    if (!this.organizationId || this.isGeeOnly) {
       return;
     }
 

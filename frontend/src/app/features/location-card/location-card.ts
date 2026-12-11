@@ -29,8 +29,9 @@ import { GeometryService } from '../../shared/services/geometry.service';
 import type { AdaptationAction, Hazard, LocationProfile } from '@pac-api/client';
 import { SolutionsComponent } from './solutions/solutions.component';
 import {
-  getEdgeCaseBannerVariant,
-  type EdgeCaseBannerVariant,
+  getEdgeCaseBanner,
+  type DisclosureSummary,
+  type EdgeCaseBanner,
 } from './edge-case-banner/edge-case-banner.util';
 import { ReplaySubject, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -79,6 +80,10 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
   @Input()
   data: LocationData | null = null;
 
+  // Where this org stands across all disclosure years; null until it's known.
+  @Input()
+  disclosureSummary: DisclosureSummary | null = null;
+
   @Output()
   backToMap = new EventEmitter<void>();
 
@@ -100,10 +105,8 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
     return this.data?.publicStatus !== 'GEE-Derived';
   }
 
-  // Shared with the Government actions tab so it shows the same banner as Hazards.
-  get edgeCaseBannerVariant(): EdgeCaseBannerVariant {
-    return getEdgeCaseBannerVariant(this.data?.publicStatus, this.data?.hazards?.hazards);
-  }
+  // Shared by the Hazards and Government actions tabs.
+  edgeCaseBanner: EdgeCaseBanner | null = null;
 
   isStickyHeaderVisible = false;
 
@@ -184,6 +187,19 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['data'] || changes['disclosureSummary']) {
+      this.edgeCaseBanner = this.data
+        ? getEdgeCaseBanner(
+            {
+              publicStatus: this.data.publicStatus,
+              disclosureYear: this.data.disclosureYear,
+              hazards: this.data.hazards?.hazards,
+            },
+            this.disclosureSummary,
+          )
+        : null;
+    }
+
     if (changes['data'] && changes['data'].currentValue) {
       this.updateSelectedHazardFilter(null, false);
 
@@ -302,13 +318,11 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
   private countActionsForHazardKey(filter: string): number {
     const [hazardType, otherDetails = ''] = filter.split('|');
     return (
-      this.data?.governmentActions?.actions?.filter(
-        (action) =>
-          action.hazardsAddressed?.some(
-            (hazard) =>
-              hazard.hazardType === hazardType &&
-              (hazard.otherHazardDetails || '') === otherDetails,
-          ),
+      this.data?.governmentActions?.actions?.filter((action) =>
+        action.hazardsAddressed?.some(
+          (hazard) =>
+            hazard.hazardType === hazardType && (hazard.otherHazardDetails || '') === otherDetails,
+        ),
       ).length ?? 0
     );
   }

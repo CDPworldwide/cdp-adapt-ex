@@ -1,8 +1,8 @@
 @if (data) {
   <!-- List View -->
   <div class="space-y-6">
-    @if (bannerVariant === 'no-hazards' || bannerVariant === 'non-public') {
-      <app-edge-case-banner [variant]="bannerVariant"></app-edge-case-banner>
+    @if (banner) {
+      <app-edge-case-banner [banner]="banner"></app-edge-case-banner>
     }
     <app-actions-summary
       [summaryRows]="summaryRows"
@@ -67,9 +67,7 @@
                         >
                           @if (hazard.otherHazardDetails) {
                             <span
-                              [innerHTML]="
-                                hazard.otherHazardDetails | protectedTranslationHtml
-                              "
+                              [innerHTML]="hazard.otherHazardDetails | protectedTranslationHtml"
                             ></span>
                           } @else {
                             {{ 'locationCard.hazardNames.' + hazard.hazardType | translate }}
@@ -154,7 +152,7 @@
                     <span class="text-white text-[13px] font-normal font-roboto leading-tight">
                       {{
                         action.status.statusType === 'OTHERS' && action.status.otherStatusDetails
-                          ? (action.status.otherStatusDetails)
+                          ? action.status.otherStatusDetails
                           : ('locationCard.actionStatuses.' + action.status.statusType | translate)
                       }}
                     </span>
@@ -213,9 +211,7 @@
                         >
                           @if (hazard.otherHazardDetails) {
                             <span
-                              [innerHTML]="
-                                hazard.otherHazardDetails | protectedTranslationHtml
-                              "
+                              [innerHTML]="hazard.otherHazardDetails | protectedTranslationHtml"
                             ></span>
                           } @else {
                             {{ 'locationCard.hazardNames.' + hazard.hazardType | translate }}
@@ -327,8 +323,7 @@
                     >
                       <span
                         [innerHTML]="
-                          formatFinanceModel(project.financeModel)
-                            | protectedTranslationHtml
+                          formatFinanceModel(project.financeModel) | protectedTranslationHtml
                         "
                       ></span>
                     </p>
