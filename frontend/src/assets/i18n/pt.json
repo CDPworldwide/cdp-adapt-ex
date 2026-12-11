@@ -200,14 +200,29 @@
         "description": "Atualmente não há informações de risco na divulgação CDP de {{year}} de {{location}}. Pode haver alguns motivos para isso, mas por confiança, precisão e qualidade não mostramos outras informações.<br><br>À medida que este projeto amadurecer, esperamos incorporar divulgações de anos anteriores, se existirem. Também queremos aplicar metodologias e fontes externas confiáveis de dados de risco para calcular riscos que podem afetar esta localização e outras localizações globalmente. Você pode ver outros dados divulgados para esta localização na aba <a class=\"gov-actions-link text-cdp-red font-medium cursor-pointer hover:underline\">Ações governamentais</a>, incluindo metas, ações e outros projetos de {{location}}."
       },
       "reportNotPublicBanner": {
-        "title": "Relatório não disponível para visualização pública",
-        "description": "O relatório CDP desta jurisdição não está disponível para exibição. <strong>Todas as informações sobre riscos exibidas nesta página são provenientes da análise do CDP.</strong><br><br>Para saber mais sobre cidades, estados e regiões que reportam ao CDP, visite nosso site.",
-        "button": "Saiba mais sobre relatórios"
+        "title": "Relatório de {{year}} não disponível para visualização pública",
+        "description": "Esta jurisdição divulgou informações ao CDP em {{year}}, mas seu relatório não é público. <strong>Todas as informações sobre riscos exibidas nesta página são provenientes da análise do CDP.</strong>",
+        "button": "Por que divulgar?"
+      },
+      "latestReportNotPublicBanner": {
+        "title": "Relatório de {{year}} não disponível para visualização pública",
+        "description": "Esta jurisdição divulgou informações ao CDP em {{year}}, mas seu relatório não é público. <strong>As informações desta página são provenientes da sua divulgação de {{displayYear}}.</strong>",
+        "button": "Por que divulgar?"
+      },
+      "latestNotDisclosedBanner": {
+        "title": "Não divulgou informações em {{year}}",
+        "description": "Esta jurisdição não divulgou informações ao CDP em {{year}}. <strong>As informações desta página são provenientes da sua divulgação de {{displayYear}}.</strong>",
+        "button": "Por que divulgar?"
+      },
+      "notDisclosedBanner": {
+        "title": "Não divulgou informações em {{year}}",
+        "description": "Esta jurisdição não divulgou informações ao CDP em {{year}}. <strong>Todas as informações sobre riscos exibidas nesta página são provenientes da análise do CDP.</strong>",
+        "button": "Por que divulgar?"
       },
       "noReportAvailableBanner": {
-        "title": "Nenhum relatório disponível",
-        "description": "Esta jurisdição atualmente não reporta informações por meio do questionário do CDP. <strong>Todas as informações sobre riscos exibidas nesta página são provenientes da análise do CDP.</strong><br><br>Para saber mais sobre cidades, estados e regiões que reportam ao CDP, visite nosso site.",
-        "button": "Saiba mais sobre relatórios"
+        "title": "Sem divulgação em {{previousYear}} ou {{year}}",
+        "description": "Esta jurisdição não divulgou informações ao CDP em {{previousYear}} nem em {{year}}. <strong>Todas as informações sobre riscos exibidas nesta página são provenientes da análise do CDP.</strong>",
+        "button": "Por que divulgar?"
       },
       "geeOverview": {
         "title": "4 principais riscos",

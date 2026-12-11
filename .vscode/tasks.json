@@ -34,6 +34,28 @@
         "Start Backend"
       ],
       "problemMatcher": [],
+    },
+    {
+      // Open a .spec.ts file, then Cmd+Shift+P > "Tasks: Run Test Task".
+      "label": "Test current frontend file",
+      "type": "shell",
+      "command": "npx",
+      "args": [
+        "ng",
+        "test",
+        "--watch=false",
+        "--browsers=ChromeHeadless",
+        { "value": "--include=**/${fileBasename}", "quoting": "strong" }
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "clear": true
+      }
     }
   ]
 }

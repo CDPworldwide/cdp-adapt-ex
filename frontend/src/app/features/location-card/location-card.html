@@ -290,6 +290,7 @@
         <div id="hazards-panel" role="tabpanel">
           <app-hazards
             [data]="data"
+            [banner]="edgeCaseBanner"
             [jurisdictionBounds]="jurisdictionBounds"
             (exploreActions)="exploreHazardActions($event)"
           ></app-hazards>
@@ -301,7 +302,7 @@
         <div id="government-actions-panel" role="tabpanel">
           <app-government-actions
             [data]="data.governmentActions"
-            [bannerVariant]="edgeCaseBannerVariant"
+            [banner]="edgeCaseBanner"
             [locationId]="data.organizationId"
             [locationName]="data.name"
             [countryName]="data.countryName"
