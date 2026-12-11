@@ -301,7 +301,10 @@
       "EDUCATIONAL_INFORMATIONAL": "教育/信息活动",
       "ECOSYSTEM_BASED": "基于生态系统的行动",
       "SERVICES": "服务行动",
-      "GOVERNMENT_POLICIES_PROGRAMS": "政府政策和方案行动"
+      "GOVERNMENT_POLICIES_PROGRAMS": "政府政策和方案行动",
+      "INFRASTRUCTURAL_ADAPTATION": "基础设施适应",
+      "NATURE_BASED_SOLUTIONS": "基于自然的解决方案",
+      "PLANNING": "规划"
     },
     "hazardDetail": {
       "topNHazards": "前 {{count}} 大风险",

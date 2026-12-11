@@ -302,7 +302,10 @@
       "EDUCATIONAL_INFORMATIONAL": "Educational/Informational actions",
       "ECOSYSTEM_BASED": "Ecosystem-based actions",
       "SERVICES": "Services actions",
-      "GOVERNMENT_POLICIES_PROGRAMS": "Government policies and programs actions"
+      "GOVERNMENT_POLICIES_PROGRAMS": "Government policies and programs actions",
+      "INFRASTRUCTURAL_ADAPTATION": "Infrastructural adaptation",
+      "NATURE_BASED_SOLUTIONS": "Nature-based solutions",
+      "PLANNING": "Planning"
     },
     "hazardDetail": {
       "title": "Extreme heat",
