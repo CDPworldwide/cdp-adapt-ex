@@ -181,7 +181,7 @@
         <button
           type="button"
           (click)="onBackHome()"
-          class="mt-6 inline-flex items-center justify-center bg-cdp-dark px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+          class="mt-6 inline-flex items-center justify-center bg-cdp-dark px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
         >
           {{ 'cityDetail.notFound.backToMap' | translate }}
         </button>
@@ -222,7 +222,7 @@
           (click)="openAiPanel()"
           aria-controls="ask-ai-panel"
           [attr.aria-expanded]="isAiOpen"
-          class="fixed bottom-6 right-6 z-40 bg-cdp-red flex items-center justify-center min-w-[133px] h-[36px] rounded-[80px] shadow-lg gap-2 px-4 py-2 hover:bg-red-700 active:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 transition-colors whitespace-nowrap"
+          class="fixed bottom-6 right-6 z-40 bg-cdp-purple flex items-center justify-center min-w-[133px] h-[36px] rounded-[80px] shadow-lg gap-2 px-4 py-2 hover:bg-cdp-purple-hover active:bg-cdp-purple-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 transition-colors whitespace-nowrap"
         >
           <app-ask-cdp-ai-logo-icon size="20" color="white"></app-ask-cdp-ai-logo-icon>
           <p class="font-medium leading-[20px] text-[#e7e9e8] text-[14px] tracking-[0.1px]">

@@ -19,7 +19,7 @@
               [attr.aria-label]="
                 'locationCard.boundaryMap.openAriaLabel' | translate: { location: data.name }
               "
-              class="hidden lg:block relative w-10 h-10 flex-shrink-0 overflow-hidden rounded-md static-thumbnail border border-cdp-neutral-02 cursor-pointer group transition-all hover:border-cdp-dark/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+              class="hidden lg:block relative w-10 h-10 flex-shrink-0 overflow-hidden rounded-md static-thumbnail border border-cdp-neutral-02 cursor-pointer group transition-all hover:border-cdp-dark/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
             >
               <div class="w-full h-full pointer-events-none">
                 <app-hazard-map
@@ -55,7 +55,7 @@
           </h2>
           <button
             type="button"
-            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white active:border-black active:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white active:border-black active:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
             (click)="openGlobalSearch()"
             [attr.aria-label]="'homepage.hero.searchOrSelect' | translate"
           >
@@ -76,7 +76,7 @@
           >
             <button
               (click)="setActiveTab('hazards')"
-              class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+              class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
               [ngClass]="
                 activeTab === 'hazards' ? 'font-medium leading-8' : 'font-normal leading-5'
               "
@@ -94,7 +94,7 @@
             @if (showGovernmentActionsTab) {
               <button
                 (click)="setActiveTab('actions')"
-                class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+                class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
                 [ngClass]="
                   activeTab === 'actions' ? 'font-medium leading-8' : 'font-normal leading-5'
                 "
@@ -112,7 +112,7 @@
             }
             <button
               (click)="setActiveTab('solutions')"
-              class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+              class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
               [ngClass]="
                 activeTab === 'solutions' ? 'font-medium leading-8' : 'font-normal leading-5'
               "
@@ -168,7 +168,7 @@
           [attr.aria-label]="
             'locationCard.boundaryMap.openAriaLabel' | translate: { location: data.name }
           "
-          class="hidden lg:block relative w-20 h-20 lg:w-[168px] lg:h-[168px] flex-shrink-0 overflow-hidden rounded-[20px] static-thumbnail border border-cdp-neutral-02 cursor-pointer group transition-all hover:shadow-md hover:border-cdp-dark/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+          class="hidden lg:block relative w-20 h-20 lg:w-[168px] lg:h-[168px] flex-shrink-0 overflow-hidden rounded-[20px] static-thumbnail border border-cdp-neutral-02 cursor-pointer group transition-all hover:shadow-md hover:border-cdp-dark/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
         >
           <div class="w-full h-full pointer-events-none">
             <app-hazard-map
@@ -240,7 +240,7 @@
           </div>
           <button
             type="button"
-            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white active:border-black active:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white active:border-black active:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
             (click)="openGlobalSearch()"
             [attr.aria-label]="'homepage.hero.searchOrSelect' | translate"
           >
@@ -264,7 +264,7 @@
       >
         <button
           (click)="setActiveTab('hazards')"
-          class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+          class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
           [ngClass]="activeTab === 'hazards' ? 'font-medium leading-8' : 'font-normal leading-5'"
           role="tab"
           [attr.aria-selected]="activeTab === 'hazards'"
@@ -281,7 +281,7 @@
         @if (showGovernmentActionsTab) {
           <button
             (click)="setActiveTab('actions')"
-            class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+            class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
             [ngClass]="activeTab === 'actions' ? 'font-medium leading-8' : 'font-normal leading-5'"
             role="tab"
             [attr.aria-selected]="activeTab === 'actions'"
@@ -298,7 +298,7 @@
         }
         <button
           (click)="setActiveTab('solutions')"
-          class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+          class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
           [ngClass]="activeTab === 'solutions' ? 'font-medium leading-8' : 'font-normal leading-5'"
           role="tab"
           [attr.aria-selected]="activeTab === 'solutions'"
