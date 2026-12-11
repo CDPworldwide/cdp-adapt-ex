@@ -52,10 +52,10 @@ export class BoundaryMapModalComponent implements OnInit, OnDestroy {
   calculatedBounds?: google.maps.LatLngBounds = this.data.calculatedBounds;
 
   readonly boundaryStyle: google.maps.Data.StyleOptions = {
-    strokeColor: '#E81647',
+    strokeColor: '#C70FF4',
     strokeWeight: 3,
     strokeOpacity: 0.95,
-    fillColor: '#E81647',
+    fillColor: '#C70FF4',
     fillOpacity: 0.12,
   };
 
