@@ -101,7 +101,7 @@
 
 :host ::ng-deep .ai-markdown .ai-answer-section {
   margin: 0;
-  border-left: 3px solid #e40046;
+  border-left: 3px solid #c70ff4;
   border-radius: 0 6px 6px 0;
   background: #fafafa;
   padding: 0.75rem 0.85rem 0.8rem;
@@ -137,7 +137,7 @@
 }
 
 :host ::ng-deep .ai-markdown li::marker {
-  color: #e40046;
+  color: #c70ff4;
   font-weight: 700;
 }
 
@@ -188,7 +188,7 @@
 }
 
 :host ::ng-deep .ai-markdown .ai-sources a {
-  color: #b00035;
+  color: #8e0aaf;
   overflow-wrap: anywhere;
   text-decoration: underline;
   text-underline-offset: 2px;

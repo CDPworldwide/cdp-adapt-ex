@@ -549,7 +549,7 @@ describe('MainSearchComponent', () => {
       const compiled = fixture.nativeElement as HTMLElement;
       // The not-found message renders in the big-text style — pick the
       // span that carries both .text-cdp-purple and .font-light to skip the
-      // (also-red) close icon next to it.
+      // (also-purple) close icon next to it.
       const errorMessage = compiled.querySelector('span.text-cdp-purple.font-light');
       expect(errorMessage?.textContent).toContain("Sorry, we couldn't find Unknown City");
     });
