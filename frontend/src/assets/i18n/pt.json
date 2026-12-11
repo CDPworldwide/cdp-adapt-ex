@@ -172,6 +172,12 @@
       "reportingLeader": "Líder de Relatórios do CDP",
       "populationTooltipNonDiscloser": "Estimativas populacionais obtidas de dados abertos disponíveis no Overture Maps ou Wikidata."
     },
+    "boundaryMap": {
+      "openAriaLabel": "Abrir mapa de limites maior para {{location}}",
+      "tooltip": "Ver mapa maior",
+      "jurisdictionBoundary": "Limite da jurisdição",
+      "resetView": "Redefinir visualização"
+    },
     "footer": {
       "termsOfUse": "Termos de uso",
       "methodology": "Metodologia",

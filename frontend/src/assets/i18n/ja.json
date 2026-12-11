@@ -172,6 +172,12 @@
       "reportingLeader": "CDPレポートリーダー",
       "populationTooltipNonDiscloser": "人口推計は、Overture MapsまたはWikidataで公開されているデータに基づいています。"
     },
+    "boundaryMap": {
+      "openAriaLabel": "{{location}}の境界マップを拡大表示",
+      "tooltip": "地図を拡大表示",
+      "jurisdictionBoundary": "管轄区域の境界",
+      "resetView": "表示をリセット"
+    },
     "footer": {
       "termsOfUse": "利用規約",
       "methodology": "方法論",
