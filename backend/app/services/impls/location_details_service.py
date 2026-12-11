@@ -152,7 +152,7 @@ class LocationDetailsService:
                 description=h.summary_text,
                 vulnerable_groups=[
                     group.strip()
-                    for group in re.split(r"[,;|]", h.population_exposed_english)
+                    for group in h.population_exposed_english.split("|")
                     if group.strip()
                 ]
                 if h.population_exposed_english

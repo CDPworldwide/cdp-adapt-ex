@@ -490,7 +490,7 @@ class TestGetEligibleLocationDetailsByName:
         """Test that all relevant fields from FactHazards are mapped to HazardProfile."""
         mock_repository.get_hazards.return_value = [
             build_mock_hazard(
-                population_exposed_english="Children; Elderly, Low-income households",
+                population_exposed_english="Children| Elderly| Low-income households",
                 sectors_exposed_english="Agriculture| Construction| Invalid Sector",
                 impacts="Test impact description.",
                 population_range="10-20%",
@@ -515,6 +515,44 @@ class TestGetEligibleLocationDetailsByName:
             Sector(sector_type=SectorEnum.AGRICULTURE),
             Sector(sector_type=SectorEnum.CONSTRUCTION),
         ]
+
+    @pytest.mark.parametrize(
+        "population_str,expected_groups",
+        [
+            (
+                "Elderly|Low-income households|Other: Community kitchens, educational institutions, and social organizations",
+                [
+                    "Elderly",
+                    "Low-income households",
+                    "Other: Community kitchens, educational institutions, and social organizations",
+                ],
+            ),
+            (
+                "Other: Informal settlements; migrants, and seasonal workers",
+                ["Other: Informal settlements; migrants, and seasonal workers"],
+            ),
+            (
+                "Children | | Elderly",
+                ["Children", "Elderly"],
+            ),
+        ],
+    )
+    async def test_hazard_vulnerable_groups_splits_only_on_pipe(
+        self,
+        location_details_service: LocationDetailsService,
+        mock_repository: AsyncMock,
+        population_str: str,
+        expected_groups: list[str],
+    ):
+        """Commas and semicolons inside an answer stay part of one vulnerable group."""
+        mock_repository.get_hazards.return_value = [
+            build_mock_hazard(population_exposed_english=population_str)
+        ]
+
+        result = await location_details_service.get_eligible_location_details_by_name(
+            TEST_CITY
+        )
+        assert result.hazards.hazards[0].vulnerable_groups == expected_groups
 
     async def test_hazard_profile_mapping_with_null_and_empty_values(
         self,
