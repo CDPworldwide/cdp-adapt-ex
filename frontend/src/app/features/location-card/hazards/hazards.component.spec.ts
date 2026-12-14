@@ -227,7 +227,7 @@ describe('HazardsComponent', () => {
       };
       fixture.detectChanges();
 
-      const bannerElement = fixture.nativeElement.querySelector('.bg-cdp-red');
+      const bannerElement = fixture.nativeElement.querySelector('.bg-cdp-purple');
       expect(bannerElement).toBeTruthy();
       expect(bannerElement.textContent).toContain('No hazards disclosed');
     });

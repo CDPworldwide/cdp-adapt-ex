@@ -31,6 +31,25 @@ def test_map_string_to_solution_category_known(solution_category_mapper):
     )
 
 
+def test_map_string_to_solution_category_2026_categories(solution_category_mapper):
+    assert (
+        solution_category_mapper.map_string_to_solution_category(
+            "Infrastructural adaptation"
+        )
+        == SolutionCategoryEnum.INFRASTRUCTURAL_ADAPTATION
+    )
+    assert (
+        solution_category_mapper.map_string_to_solution_category(
+            "  Nature-based solutions  "
+        )
+        == SolutionCategoryEnum.NATURE_BASED_SOLUTIONS
+    )
+    assert (
+        solution_category_mapper.map_string_to_solution_category("Planning")
+        == SolutionCategoryEnum.PLANNING
+    )
+
+
 def test_map_string_to_solution_category_unknown(solution_category_mapper):
     assert (
         solution_category_mapper.map_string_to_solution_category("Something else")

@@ -11,23 +11,40 @@
     >
       <div class="mx-auto max-w-[1600px] lg:px-2">
         <div class="flex items-center gap-3 px-4 lg:px-6 pt-3 pb-2">
-          <div
-            class="hidden lg:block w-10 h-10 flex-shrink-0 overflow-hidden rounded-md static-thumbnail border border-cdp-neutral-02"
-          >
-            @if (data.lat != null && data.lng != null) {
-              <app-hazard-map
-                [lat]="data.lat"
-                [lng]="data.lng"
-                [locationName]="data.name"
-                [zoom]="6"
-                [showExpand]="false"
-                [static]="true"
-                [grayscale]="false"
-                [geometry]="data.geometry"
-                [calculatedBounds]="jurisdictionBounds"
-              ></app-hazard-map>
-            }
-          </div>
+          @if (data.lat != null && data.lng != null) {
+            <button
+              type="button"
+              (click)="openBoundaryMap()"
+              [matTooltip]="'locationCard.boundaryMap.tooltip' | translate"
+              [attr.aria-label]="
+                'locationCard.boundaryMap.openAriaLabel' | translate: { location: data.name }
+              "
+              class="hidden lg:block relative w-10 h-10 flex-shrink-0 overflow-hidden rounded-md static-thumbnail border border-cdp-neutral-02 cursor-pointer group transition-all hover:border-cdp-dark/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
+            >
+              <div class="w-full h-full pointer-events-none">
+                <app-hazard-map
+                  [lat]="data.lat"
+                  [lng]="data.lng"
+                  [locationName]="data.name"
+                  [zoom]="6"
+                  [showExpand]="false"
+                  [static]="true"
+                  [grayscale]="false"
+                  [geometry]="data.geometry"
+                  [calculatedBounds]="jurisdictionBounds"
+                ></app-hazard-map>
+              </div>
+              <span
+                class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center"
+                aria-hidden="true"
+              >
+                <mat-icon
+                  class="!text-sm !w-3.5 !h-3.5 !leading-none text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow"
+                  >open_in_full</mat-icon
+                >
+              </span>
+            </button>
+          }
           <h2
             class="flex-1 min-w-0 text-cdp-dark font-roboto text-xl lg:text-2xl font-normal leading-tight truncate"
           >
@@ -38,7 +55,7 @@
           </h2>
           <button
             type="button"
-            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white active:border-black active:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white active:border-black active:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
             (click)="openGlobalSearch()"
             [attr.aria-label]="'homepage.hero.searchOrSelect' | translate"
           >
@@ -59,7 +76,7 @@
           >
             <button
               (click)="setActiveTab('hazards')"
-              class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+              class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
               [ngClass]="
                 activeTab === 'hazards' ? 'font-medium leading-8' : 'font-normal leading-5'
               "
@@ -77,7 +94,7 @@
             @if (showGovernmentActionsTab) {
               <button
                 (click)="setActiveTab('actions')"
-                class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+                class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
                 [ngClass]="
                   activeTab === 'actions' ? 'font-medium leading-8' : 'font-normal leading-5'
                 "
@@ -95,7 +112,7 @@
             }
             <button
               (click)="setActiveTab('solutions')"
-              class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+              class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
               [ngClass]="
                 activeTab === 'solutions' ? 'font-medium leading-8' : 'font-normal leading-5'
               "
@@ -143,23 +160,41 @@
     <!-- Location Header -->
     <div class="px-4 lg:px-6 pt-10 pb-4 flex items-stretch gap-4">
       <!-- Map Thumbnail -->
-      <div
-        class="hidden lg:block w-20 h-20 lg:w-[168px] lg:h-[168px] flex-shrink-0 overflow-hidden rounded-[20px] static-thumbnail"
-      >
-        @if (data.lat != null && data.lng != null) {
-          <app-hazard-map
-            [lat]="data.lat"
-            [lng]="data.lng"
-            [locationName]="data.name"
-            [zoom]="6"
-            [showExpand]="false"
-            [static]="true"
-            [grayscale]="false"
-            [geometry]="data.geometry"
-            [calculatedBounds]="jurisdictionBounds"
-          ></app-hazard-map>
-        }
-      </div>
+      @if (data.lat != null && data.lng != null) {
+        <button
+          type="button"
+          (click)="openBoundaryMap()"
+          [matTooltip]="'locationCard.boundaryMap.tooltip' | translate"
+          [attr.aria-label]="
+            'locationCard.boundaryMap.openAriaLabel' | translate: { location: data.name }
+          "
+          class="hidden lg:block relative w-20 h-20 lg:w-[168px] lg:h-[168px] flex-shrink-0 overflow-hidden rounded-[20px] static-thumbnail border border-cdp-neutral-02 cursor-pointer group transition-all hover:shadow-md hover:border-cdp-dark/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
+        >
+          <div class="w-full h-full pointer-events-none">
+            <app-hazard-map
+              [lat]="data.lat"
+              [lng]="data.lng"
+              [locationName]="data.name"
+              [zoom]="6"
+              [showExpand]="false"
+              [static]="true"
+              [grayscale]="false"
+              [geometry]="data.geometry"
+              [calculatedBounds]="jurisdictionBounds"
+            ></app-hazard-map>
+          </div>
+          <span
+            class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors pointer-events-none"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/75 text-white shadow-sm transition-all group-hover:scale-105 group-hover:bg-black pointer-events-none"
+            aria-hidden="true"
+          >
+            <mat-icon class="!text-base !w-4 !h-4 !leading-none">open_in_full</mat-icon>
+          </span>
+        </button>
+      }
       <div class="flex-1 flex flex-col min-w-0">
         <div class="flex items-start gap-4">
           <div class="min-w-0 flex-1">
@@ -205,7 +240,7 @@
           </div>
           <button
             type="button"
-            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white active:border-black active:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-cdp-neutral-02 text-cdp-dark transition-colors hover:border-cdp-dark hover:bg-cdp-dark hover:text-white active:border-black active:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
             (click)="openGlobalSearch()"
             [attr.aria-label]="'homepage.hero.searchOrSelect' | translate"
           >
@@ -229,7 +264,7 @@
       >
         <button
           (click)="setActiveTab('hazards')"
-          class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+          class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
           [ngClass]="activeTab === 'hazards' ? 'font-medium leading-8' : 'font-normal leading-5'"
           role="tab"
           [attr.aria-selected]="activeTab === 'hazards'"
@@ -246,7 +281,7 @@
         @if (showGovernmentActionsTab) {
           <button
             (click)="setActiveTab('actions')"
-            class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+            class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
             [ngClass]="activeTab === 'actions' ? 'font-medium leading-8' : 'font-normal leading-5'"
             role="tab"
             [attr.aria-selected]="activeTab === 'actions'"
@@ -263,7 +298,7 @@
         }
         <button
           (click)="setActiveTab('solutions')"
-          class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-red active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 rounded-sm"
+          class="text-cdp-border text-center font-roboto text-sm tracking-cdp-wide transition-colors hover:text-cdp-purple active:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 rounded-sm"
           [ngClass]="activeTab === 'solutions' ? 'font-medium leading-8' : 'font-normal leading-5'"
           role="tab"
           [attr.aria-selected]="activeTab === 'solutions'"

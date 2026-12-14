@@ -12,7 +12,7 @@
     <button
       type="button"
       (click)="selectFilter(null)"
-      class="w-20 h-20 shrink-0 lg:w-[84px] lg:h-[84px] p-2 flex items-center justify-center cursor-pointer transition-[opacity,background-color,box-shadow] hover:opacity-90 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+      class="w-20 h-20 shrink-0 lg:w-[84px] lg:h-[84px] p-2 flex items-center justify-center cursor-pointer transition-[opacity,background-color,box-shadow] hover:opacity-90 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
       [class.bg-cdp-dark]="isSelected(null)"
       [class.bg-cdp-neutral-02]="!isSelected(null)"
     >
@@ -29,7 +29,7 @@
       <button
         type="button"
         (click)="selectFilter(hazardKey(row))"
-        class="w-20 h-20 shrink-0 lg:w-[84px] lg:h-[84px] p-2 flex flex-col items-center justify-center gap-1 cursor-pointer transition-[opacity,background-color,box-shadow] overflow-hidden hover:opacity-90 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2 touch-pan-x lg:touch-auto"
+        class="w-20 h-20 shrink-0 lg:w-[84px] lg:h-[84px] p-2 flex flex-col items-center justify-center gap-1 cursor-pointer transition-[opacity,background-color,box-shadow] overflow-hidden hover:opacity-90 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2 touch-pan-x lg:touch-auto"
         [class.bg-cdp-dark]="isSelected(hazardKey(row))"
         [class.bg-cdp-neutral-02]="!isSelected(hazardKey(row))"
         [matTooltip]="

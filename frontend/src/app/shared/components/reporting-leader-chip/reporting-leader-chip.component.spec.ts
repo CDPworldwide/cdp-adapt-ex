@@ -34,7 +34,7 @@ describe('ReportingLeaderChipComponent', () => {
     const link: HTMLAnchorElement = tooltip.querySelector('a')!;
 
     expect(tooltip.textContent?.trim()).toBe('View CDP Scores and A Lists.');
-    expect(link.href).toBe('https://www.cdp.net/en/data/scores');
+    expect(link.href).toBe('https://www.cdpfoundation.net/en/our-work/cities-states-regions/a-list');
     expect(link.target).toBe('_blank');
     expect(link.rel).toContain('noopener');
   });

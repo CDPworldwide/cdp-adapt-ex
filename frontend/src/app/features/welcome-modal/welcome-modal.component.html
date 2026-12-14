@@ -28,7 +28,7 @@
       </p>
 
       <p
-        class="lg:hidden text-center text-xs italic font-medium leading-snug text-cdp-red font-roboto mt-4 max-w-md mx-auto"
+        class="lg:hidden text-center text-xs italic font-medium leading-snug text-cdp-purple font-roboto mt-4 max-w-md mx-auto"
       >
         {{ 'homepage.welcomeModal.mobileNotice' | translate }}
       </p>
@@ -45,7 +45,7 @@
             type="button"
             (click)="selectRole(role.id)"
             [attr.aria-pressed]="selectedRole === role.id"
-            class="flex w-[242px] h-[30px] items-center justify-center gap-2.5 p-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-red focus-visible:ring-offset-2"
+            class="flex w-[242px] h-[30px] items-center justify-center gap-2.5 p-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cdp-purple focus-visible:ring-offset-2"
             [ngClass]="
               selectedRole === role.id
                 ? 'bg-cdp-dark text-white font-semibold font-roboto'
@@ -62,7 +62,7 @@
         class="block mx-auto mt-6 px-4 py-2 text-white text-sm font-medium font-roboto transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
         [ngClass]="
           selectedRole
-            ? 'bg-cdp-red hover:bg-cdp-dark focus-visible:ring-cdp-red cursor-pointer'
+            ? 'bg-cdp-purple hover:bg-cdp-dark focus-visible:ring-cdp-purple cursor-pointer'
             : 'bg-cdp-neutral-04 cursor-not-allowed'
         "
         [disabled]="!selectedRole"
