@@ -259,6 +259,63 @@ class TestGetEligibleLocationDetailsByName:
         )
         assert solution_card.has_local_action is False
 
+    async def test_get_location_includes_mapped_2026_solutions(
+        self,
+        location_details_service: LocationDetailsService,
+        mock_repository: AsyncMock,
+    ):
+        """2026 solution category strings map and group into three distinct categories."""
+        mock_repository.get_solutions.return_value = [
+            build_mock_solution(
+                disclosing_year=2026,
+                action_index=27,
+                action_rank=1,
+                solution_category="Infrastructural adaptation",
+                solution="Hazard resistant infrastructure design and construction",
+            ),
+            build_mock_solution(
+                disclosing_year=2026,
+                action_index=35,
+                action_rank=2,
+                solution_category="Nature-based solutions",
+                solution="Green spaces, afforestation and reforestation",
+            ),
+            build_mock_solution(
+                disclosing_year=2026,
+                action_index=504,
+                action_rank=5,
+                solution_category="Planning",
+                solution="Disaster and/or hazard planning and preparedness",
+            ),
+        ]
+
+        result = await location_details_service.get_eligible_location_details_by_name(
+            TEST_CITY
+        )
+
+        assert set(result.solutions.solutions.keys()) == {
+            SolutionCategoryEnum.INFRASTRUCTURAL_ADAPTATION,
+            SolutionCategoryEnum.NATURE_BASED_SOLUTIONS,
+            SolutionCategoryEnum.PLANNING,
+        }
+        assert sum(len(cards) for cards in result.solutions.solutions.values()) == 3
+        assert (
+            result.solutions.solutions[SolutionCategoryEnum.INFRASTRUCTURAL_ADAPTATION][
+                0
+            ].solution
+            == "Hazard resistant infrastructure design and construction"
+        )
+        assert (
+            result.solutions.solutions[SolutionCategoryEnum.NATURE_BASED_SOLUTIONS][
+                0
+            ].solution
+            == "Green spaces, afforestation and reforestation"
+        )
+        assert (
+            result.solutions.solutions[SolutionCategoryEnum.PLANNING][0].solution
+            == "Disaster and/or hazard planning and preparedness"
+        )
+
     async def test_get_location_maps_has_local_action_true(
         self,
         location_details_service: LocationDetailsService,
@@ -490,7 +547,7 @@ class TestGetEligibleLocationDetailsByName:
         """Test that all relevant fields from FactHazards are mapped to HazardProfile."""
         mock_repository.get_hazards.return_value = [
             build_mock_hazard(
-                population_exposed_english="Children; Elderly, Low-income households",
+                population_exposed_english="Children| Elderly| Low-income households",
                 sectors_exposed_english="Agriculture| Construction| Invalid Sector",
                 impacts="Test impact description.",
                 population_range="10-20%",
@@ -515,6 +572,44 @@ class TestGetEligibleLocationDetailsByName:
             Sector(sector_type=SectorEnum.AGRICULTURE),
             Sector(sector_type=SectorEnum.CONSTRUCTION),
         ]
+
+    @pytest.mark.parametrize(
+        "population_str,expected_groups",
+        [
+            (
+                "Elderly|Low-income households|Other: Community kitchens, educational institutions, and social organizations",
+                [
+                    "Elderly",
+                    "Low-income households",
+                    "Other: Community kitchens, educational institutions, and social organizations",
+                ],
+            ),
+            (
+                "Other: Informal settlements; migrants, and seasonal workers",
+                ["Other: Informal settlements; migrants, and seasonal workers"],
+            ),
+            (
+                "Children | | Elderly",
+                ["Children", "Elderly"],
+            ),
+        ],
+    )
+    async def test_hazard_vulnerable_groups_splits_only_on_pipe(
+        self,
+        location_details_service: LocationDetailsService,
+        mock_repository: AsyncMock,
+        population_str: str,
+        expected_groups: list[str],
+    ):
+        """Commas and semicolons inside an answer stay part of one vulnerable group."""
+        mock_repository.get_hazards.return_value = [
+            build_mock_hazard(population_exposed_english=population_str)
+        ]
+
+        result = await location_details_service.get_eligible_location_details_by_name(
+            TEST_CITY
+        )
+        assert result.hazards.hazards[0].vulnerable_groups == expected_groups
 
     async def test_hazard_profile_mapping_with_null_and_empty_values(
         self,

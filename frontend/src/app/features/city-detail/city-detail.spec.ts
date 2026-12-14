@@ -35,9 +35,11 @@ class FakeLoader implements TranslateLoader {
 class StubLocationCardComponent {
   data = input<any>(null);
   activeTab = input<LocationCardTabKey>('hazards');
+  boundaryMapOpen = input<boolean>(false);
   backToMap = output<void>();
   activeTabChange = output<LocationCardTabKey>();
   actionHazardFilterChange = output<string | null>();
+  boundaryMapOpenChange = output<boolean>();
 }
 
 describe('CityDetailPageComponent', () => {

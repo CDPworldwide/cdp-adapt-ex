@@ -86,6 +86,9 @@ export class HazardMapComponent implements OnInit, AfterViewInit, OnDestroy, OnC
   @Input() locationName?: string;
   @Input() geometry?: { [key: string]: unknown };
   @Input() calculatedBounds?: google.maps.LatLngBounds;
+  @Input() interactive: boolean = false;
+  @Input() boundaryStyle?: google.maps.Data.StyleOptions;
+  @Input() fitBoundsPadding?: number | google.maps.Padding;
 
   private googleMap!: google.maps.Map;
   private jurisdictionLayer?: google.maps.Data;
@@ -162,7 +165,17 @@ export class HazardMapComponent implements OnInit, AfterViewInit, OnDestroy, OnC
         });
       }
     }
-    if (changes['geometry'] || changes['calculatedBounds']) {
+    if (changes['interactive'] || changes['static']) {
+      if (this.googleMap) {
+        this.googleMap.setOptions(this.getInteractivityOptions());
+      }
+    }
+    if (
+      changes['geometry'] ||
+      changes['calculatedBounds'] ||
+      changes['boundaryStyle'] ||
+      changes['fitBoundsPadding']
+    ) {
       this.renderJurisdictionBoundary();
     }
   }
@@ -240,11 +253,11 @@ export class HazardMapComponent implements OnInit, AfterViewInit, OnDestroy, OnC
 
   private getInteractivityOptions(): google.maps.MapOptions {
     const isSupported = this.isHazardSupported(this.hazardType);
-    const isInteractive = !this.static && isSupported && this.isExpanded;
+    const isInteractive = !this.static && (this.interactive || (isSupported && this.isExpanded));
 
     return {
       zoomControl: isInteractive,
-      gestureHandling: isInteractive ? 'cooperative' : 'none',
+      gestureHandling: isInteractive ? (this.interactive ? 'greedy' : 'cooperative') : 'none',
       draggable: isInteractive,
       keyboardShortcuts: isInteractive,
     };
@@ -311,19 +324,33 @@ export class HazardMapComponent implements OnInit, AfterViewInit, OnDestroy, OnC
       this.googleMap.setOptions(this.getInteractivityOptions());
     }
     // Trigger map resize after expansion/collapse to ensure proper rendering
+    this.resizeAndFit();
+  }
+
+  resizeAndFit(): void {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         if (this.googleMap) {
           window.google.maps.event.trigger(this.googleMap, 'resize');
-          // Fit to geometry after resize if available
-          if (this.calculatedBounds) {
-            this.googleMap.fitBounds(this.calculatedBounds);
-          } else if (this.lat !== undefined && this.lng !== undefined) {
-            this.googleMap.setCenter({ lat: this.lat, lng: this.lng });
-          }
+          this.fitMapToBoundsOrCenter();
         }
       });
     });
+  }
+
+  private fitMapToBoundsOrCenter(): void {
+    if (!this.googleMap) {
+      return;
+    }
+    if (this.calculatedBounds) {
+      if (this.fitBoundsPadding !== undefined) {
+        this.googleMap.fitBounds(this.calculatedBounds, this.fitBoundsPadding);
+      } else {
+        this.googleMap.fitBounds(this.calculatedBounds);
+      }
+    } else if (this.lat !== undefined && this.lng !== undefined) {
+      this.googleMap.setCenter({ lat: this.lat, lng: this.lng });
+    }
   }
 
   private updateHazardOptions(): void {
@@ -381,19 +408,17 @@ export class HazardMapComponent implements OnInit, AfterViewInit, OnDestroy, OnC
           geometry: this.geometry,
         };
         this.jurisdictionLayer.addGeoJson(feature);
-        this.jurisdictionLayer.setStyle({
-          strokeColor: '#000000',
-          strokeWeight: 2,
-          fillOpacity: 0,
-        });
+        this.jurisdictionLayer.setStyle(
+          this.boundaryStyle ?? {
+            strokeColor: '#000000',
+            strokeWeight: 2,
+            fillOpacity: 0,
+          },
+        );
         this.jurisdictionLayer.setMap(this.googleMap);
       }
 
-      if (this.calculatedBounds) {
-        this.googleMap.fitBounds(this.calculatedBounds);
-      } else if (this.lat !== undefined && this.lng !== undefined) {
-        this.googleMap.setCenter({ lat: this.lat, lng: this.lng });
-      }
+      this.fitMapToBoundsOrCenter();
     }
   }
 

@@ -42,6 +42,13 @@ describe('SolutionsComponent', () => {
           EXTREME_HEAT: 'Extreme Heat',
           URBAN_FLOODING: 'Urban Flooding',
         },
+        solutionCategoryNames: {
+          ENGINEERED_BUILT_ENVIRONMENT: 'Engineered and built environment actions',
+          ECONOMIC: 'Economic actions',
+          INFRASTRUCTURAL_ADAPTATION: 'Infrastructural adaptation',
+          NATURE_BASED_SOLUTIONS: 'Nature-based solutions',
+          PLANNING: 'Planning',
+        },
         solutions: {
           hazardFiltersTitle: 'Hazard Filters',
           popularSolutionsTitle: 'Action Ideas from Peer Cities',
@@ -109,6 +116,56 @@ describe('SolutionsComponent', () => {
     expect(component.categories.length).toBe(2);
   });
 
+  it('should render 2026 solution categories with their translated headings and cards', () => {
+    fixture.componentRef.setInput('data', {
+      ...MOCK_LOCATION_DATA_WITH_SOLUTIONS,
+      disclosureYear: 2026,
+      solutions: {
+        solutions: {
+          [SolutionCategoryEnum.INFRASTRUCTURAL_ADAPTATION]: [
+            {
+              ...MOCK_SOLUTION_CARD,
+              solution: 'Hazard resistant infrastructure design and construction',
+              solutionCategory: SolutionCategoryEnum.INFRASTRUCTURAL_ADAPTATION,
+            },
+          ],
+          [SolutionCategoryEnum.NATURE_BASED_SOLUTIONS]: [
+            {
+              ...MOCK_SOLUTION_CARD,
+              solution: 'Green spaces, afforestation and reforestation',
+              solutionCategory: SolutionCategoryEnum.NATURE_BASED_SOLUTIONS,
+            },
+          ],
+          [SolutionCategoryEnum.PLANNING]: [
+            {
+              ...MOCK_SOLUTION_CARD,
+              solution: 'Disaster and/or hazard planning and preparedness',
+              solutionCategory: SolutionCategoryEnum.PLANNING,
+            },
+          ],
+        },
+      },
+    });
+    fixture.detectChanges();
+
+    expect(component.categories.map((c) => c.category)).toEqual([
+      SolutionCategoryEnum.INFRASTRUCTURAL_ADAPTATION,
+      SolutionCategoryEnum.NATURE_BASED_SOLUTIONS,
+      SolutionCategoryEnum.PLANNING,
+    ]);
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const headings = Array.from(compiled.querySelectorAll('h3')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(headings).toEqual([
+      'Infrastructural adaptation',
+      'Nature-based solutions',
+      'Planning',
+    ]);
+    expect(compiled.querySelectorAll('article').length).toBe(3);
+  });
+
   it('should open solution detail modal', () => {
     component.openSolutionDetail(MOCK_SOLUTION_CARD);
     expect(dialog.open).toHaveBeenCalled();
@@ -157,7 +214,7 @@ describe('SolutionsComponent', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.bg-cdp-red')).toBeTruthy();
+    expect(compiled.querySelector('.bg-cdp-purple')).toBeTruthy();
     expect(compiled.textContent).toContain('Not all information was disclosed');
     expect(compiled.textContent).toContain("Since we don't have hazard data");
   });

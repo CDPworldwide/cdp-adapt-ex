@@ -60,6 +60,23 @@ def test_split_and_map_sectors_with_empty_parts(sector_mapper):
     assert sector_mapper.split_and_map_sectors(input_str) == expected
 
 
+def test_split_and_map_sectors_preserves_commas_and_semicolons(sector_mapper):
+    input_str = (
+        "Electricity, gas, steam and air conditioning supply | "
+        "Public administration and defence; compulsory social security | "
+        "Other: Community kitchens, schools; shelters"
+    )
+    expected = [
+        Sector(sector_type=SectorEnum.ELECTRICITY_GAS_STEAM_AIR),
+        Sector(sector_type=SectorEnum.PUBLIC_ADMIN_DEFENCE),
+        Sector(
+            sector_type=SectorEnum.OTHERS,
+            other_sector_details="Community kitchens, schools; shelters",
+        ),
+    ]
+    assert sector_mapper.split_and_map_sectors(input_str) == expected
+
+
 def test_split_and_map_sectors_empty_string(sector_mapper):
     assert sector_mapper.split_and_map_sectors("") == []
     assert sector_mapper.split_and_map_sectors(None) == []

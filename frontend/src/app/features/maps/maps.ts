@@ -32,10 +32,10 @@ const pinDataUrl = (fill: string): string =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 24" width="10" height="24"><path d="${PIN_PATH}" fill="${fill}"/></svg>`,
   );
 
-const CITY_FILL = '#E81647';
-const CITY_FILL_SELECTED = '#A12638';
-const REGION_FILL = '#00A6FF';
-const REGION_FILL_SELECTED = '#0082C7';
+const CITY_FILL = '#093247';
+const CITY_FILL_SELECTED = '#2A6F94';
+const REGION_FILL = '#C70FF4';
+const REGION_FILL_SELECTED = '#8E0AAF';
 
 const CITY_PIN_ICON_URL = pinDataUrl(CITY_FILL);
 const REGION_PIN_ICON_URL = pinDataUrl(REGION_FILL);
