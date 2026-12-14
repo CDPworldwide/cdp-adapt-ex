@@ -3,7 +3,6 @@ import { TranslateModule } from '@ngx-translate/core';
 import { NoHazardsIconComponent } from '../../../shared/icons';
 import type { EdgeCaseBanner, EdgeCaseBannerVariant } from './edge-case-banner.util';
 
-// TODO: swap for the Why Disclose page once product confirms the URL.
 export const WHY_DISCLOSE_URL = 'https://www.cdpfoundation.net/en/our-work/cities-states-regions';
 
 interface BannerConfig {

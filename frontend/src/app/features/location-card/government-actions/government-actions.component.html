@@ -4,6 +4,22 @@
     @if (banner) {
       <app-edge-case-banner [banner]="banner"></app-edge-case-banner>
     }
+    @if (showDisclosureSource) {
+      <p data-testid="actions-disclosure-source" class="mt-4 px-4 lg:px-0">
+        <span
+          class="text-cdp-text-secondary font-roboto text-sm font-medium leading-5 tracking-cdp-wide"
+          >{{ 'locationCard.hazardOverview.source' | translate }}</span
+        >
+        <span
+          class="text-cdp-text-secondary font-roboto text-sm font-normal leading-5 tracking-cdp-wide"
+        >
+          {{
+            'locationCard.hazardOverview.disclosureLine'
+              | translate: { location: locationName, country: countryName, year: disclosureYear }
+          }}
+        </span>
+      </p>
+    }
     <app-actions-summary
       [summaryRows]="summaryRows"
       [totalGoals]="totalGoals"

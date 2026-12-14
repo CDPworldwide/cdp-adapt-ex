@@ -14,7 +14,10 @@ import type {
 import { HazardIconComponent } from '../../../shared/components/hazard-icon/hazard-icon.component';
 import { CardCarouselComponent } from '../../../shared/components/card-carousel/card-carousel.component';
 import { EdgeCaseBannerComponent } from '../edge-case-banner/edge-case-banner.component';
-import type { EdgeCaseBanner } from '../edge-case-banner/edge-case-banner.util';
+import {
+  showsPublicDisclosure,
+  type EdgeCaseBanner,
+} from '../edge-case-banner/edge-case-banner.util';
 import { AdaptationActionDetailComponent } from './adaptation-action-detail/adaptation-action-detail.component';
 import { AdaptationGoalDetailComponent } from './adaptation-goal-detail/adaptation-goal-detail.component';
 import { ProjectSeekingFundingDetailComponent } from './project-seeking-funding-detail/project-seeking-funding-detail.component';
@@ -64,6 +67,10 @@ export class GovernmentActionsComponent implements OnChanges {
   filteredGoals: AdaptationGoal[] = [];
   filteredActions: AdaptationAction[] = [];
   filteredProjects: ProjectSeekingFunding[] = [];
+
+  get showDisclosureSource(): boolean {
+    return !!this.disclosureYear && showsPublicDisclosure(this.banner);
+  }
 
   get isAllEmpty(): boolean {
     return this.totalGoals === 0 && this.totalActions === 0 && this.totalProjects === 0;

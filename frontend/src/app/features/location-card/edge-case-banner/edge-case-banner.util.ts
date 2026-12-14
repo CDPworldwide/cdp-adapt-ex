@@ -80,3 +80,15 @@ function missedLatestYear(history: DisclosureSummary | null): boolean {
 function hasDisclosedHazards({ hazards }: ShownProfile): boolean {
   return hazards?.some((hazard) => hazard.source !== 'GEE-Derived') ?? false;
 }
+
+// Variants where the page still shows the jurisdiction's own public disclosure (possibly an older
+// year), as opposed to CDP analysis only.
+const PUBLIC_DATA_VARIANTS: ReadonlySet<EdgeCaseBannerVariant> = new Set([
+  'no-hazards',
+  'latest-non-public',
+  'latest-not-disclosed',
+]);
+
+export function showsPublicDisclosure(banner: EdgeCaseBanner | null): boolean {
+  return banner === null || PUBLIC_DATA_VARIANTS.has(banner.variant);
+}
