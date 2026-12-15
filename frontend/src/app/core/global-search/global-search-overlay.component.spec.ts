@@ -34,6 +34,7 @@ describe('GlobalSearchOverlayComponent', () => {
       publicStatus: 'Public',
       displayYear: 2025,
       messageStatus: 'None',
+      disclosureCase: 'public',
       hasEverDisclosed: true,
       latestDisclosingYear: 2025,
     },

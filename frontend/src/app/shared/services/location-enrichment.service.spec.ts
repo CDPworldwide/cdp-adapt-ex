@@ -96,6 +96,37 @@ describe('LocationEnrichmentService', () => {
     ]);
   });
 
+  it('gives each organization one disclosure case', () => {
+    const records = [
+      record(1, 2025, 'Submitted', 'Public'),
+      record(1, 2026, 'Amended', 'Public'),
+      record(2, 2025, 'Submitted', 'Public'),
+      record(2, 2026, 'Submitted', 'Non-Public'),
+      record(3, 2026, 'Submitted', 'Non-Public'),
+      record(4, 2025, 'Submitted', 'Public'),
+      record(4, 2026, 'Non-Disclosed', 'GEE-Derived'),
+      record(5, 2025, 'Submitted', 'Non-Public'),
+      record(5, 2026, 'Non-Disclosed', 'GEE-Derived'),
+      record(6, 2026, 'Non-Disclosed', 'GEE-Derived'),
+      record(7, 2025, 'Submitted', 'Non-Public'),
+      record(7, 2026, 'Submitted', 'Public'),
+    ];
+
+    const cases = service
+      .enrich(records, 2026)
+      .map(({ organizationId, disclosureCase }) => [organizationId, disclosureCase]);
+
+    expect(cases).toEqual([
+      [1, 'public'],
+      [2, 'latest-non-public'],
+      [3, 'non-public'],
+      [4, 'latest-not-disclosed'],
+      [5, 'not-disclosed'],
+      [6, 'never-disclosed'],
+      [7, 'public'],
+    ]);
+  });
+
   it('returns no enriched suggestions when there are no records', () => {
     expect(service.enrich([], 2026)).toEqual([]);
   });
