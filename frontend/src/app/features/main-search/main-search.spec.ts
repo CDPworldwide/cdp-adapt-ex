@@ -87,7 +87,6 @@ describe('MainSearchComponent', () => {
       publicStatus: suggestion.disclosesToCDP ? 'Public' : 'GEE-Derived',
       displayYear: suggestion.disclosesToCDP ? suggestion.year : null,
       messageStatus: suggestion.disclosesToCDP ? 'None' : 'Warning',
-      disclosureCase: suggestion.disclosesToCDP ? 'public' : 'never-disclosed',
       hasEverDisclosed: suggestion.disclosesToCDP,
       latestDisclosingYear,
     }));

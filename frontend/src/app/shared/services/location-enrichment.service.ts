@@ -1,9 +1,5 @@
 import { Injectable } from '@angular/core';
-import type {
-  DisclosureCase,
-  EnrichedLocationSuggestion,
-  LocationNameRecord,
-} from './location-suggestion';
+import type { EnrichedLocationSuggestion, LocationNameRecord } from './location-suggestion';
 
 const DISCLOSED_STATUSES = new Set(['Submitted', 'Amended']);
 
@@ -76,32 +72,12 @@ export class LocationEnrichmentService {
         ? 'Advisory'
         : 'Warning';
 
-    const disclosureCase = this.disclosureCase(
-      Boolean(latestPublicRecord),
-      latestYearHasDisclosure,
-      Boolean(mostRecentPreviousPublicRecord),
-      hasEverDisclosed,
-    );
-
     return {
       ...displayRecord,
       displayYear,
       messageStatus,
-      disclosureCase,
       hasEverDisclosed,
       latestDisclosingYear,
     };
-  }
-
-  private disclosureCase(
-    publicInLatestYear: boolean,
-    disclosedInLatestYear: boolean,
-    publicInEarlierYear: boolean,
-    hasEverDisclosed: boolean,
-  ): DisclosureCase {
-    if (publicInLatestYear) return 'public';
-    if (disclosedInLatestYear) return publicInEarlierYear ? 'latest-non-public' : 'non-public';
-    if (publicInEarlierYear) return 'latest-not-disclosed';
-    return hasEverDisclosed ? 'not-disclosed' : 'never-disclosed';
   }
 }

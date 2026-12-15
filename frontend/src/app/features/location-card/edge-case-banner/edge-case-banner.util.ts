@@ -1,12 +1,14 @@
 import type { HazardProfile } from '@pac-api/client';
-import type {
-  DisclosureCase,
-  EnrichedLocationSuggestion,
-} from '../../../shared/services/location-suggestion';
+import type { EnrichedLocationSuggestion } from '../../../shared/services/location-suggestion';
 
-// One banner per disclosure case from LocationEnrichmentService, plus 'no-hazards' for a public
-// org whose report names no hazards of its own.
-export type EdgeCaseBannerVariant = Exclude<DisclosureCase, 'public'> | 'no-hazards';
+export type EdgeCaseBannerVariant =
+  | 'no-hazards'
+  | 'non-public'
+  | 'not-disclosed'
+  | 'never-disclosed'
+  // Showing an earlier public year because the latest one can't be shown.
+  | 'latest-non-public'
+  | 'latest-not-disclosed';
 
 export interface EdgeCaseBanner {
   variant: EdgeCaseBannerVariant;
@@ -19,30 +21,38 @@ export interface ShownProfile {
 
 export type DisclosureSummary = Pick<
   EnrichedLocationSuggestion,
-  'disclosureCase' | 'displayYear' | 'latestDisclosingYear'
+  'messageStatus' | 'displayYear' | 'hasEverDisclosed' | 'latestDisclosingYear'
 >;
 
 // Shared by the Hazards and Government Actions tabs so the banner copy matches.
-// LocationEnrichmentService decides the case; this only picks the copy for it. No banner until
-// the summary has loaded, so the page never shows one message and then switches to another.
+// Driven by the enrichment (LocationEnrichmentService): `messageStatus` says what happened in the
+// latest year and `displayYear` is the public year the page shows instead. No banner until the
+// summary has loaded, so the page never shows one message and then switches to another.
 export function getEdgeCaseBanner(
   profile: ShownProfile,
   summary: DisclosureSummary | null,
 ): EdgeCaseBanner | null {
   if (!summary) return null;
 
-  const { disclosureCase, displayYear, latestDisclosingYear: year } = summary;
+  const { messageStatus, displayYear, hasEverDisclosed, latestDisclosingYear: year } = summary;
 
-  if (disclosureCase === 'public') {
-    return hasDisclosedHazards(profile)
-      ? null
-      : { variant: 'no-hazards', params: { year: displayYear ?? year } };
+  switch (messageStatus) {
+    case 'None':
+      return hasDisclosedHazards(profile)
+        ? null
+        : { variant: 'no-hazards', params: { year: displayYear ?? year } };
+    case 'Advisory':
+      return displayYear !== null
+        ? { variant: 'latest-non-public', params: { year, displayYear } }
+        : { variant: 'non-public', params: { year } };
+    case 'Warning':
+      if (displayYear !== null) {
+        return { variant: 'latest-not-disclosed', params: { year, displayYear } };
+      }
+      return hasEverDisclosed
+        ? { variant: 'not-disclosed', params: { year } }
+        : { variant: 'never-disclosed', params: { year, previousYear: year - 1 } };
   }
-
-  return {
-    variant: disclosureCase,
-    params: { year, previousYear: year - 1, displayYear: displayYear ?? undefined },
-  };
 }
 
 // 'GEE-Derived' hazards are CDP's own analysis, not something the jurisdiction told us.

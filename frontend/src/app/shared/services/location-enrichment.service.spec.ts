@@ -96,47 +96,20 @@ describe('LocationEnrichmentService', () => {
     ]);
   });
 
-  it('gives each organization one disclosure case', () => {
-    const records = [
-      record(1, 2025, 'Submitted', 'Public'),
-      record(1, 2026, 'Amended', 'Public'),
-      record(2, 2025, 'Submitted', 'Public'),
-      record(2, 2026, 'Submitted', 'Non-Public'),
-      record(3, 2026, 'Submitted', 'Non-Public'),
-      record(4, 2025, 'Submitted', 'Public'),
-      record(4, 2026, 'Non-Disclosed', 'GEE-Derived'),
-      record(5, 2025, 'Submitted', 'Non-Public'),
-      record(5, 2026, 'Non-Disclosed', 'GEE-Derived'),
-      record(6, 2026, 'Non-Disclosed', 'GEE-Derived'),
-      record(7, 2025, 'Submitted', 'Non-Public'),
-      record(7, 2026, 'Submitted', 'Public'),
-    ];
-
-    const cases = service
-      .enrich(records, 2026)
-      .map(({ organizationId, disclosureCase }) => [organizationId, disclosureCase]);
-
-    expect(cases).toEqual([
-      [1, 'public'],
-      [2, 'latest-non-public'],
-      [3, 'non-public'],
-      [4, 'latest-not-disclosed'],
-      [5, 'not-disclosed'],
-      [6, 'never-disclosed'],
-      [7, 'public'],
-    ]);
-  });
-
   describe('with more than two disclosing years', () => {
-    const caseFor = (records: LocationNameRecord[], latestYear = 2027) => {
-      const [{ disclosureCase, displayYear }] = service.enrich(records, latestYear);
-      return { disclosureCase, displayYear };
+    const summaryFor = (records: LocationNameRecord[], latestYear = 2027) => {
+      const [{ messageStatus, displayYear, hasEverDisclosed }] = service.enrich(
+        records,
+        latestYear,
+      );
+      return { messageStatus, displayYear, hasEverDisclosed };
     };
 
     it('falls back to the most recent public year, even across a gap', () => {
-      expect(caseFor([record(1, 2025, 'Submitted', 'Public')])).toEqual({
-        disclosureCase: 'latest-not-disclosed',
+      expect(summaryFor([record(1, 2025, 'Submitted', 'Public')])).toEqual({
+        messageStatus: 'Warning',
         displayYear: 2025,
+        hasEverDisclosed: true,
       });
     });
 
@@ -147,9 +120,10 @@ describe('LocationEnrichmentService', () => {
         record(1, 2027, 'Submitted', 'Non-Public'),
       ];
 
-      expect(caseFor(records)).toEqual({
-        disclosureCase: 'latest-non-public',
+      expect(summaryFor(records)).toEqual({
+        messageStatus: 'Advisory',
         displayYear: 2026,
+        hasEverDisclosed: true,
       });
     });
 
@@ -160,7 +134,11 @@ describe('LocationEnrichmentService', () => {
         record(1, 2027, 'Submitted', 'Public'),
       ];
 
-      expect(caseFor(records)).toEqual({ disclosureCase: 'public', displayYear: 2027 });
+      expect(summaryFor(records)).toEqual({
+        messageStatus: 'None',
+        displayYear: 2027,
+        hasEverDisclosed: true,
+      });
     });
 
     it('treats an org that never disclosed in any year as never disclosed', () => {
@@ -170,7 +148,11 @@ describe('LocationEnrichmentService', () => {
         record(1, 2027, 'Non-Disclosed', 'GEE-Derived'),
       ];
 
-      expect(caseFor(records)).toEqual({ disclosureCase: 'never-disclosed', displayYear: null });
+      expect(summaryFor(records)).toEqual({
+        messageStatus: 'Warning',
+        displayYear: null,
+        hasEverDisclosed: false,
+      });
     });
 
     it('moves on to 2028, showing 2027 when 2028 was not disclosed', () => {
@@ -181,9 +163,10 @@ describe('LocationEnrichmentService', () => {
         record(1, 2028, 'Non-Disclosed', 'GEE-Derived'),
       ];
 
-      expect(caseFor(records, 2028)).toEqual({
-        disclosureCase: 'latest-not-disclosed',
+      expect(summaryFor(records, 2028)).toEqual({
+        messageStatus: 'Warning',
         displayYear: 2027,
+        hasEverDisclosed: true,
       });
     });
 
@@ -193,7 +176,11 @@ describe('LocationEnrichmentService', () => {
         record(1, 2028, 'Amended', 'Public'),
       ];
 
-      expect(caseFor(records, 2028)).toEqual({ disclosureCase: 'public', displayYear: 2028 });
+      expect(summaryFor(records, 2028)).toEqual({
+        messageStatus: 'None',
+        displayYear: 2028,
+        hasEverDisclosed: true,
+      });
     });
   });
 
