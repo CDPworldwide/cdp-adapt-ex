@@ -127,6 +127,76 @@ describe('LocationEnrichmentService', () => {
     ]);
   });
 
+  describe('with more than two disclosing years', () => {
+    const caseFor = (records: LocationNameRecord[], latestYear = 2027) => {
+      const [{ disclosureCase, displayYear }] = service.enrich(records, latestYear);
+      return { disclosureCase, displayYear };
+    };
+
+    it('falls back to the most recent public year, even across a gap', () => {
+      expect(caseFor([record(1, 2025, 'Submitted', 'Public')])).toEqual({
+        disclosureCase: 'latest-not-disclosed',
+        displayYear: 2025,
+      });
+    });
+
+    it('falls back to the newest of several earlier public years', () => {
+      const records = [
+        record(1, 2025, 'Submitted', 'Public'),
+        record(1, 2026, 'Submitted', 'Public'),
+        record(1, 2027, 'Submitted', 'Non-Public'),
+      ];
+
+      expect(caseFor(records)).toEqual({
+        disclosureCase: 'latest-non-public',
+        displayYear: 2026,
+      });
+    });
+
+    it('shows the latest year once it is public, whatever came before', () => {
+      const records = [
+        record(1, 2025, 'Submitted', 'Non-Public'),
+        record(1, 2026, 'Non-Disclosed', 'GEE-Derived'),
+        record(1, 2027, 'Submitted', 'Public'),
+      ];
+
+      expect(caseFor(records)).toEqual({ disclosureCase: 'public', displayYear: 2027 });
+    });
+
+    it('treats an org that never disclosed in any year as never disclosed', () => {
+      const records = [
+        record(1, 2025, 'Non-Disclosed', 'GEE-Derived'),
+        record(1, 2026, 'Non-Disclosed', 'GEE-Derived'),
+        record(1, 2027, 'Non-Disclosed', 'GEE-Derived'),
+      ];
+
+      expect(caseFor(records)).toEqual({ disclosureCase: 'never-disclosed', displayYear: null });
+    });
+
+    it('moves on to 2028, showing 2027 when 2028 was not disclosed', () => {
+      const records = [
+        record(1, 2025, 'Submitted', 'Public'),
+        record(1, 2026, 'Non-Disclosed', 'GEE-Derived'),
+        record(1, 2027, 'Submitted', 'Public'),
+        record(1, 2028, 'Non-Disclosed', 'GEE-Derived'),
+      ];
+
+      expect(caseFor(records, 2028)).toEqual({
+        disclosureCase: 'latest-not-disclosed',
+        displayYear: 2027,
+      });
+    });
+
+    it('moves on to 2028, showing 2028 once it is public', () => {
+      const records = [
+        record(1, 2027, 'Submitted', 'Public'),
+        record(1, 2028, 'Amended', 'Public'),
+      ];
+
+      expect(caseFor(records, 2028)).toEqual({ disclosureCase: 'public', displayYear: 2028 });
+    });
+  });
+
   it('returns no enriched suggestions when there are no records', () => {
     expect(service.enrich([], 2026)).toEqual([]);
   });
