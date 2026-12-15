@@ -218,14 +218,7 @@ export class LocationCardComponent implements OnChanges, OnInit, AfterViewInit, 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data'] || changes['disclosureSummary']) {
       this.edgeCaseBanner = this.data
-        ? getEdgeCaseBanner(
-            {
-              publicStatus: this.data.publicStatus,
-              disclosureYear: this.data.disclosureYear,
-              hazards: this.data.hazards?.hazards,
-            },
-            this.disclosureSummary,
-          )
+        ? getEdgeCaseBanner({ hazards: this.data.hazards?.hazards }, this.disclosureSummary)
         : null;
     }
 
