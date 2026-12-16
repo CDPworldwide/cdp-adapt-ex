@@ -34,6 +34,7 @@ class FakeLoader implements TranslateLoader {
 })
 class StubLocationCardComponent {
   data = input<any>(null);
+  disclosureSummary = input<any>(null);
   activeTab = input<LocationCardTabKey>('hazards');
   boundaryMapOpen = input<boolean>(false);
   backToMap = output<void>();
@@ -71,7 +72,7 @@ describe('CityDetailPageComponent', () => {
   beforeEach(async () => {
     mockLocationService = jasmine.createSpyObj('LocationService', [
       'getLocationByOrganizationId',
-      'getAllLocationNames',
+      'getEnrichedLocationNames',
     ]);
     mockRouter = jasmine.createSpyObj('Router', [
       'navigate',
@@ -86,7 +87,8 @@ describe('CityDetailPageComponent', () => {
     mockRouter.serializeUrl.and.returnValue('');
     mockRouter.isActive.and.returnValue(false);
     mockRouter.navigateByUrl.and.returnValue(Promise.resolve(true));
-    mockBrowserLocation = jasmine.createSpyObj<Location>('Location', ['replaceState']);
+    mockBrowserLocation = jasmine.createSpyObj<Location>('Location', ['replaceState', 'getState']);
+    mockBrowserLocation.getState.and.returnValue({});
     mockHazardMapService = jasmine.createSpyObj('HazardMapService', ['getHazardLayer']);
     mockGoogleMapsLoaderService = jasmine.createSpyObj('GoogleMapsLoaderService', ['loadApi']);
     routeParamMap$ = new BehaviorSubject(
@@ -120,7 +122,7 @@ describe('CityDetailPageComponent', () => {
       sendChatQuery: jasmine.createSpy('sendChatQuery').and.returnValue(of(void 0)),
     };
 
-    mockLocationService.getAllLocationNames.and.returnValue(of([]));
+    mockLocationService.getEnrichedLocationNames.and.returnValue(of([]));
     mockHazardMapService.getHazardLayer.and.returnValue(of(null));
     mockGoogleMapsLoaderService.loadApi.and.returnValue(EMPTY);
     routeData$ = new BehaviorSubject({});
@@ -183,6 +185,116 @@ describe('CityDetailPageComponent', () => {
       queryParams: { disclosing_year: 2026 },
       queryParamsHandling: 'merge',
     });
+  });
+
+  it('loads the latest profile for a GEE-only route and keeps its enriched data', () => {
+    const enrichedLocation = {
+      organizationId: 867355,
+      slug: '867355-junagadh-india',
+      name: 'Junagadh',
+      country: 'India',
+      disclosesToCDP: false,
+      isReportingLeader: false,
+      year: 2026,
+      disclosureStatus: 'Non-Disclosed',
+      publicStatus: 'GEE-Derived',
+      displayYear: null,
+      messageStatus: 'Warning',
+      hasEverDisclosed: false,
+      latestDisclosingYear: 2026,
+    };
+    const selectedPin = {
+      organizationId: 867355,
+      disclosingYear: 2026,
+      name: 'Junagadh',
+      lat: 21.5222,
+      lng: 70.4579,
+    };
+    mockBrowserLocation.getState.and.returnValue({ enrichedLocation, selectedPin });
+    mockLocationService.getLocationByOrganizationId.calls.reset();
+    routeQueryParamMap$.next(convertToParamMap({ display_year: 'null' }));
+    fixture.detectChanges();
+
+    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledOnceWith(
+      '867355',
+      undefined,
+    );
+    expect(component.locationData).toEqual(MOCK_LOCATION_DATA);
+    expect(component.isGeeOnly).toBeTrue();
+    expect(component.displayYear).toBeNull();
+    expect(component.enrichedLocation).toEqual(jasmine.objectContaining(enrichedLocation));
+    expect(component.selectedPin).toEqual(jasmine.objectContaining(selectedPin));
+    expect(component.isLoading).toBeFalse();
+    expect(component.isNotFound).toBeFalse();
+  });
+
+  it('loads the profile for a non-null display year and retains the enriched item', () => {
+    const enrichedLocation = {
+      organizationId: 867355,
+      slug: '867355-junagadh-india',
+      name: 'Junagadh',
+      country: 'India',
+      disclosesToCDP: true,
+      isReportingLeader: false,
+      year: 2026,
+      disclosureStatus: 'Submitted',
+      publicStatus: 'Public',
+      displayYear: 2025,
+      messageStatus: 'None',
+      hasEverDisclosed: true,
+      latestDisclosingYear: 2026,
+    };
+    mockBrowserLocation.getState.and.returnValue({ enrichedLocation, selectedPin: null });
+    mockLocationService.getLocationByOrganizationId.calls.reset();
+    routeQueryParamMap$.next(convertToParamMap({ display_year: '2025', disclosing_year: '2025' }));
+    fixture.detectChanges();
+
+    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledOnceWith(
+      '867355',
+      2025,
+    );
+    expect(component.enrichedLocation).toEqual(jasmine.objectContaining(enrichedLocation));
+    expect(component.isGeeOnly).toBeFalse();
+  });
+
+  it('does not add a year to a GEE-only route or reload it when the tab changes', () => {
+    mockRouter.navigate.calls.reset();
+    mockLocationService.getLocationByOrganizationId.calls.reset();
+    routeQueryParamMap$.next(convertToParamMap({ display_year: 'null' }));
+    routeParamMap$.next(
+      convertToParamMap({ organizationSlug: '867355-junagadh-india', tab: 'solutions' }),
+    );
+    fixture.detectChanges();
+
+    expect(mockLocationService.getLocationByOrganizationId).toHaveBeenCalledTimes(1);
+    expect(mockRouter.navigate).not.toHaveBeenCalled();
+  });
+
+  it('fetches the enriched record on a direct link and keeps it when the tab changes', () => {
+    const enrichedLocation = { organizationId: 999, displayYear: 2025, messageStatus: 'Warning' };
+    mockLocationService.getEnrichedLocationNames.and.returnValue(of([enrichedLocation as any]));
+    mockLocationService.getEnrichedLocationNames.calls.reset();
+
+    routeParamMap$.next(convertToParamMap({ organizationSlug: '999-elsewhere' }));
+    routeParamMap$.next(convertToParamMap({ organizationSlug: '999-elsewhere', tab: 'actions' }));
+    fixture.detectChanges();
+
+    expect(mockLocationService.getEnrichedLocationNames).toHaveBeenCalledTimes(1);
+    expect(component.enrichedLocation).toEqual(enrichedLocation as any);
+    const card = fixture.debugElement.query(By.directive(StubLocationCardComponent));
+    expect(card.componentInstance.disclosureSummary()).toEqual(enrichedLocation);
+  });
+
+  it('still shows the profile when the enriched record cannot be fetched', () => {
+    spyOn(console, 'error');
+    mockLocationService.getEnrichedLocationNames.and.returnValue(
+      throwError(() => new Error('bad data')),
+    );
+    routeParamMap$.next(convertToParamMap({ organizationSlug: '999-elsewhere' }));
+    fixture.detectChanges();
+
+    expect(component.locationData).toEqual(MOCK_LOCATION_DATA);
+    expect(component.enrichedLocation).toBeNull();
   });
 
   it('resolves malformed year query parameters to the latest profile year', () => {

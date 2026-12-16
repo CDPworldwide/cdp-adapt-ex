@@ -314,6 +314,7 @@ class LocationDetailsRepository:
                     DimCentral.discloser_country_or_area,
                     DimCentral.current_pop,
                     DimCentral.disclosure_status,
+                    DimCentral.public_status,
                     DimCentral.disclosing_year,
                 )
                 .where(
@@ -331,11 +332,18 @@ class LocationDetailsRepository:
                     country=row.discloser_country_or_area,
                     population=row.current_pop,
                     disclosure_status=row.disclosure_status,
+                    public_status=row.public_status,
                     disclosing_year=row.disclosing_year,
                 )
                 for row in results
                 if row.disclosing_organization
             ]
+
+    async def get_latest_disclosing_year(self) -> int | None:
+        """Return the latest disclosure year present in DimCentral."""
+        async with AsyncSession(self.engine) as session:
+            statement = select(func.max(DimCentral.disclosing_year))
+            return (await session.exec(statement)).first()
 
     async def get_location_seo_summaries(self) -> List[LocationSeoSummary]:
         """Return lightweight organization data for build-time SEO page generation."""

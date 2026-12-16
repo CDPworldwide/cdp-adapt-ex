@@ -41,6 +41,7 @@ class OrganizationSummary(SQLModel):
     # "Submitted" if the jurisdiction returned a questionnaire to CDP this
     # cycle, "non-disclosed" otherwise.
     disclosure_status: str | None = None
+    public_status: str | None = None
     is_reporting_leader: bool = False
 
 

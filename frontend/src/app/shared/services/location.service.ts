@@ -7,7 +7,7 @@ import {
   type LocationNamesResponse,
 } from '@pac-api/client';
 import type { LocationProfile, LocationResponse } from '@pac-api/client';
-import { LocationSuggestion } from './location-suggestion';
+import type { EnrichedLocationSuggestion, LocationNameRecord } from './location-suggestion';
 import { createApiClient } from './api-client';
 import { LanguageService } from './language.service';
 import { normalizeTranslationLanguage } from './translation-language.util';
@@ -15,11 +15,7 @@ import {
   buildOrganizationSlugSegment,
   extractOrganizationIdFromRouteSegment,
 } from '../utils/org-slug.util';
-
-type LocationNameSummary = LocationNamesResponse['locations'][number] & {
-  disclosure_status?: string | null;
-  is_reporting_leader?: boolean;
-};
+import { LocationEnrichmentService } from './location-enrichment.service';
 
 @Injectable({
   providedIn: 'root',
@@ -27,6 +23,7 @@ type LocationNameSummary = LocationNamesResponse['locations'][number] & {
 export class LocationService {
   private client = createApiClient();
   private languageService = inject(LanguageService);
+  private locationEnrichmentService = inject(LocationEnrichmentService);
 
   getLocation(locationName: string): Observable<LocationProfile> {
     return from(
@@ -75,7 +72,29 @@ export class LocationService {
     );
   }
 
-  getAllLocationNames(): Observable<LocationSuggestion[]> {
+  getEnrichedLocationNames(): Observable<EnrichedLocationSuggestion[]> {
+    return this.getLocationNamesResponse().pipe(
+      map(({ locations, latestDisclosingYear }) => {
+        const records = this.toLocationNameRecords(locations);
+        if (latestDisclosingYear == null) {
+          if (records.length > 0) {
+            throw new Error('Location records were returned without a latest disclosing year.');
+          }
+          return [];
+        }
+
+        return this.locationEnrichmentService.enrich(records, latestDisclosingYear);
+      }),
+    );
+  }
+
+  getAllLocationNameRecords(): Observable<LocationNameRecord[]> {
+    return this.getLocationNamesResponse().pipe(
+      map(({ locations }) => this.toLocationNameRecords(locations)),
+    );
+  }
+
+  private getLocationNamesResponse(): Observable<LocationNamesResponse> {
     return from(
       getAllLocationNamesApiV1LocationsNamesGet({
         client: this.client,
@@ -86,54 +105,39 @@ export class LocationService {
           throw response.error;
         }
 
-        const suggestions: LocationSuggestion[] = (
-          response.data as LocationNamesResponse
-        ).locations.flatMap((location) => {
-          const locationSummary = location as LocationNameSummary;
-
-          if (!location.name) {
-            return [];
-          }
-
-          return [
-            {
-              organizationId: location.id,
-              slug: buildOrganizationSlugSegment(location.id, location.name, location.country),
-              name: location.name,
-              country: location.country?.trim() || undefined,
-              // `disclosure_status` is "Submitted" if the jurisdiction returned
-              // a questionnaire this cycle, or "Amended" if they updated a
-              // prior submission. Both count as disclosers. Anything else
-              // (including "non-disclosed" or NULL) is treated as a non-discloser.
-              disclosesToCDP: ['Submitted', 'Amended'].includes(
-                locationSummary.disclosure_status ?? '',
-              ),
-              isReportingLeader: locationSummary.is_reporting_leader ?? false,
-              year: location.disclosing_year,
-            },
-          ];
-        });
-        return this.keepMostRecentLocationPerOrganization(suggestions);
+        return response.data as LocationNamesResponse;
       }),
       catchError((error) => {
         console.error('Error fetching location names:', error);
-        return of([]);
+        return of({ locations: [], latestDisclosingYear: null });
       }),
     );
   }
 
-  private keepMostRecentLocationPerOrganization(
-    suggestions: LocationSuggestion[],
-  ): LocationSuggestion[] {
-    const mostRecentByOrganization = new Map<number, LocationSuggestion>();
-    for (const suggestion of suggestions) {
-      const current = mostRecentByOrganization.get(suggestion.organizationId);
-      if (!current || suggestion.year > current.year) {
-        mostRecentByOrganization.set(suggestion.organizationId, suggestion);
+  private toLocationNameRecords(
+    locations: LocationNamesResponse['locations'],
+  ): LocationNameRecord[] {
+    return locations.flatMap((location) => {
+      if (!location.name) {
+        return [];
       }
-    }
 
-    return [...mostRecentByOrganization.values()];
+      return [
+        {
+          organizationId: location.id,
+          slug: buildOrganizationSlugSegment(location.id, location.name, location.country),
+          name: location.name,
+          country: location.country?.trim() || undefined,
+          disclosureStatus: location.disclosure_status ?? null,
+          publicStatus: location.public_status ?? null,
+          // Both "Submitted" and "Amended" are disclosures; all other statuses
+          // are treated as non-disclosures.
+          disclosesToCDP: ['Submitted', 'Amended'].includes(location.disclosure_status ?? ''),
+          isReportingLeader: location.is_reporting_leader ?? false,
+          year: location.disclosing_year,
+        },
+      ];
+    });
   }
 
   private locationTranslationQuery(): { target_language: string } {

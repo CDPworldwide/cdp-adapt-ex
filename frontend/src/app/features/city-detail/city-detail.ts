@@ -22,6 +22,11 @@ import {
   buildOrganizationSlugSegment,
   extractOrganizationIdFromRouteSegment,
 } from '../../shared/utils/org-slug.util';
+import type {
+  EnrichedLocationSuggestion,
+  LocationDetailNavigationState,
+} from '../../shared/services/location-suggestion';
+import type { LocationPin } from '@pac-api/client';
 
 const DEFAULT_TAB: LocationCardTabKey = 'hazards';
 const VALID_TABS: readonly LocationCardTabKey[] = ['hazards', 'actions', 'solutions'];
@@ -50,6 +55,10 @@ export class CityDetailPageComponent implements OnInit {
   isLoading = true;
   isNotFound = false;
   organizationId: string | null = null;
+  displayYear: number | null = null;
+  isGeeOnly = false;
+  enrichedLocation: EnrichedLocationSuggestion | null = null;
+  selectedPin: LocationPin | null = null;
   private organizationRouteSegment: string | null = null;
   activeTab: LocationCardTabKey = DEFAULT_TAB;
   isAiOpen = false;
@@ -60,6 +69,7 @@ export class CityDetailPageComponent implements OnInit {
   private loadedOrganizationId: string | null = null;
   private loadedLanguage: string | null = null;
   private locationLoadRequestId = 0;
+  private enrichmentRequestedFor: string | null = null;
   private isChatRoute = false;
 
   private destroyRef = inject(DestroyRef);
@@ -99,7 +109,17 @@ export class CityDetailPageComponent implements OnInit {
     combineLatest([this.route.paramMap, this.route.queryParamMap, this.route.data])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([params, queryParams, data]) => {
-        const selectedYear = getValidDisclosingYear(queryParams.get('disclosing_year'));
+        const hasDisplayYear = queryParams.has('display_year');
+        const displayYearParam = queryParams.get('display_year');
+        const isGeeOnly = hasDisplayYear && displayYearParam === 'null';
+        const selectedYear = hasDisplayYear
+          ? isGeeOnly
+            ? null
+            : getValidDisclosingYear(displayYearParam)
+          : getValidDisclosingYear(queryParams.get('disclosing_year'));
+        const wasGeeOnly = this.isGeeOnly;
+        this.displayYear = selectedYear;
+        this.isGeeOnly = isGeeOnly;
         this.routeDisclosingYear = selectedYear;
         const organizationSegment = params.get('organizationSlug') ?? params.get('organizationId');
         const organizationId = extractOrganizationIdFromRouteSegment(organizationSegment);
@@ -119,9 +139,22 @@ export class CityDetailPageComponent implements OnInit {
           return;
         }
 
+        this.setNavigationContext(Number(organizationId));
+
+        if (hasDisplayYear && !isGeeOnly && selectedYear === null) {
+          console.error(`Invalid display year in location route: ${displayYearParam}`);
+          this.isLoading = false;
+          this.isNotFound = true;
+          this.locationData = null;
+          return;
+        }
+
+        this.loadEnrichedLocation(organizationId);
+
         if (
           this.loadedOrganizationId !== organizationId ||
-          this.loadedDisclosingYear !== selectedYear
+          // A GEE-only route has no year, so it never matches the year that was loaded.
+          (this.loadedDisclosingYear !== selectedYear && !(isGeeOnly && wasGeeOnly))
         ) {
           this.loadedOrganizationId = organizationId;
           this.loadLocationByOrganizationId(organizationId, selectedYear);
@@ -288,6 +321,47 @@ export class CityDetailPageComponent implements OnInit {
       });
   }
 
+  private setNavigationContext(organizationId: number): void {
+    const state = this.browserLocation.getState() as Partial<LocationDetailNavigationState> | null;
+
+    if (state?.enrichedLocation?.organizationId === organizationId) {
+      this.enrichedLocation = state.enrichedLocation;
+    } else if (this.enrichedLocation?.organizationId !== organizationId) {
+      // Switching tabs drops the navigation state, so keep what we have for the same org.
+      this.enrichedLocation = null;
+    }
+
+    const selectedPin = state?.selectedPin;
+    this.selectedPin = selectedPin?.organizationId === organizationId ? selectedPin : null;
+  }
+
+  // Direct links arrive without navigation state. The page works without this record: the banner
+  // then only describes the year on screen.
+  private loadEnrichedLocation(organizationId: string): void {
+    if (this.enrichmentRequestedFor === organizationId) {
+      return;
+    }
+    this.enrichmentRequestedFor = organizationId;
+    if (this.enrichedLocation) {
+      return;
+    }
+
+    this.locationService
+      .getEnrichedLocationNames()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (locations) => {
+          if (this.organizationId !== organizationId) {
+            return;
+          }
+          this.enrichedLocation =
+            locations.find((location) => location.organizationId === Number(organizationId)) ??
+            null;
+        },
+        error: (error) => console.error('Error fetching enriched location details:', error),
+      });
+  }
+
   private isCurrentLocationRequest(
     organizationId: string,
     language: string,
@@ -348,7 +422,7 @@ export class CityDetailPageComponent implements OnInit {
     locationData: LocationData,
     disclosingYear: number | null,
   ): void {
-    if (!this.organizationId) {
+    if (!this.organizationId || this.isGeeOnly) {
       return;
     }
 

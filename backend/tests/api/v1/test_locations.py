@@ -329,6 +329,8 @@ async def test_get_all_location_names_returns_organization_summaries(
             country="India",
             population=320250,
             disclosing_year=2025,
+            disclosure_status="Submitted",
+            public_status="Public",
         ),
         OrganizationSummary(
             id=129421,
@@ -336,11 +338,14 @@ async def test_get_all_location_names_returns_organization_summaries(
             country="United Kingdom of Great Britain and Northern Ireland",
             population=8982000,
             disclosing_year=2025,
+            disclosure_status="Amended",
+            public_status="Non-Public",
         ),
     ]
     mock_location_details_service.get_all_location_summaries.return_value = (
         expected_locations
     )
+    mock_location_details_service.get_latest_disclosing_year.return_value = 2026
 
     app.dependency_overrides[get_location_details_service] = (
         lambda: mock_location_details_service
@@ -349,10 +354,12 @@ async def test_get_all_location_names_returns_organization_summaries(
     response = await client.get("/api/v1/locations/names")
 
     assert response.status_code == 200
+    assert response.json()["latestDisclosingYear"] == 2026
     assert response.json()["locations"] == [
         location.model_dump(by_alias=True) for location in expected_locations
     ]
     mock_location_details_service.get_all_location_summaries.assert_awaited_once_with()
+    mock_location_details_service.get_latest_disclosing_year.assert_awaited_once_with()
     app.dependency_overrides.clear()
 
 
