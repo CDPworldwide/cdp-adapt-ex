@@ -21,10 +21,7 @@ import { ProtectedTranslationHtmlPipe } from '../../../shared/pipes/protected-tr
 import { InfoIconComponent, ArrowRightIconComponent } from '../../../shared/icons';
 import { ShowMoreButtonComponent } from '../../../shared/components/show-more-button/show-more-button.component';
 import { EdgeCaseBannerComponent } from '../edge-case-banner/edge-case-banner.component';
-import {
-  getEdgeCaseBannerVariant,
-  type EdgeCaseBannerVariant,
-} from '../edge-case-banner/edge-case-banner.util';
+import type { EdgeCaseBanner } from '../edge-case-banner/edge-case-banner.util';
 import {
   type AdaptationAction,
   type Hazard,
@@ -55,6 +52,7 @@ import { hazardProperties, locationProperties } from '../../../core/analytics/an
 })
 export class HazardsComponent implements AfterViewInit, OnDestroy {
   @Input() data: LocationProfile | null = null;
+  @Input() banner: EdgeCaseBanner | null = null;
   @Input() jurisdictionBounds?: google.maps.LatLngBounds;
 
   @Output() exploreActions = new EventEmitter<Hazard>();
@@ -96,10 +94,6 @@ export class HazardsComponent implements AfterViewInit, OnDestroy {
         // for Sustainability e.V." so the badge reads as the common name.
         .map((s) => s.replace(/\s+e\.?\s*v\.?\s*$/i, ''))
     );
-  }
-
-  get bannerVariant(): EdgeCaseBannerVariant {
-    return getEdgeCaseBannerVariant(this.data?.publicStatus, this.data?.hazards?.hazards);
   }
 
   // Public orgs show only their own disclosed hazards — never supplemented with
@@ -281,13 +275,12 @@ export class HazardsComponent implements AfterViewInit, OnDestroy {
   getActionsCountForHazard(hazard: Hazard): number {
     if (!this.data?.governmentActions?.actions) return 0;
 
-    return this.data.governmentActions.actions.filter(
-      (action: AdaptationAction) =>
-        action.hazardsAddressed?.some(
-          (h: Hazard) =>
-            h.hazardType === hazard.hazardType &&
-            (h.otherHazardDetails || '') === (hazard.otherHazardDetails || ''),
-        ),
+    return this.data.governmentActions.actions.filter((action: AdaptationAction) =>
+      action.hazardsAddressed?.some(
+        (h: Hazard) =>
+          h.hazardType === hazard.hazardType &&
+          (h.otherHazardDetails || '') === (hazard.otherHazardDetails || ''),
+      ),
     ).length;
   }
 

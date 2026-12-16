@@ -71,6 +71,10 @@ describe('GovernmentActionsComponent', () => {
     const translateService = TestBed.inject(TranslateService);
     translateService.setTranslation('en', {
       locationCard: {
+        hazardOverview: {
+          source: 'Source: ',
+          disclosureLine: '{{location}}, {{country}} {{year}} disclosure',
+        },
         hazardNames: {
           EXTREME_HEAT: 'Extreme Heat',
           DROUGHT: 'Drought',
@@ -105,6 +109,43 @@ describe('GovernmentActionsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('disclosure source line', () => {
+    const sourceLine = () =>
+      fixture.nativeElement.querySelector('[data-testid="actions-disclosure-source"]');
+
+    beforeEach(() => {
+      component.data = mockDataWithGoalsAndActions;
+      component.locationName = 'Springfield';
+      component.countryName = 'United States of America';
+      component.disclosureYear = 2026;
+    });
+
+    it('names the disclosure the actions come from', () => {
+      fixture.detectChanges();
+
+      expect(sourceLine()?.textContent).toContain('Springfield');
+      expect(sourceLine()?.textContent).toContain('2026');
+    });
+
+    it('names the older year when the latest report cannot be shown', () => {
+      component.disclosureYear = 2025;
+      component.banner = {
+        variant: 'latest-not-disclosed',
+        params: { year: 2026, displayYear: 2025 },
+      };
+      fixture.detectChanges();
+
+      expect(sourceLine()?.textContent).toContain('2025');
+    });
+
+    it('is hidden when the page has no public disclosure to cite', () => {
+      component.banner = { variant: 'non-public', params: { year: 2026 } };
+      fixture.detectChanges();
+
+      expect(sourceLine()).toBeNull();
+    });
   });
 
   it('should show empty-state descriptions when everything is empty', () => {

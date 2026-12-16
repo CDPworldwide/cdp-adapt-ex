@@ -96,6 +96,94 @@ describe('LocationEnrichmentService', () => {
     ]);
   });
 
+  describe('with more than two disclosing years', () => {
+    const summaryFor = (records: LocationNameRecord[], latestYear = 2027) => {
+      const [{ messageStatus, displayYear, hasEverDisclosed }] = service.enrich(
+        records,
+        latestYear,
+      );
+      return { messageStatus, displayYear, hasEverDisclosed };
+    };
+
+    it('falls back to the most recent public year, even across a gap', () => {
+      expect(summaryFor([record(1, 2025, 'Submitted', 'Public')])).toEqual({
+        messageStatus: 'Warning',
+        displayYear: 2025,
+        hasEverDisclosed: true,
+      });
+    });
+
+    it('falls back to the newest of several earlier public years', () => {
+      const records = [
+        record(1, 2025, 'Submitted', 'Public'),
+        record(1, 2026, 'Submitted', 'Public'),
+        record(1, 2027, 'Submitted', 'Non-Public'),
+      ];
+
+      expect(summaryFor(records)).toEqual({
+        messageStatus: 'Advisory',
+        displayYear: 2026,
+        hasEverDisclosed: true,
+      });
+    });
+
+    it('shows the latest year once it is public, whatever came before', () => {
+      const records = [
+        record(1, 2025, 'Submitted', 'Non-Public'),
+        record(1, 2026, 'Non-Disclosed', 'GEE-Derived'),
+        record(1, 2027, 'Submitted', 'Public'),
+      ];
+
+      expect(summaryFor(records)).toEqual({
+        messageStatus: 'None',
+        displayYear: 2027,
+        hasEverDisclosed: true,
+      });
+    });
+
+    it('treats an org that never disclosed in any year as never disclosed', () => {
+      const records = [
+        record(1, 2025, 'Non-Disclosed', 'GEE-Derived'),
+        record(1, 2026, 'Non-Disclosed', 'GEE-Derived'),
+        record(1, 2027, 'Non-Disclosed', 'GEE-Derived'),
+      ];
+
+      expect(summaryFor(records)).toEqual({
+        messageStatus: 'Warning',
+        displayYear: null,
+        hasEverDisclosed: false,
+      });
+    });
+
+    it('moves on to 2028, showing 2027 when 2028 was not disclosed', () => {
+      const records = [
+        record(1, 2025, 'Submitted', 'Public'),
+        record(1, 2026, 'Non-Disclosed', 'GEE-Derived'),
+        record(1, 2027, 'Submitted', 'Public'),
+        record(1, 2028, 'Non-Disclosed', 'GEE-Derived'),
+      ];
+
+      expect(summaryFor(records, 2028)).toEqual({
+        messageStatus: 'Warning',
+        displayYear: 2027,
+        hasEverDisclosed: true,
+      });
+    });
+
+    it('moves on to 2028, showing 2028 once it is public', () => {
+      const records = [
+        record(1, 2027, 'Submitted', 'Public'),
+        record(1, 2028, 'Amended', 'Public'),
+      ];
+
+      expect(summaryFor(records, 2028)).toEqual({
+        messageStatus: 'None',
+        displayYear: 2028,
+        hasEverDisclosed: true,
+      });
+    });
+  });
+    
   it('uses the latest-year record only when that record is a public disclosure', () => {
     const results = service.enrich(
       [
