@@ -183,6 +183,25 @@ describe('LocationEnrichmentService', () => {
       });
     });
   });
+    
+  it('uses the latest-year record only when that record is a public disclosure', () => {
+    const results = service.enrich(
+      [
+        record(1, 2025, 'Submitted', 'Public'),
+        record(1, 2026, 'Submitted', 'Non-Public'),
+        record(1, 2026, 'Submitted', 'Public'),
+      ],
+      2026,
+    );
+
+    expect(results[0]).toEqual(
+      jasmine.objectContaining({
+        displayYear: 2025,
+        year: 2025,
+        messageStatus: 'Advisory',
+      }),
+    );
+  });
 
   it('returns no enriched suggestions when there are no records', () => {
     expect(service.enrich([], 2026)).toEqual([]);
