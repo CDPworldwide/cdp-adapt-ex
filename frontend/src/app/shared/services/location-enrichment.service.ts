@@ -52,9 +52,8 @@ export class LocationEnrichmentService {
       record.year > latest.year ? record : latest,
     );
     const latestYearRecord = records.find((record) => record.year === latestDisclosingYear);
-    const latestPublicRecord = records.find(
-      (record) => record.year === latestDisclosingYear && isPublicDisclosure(record),
-    );
+    const latestPublicRecord =
+      latestYearRecord && isPublicDisclosure(latestYearRecord) ? latestYearRecord : undefined;
     const mostRecentPreviousPublicRecord = records
       .filter((record) => record.year < latestDisclosingYear && isPublicDisclosure(record))
       .reduce<LocationNameRecord | undefined>(
