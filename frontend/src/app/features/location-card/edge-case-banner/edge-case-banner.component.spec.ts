@@ -27,9 +27,9 @@ describe('EdgeCaseBannerComponent', () => {
     ['no-hazards', 'bg-cdp-purple', 'No hazards disclosed'],
     ['non-public', 'bg-cdp-neutral-01', '2026 report not available for public view'],
     ['latest-non-public', 'bg-cdp-neutral-01', 'comes from its 2025 disclosure'],
-    ['latest-not-disclosed', 'bg-cdp-purple', 'Did not disclose in 2026'],
-    ['not-disclosed', 'bg-cdp-purple', 'Did not disclose in 2026'],
-    ['never-disclosed', 'bg-cdp-purple', 'Not disclosed in 2025 or 2026'],
+    ['latest-not-disclosed', 'bg-cdp-purple', '2026 report not available'],
+    ['not-disclosed', 'bg-cdp-purple', '2026 report not available'],
+    ['never-disclosed', 'bg-cdp-purple', '2026 report not available'],
   ];
   for (const [variant, background, text] of cases) {
     it(`renders the ${variant} banner`, () => {
@@ -39,4 +39,21 @@ describe('EdgeCaseBannerComponent', () => {
       expect(banner.textContent).not.toContain('{{');
     });
   }
+
+  // Banners for orgs that didn't respond share one title; the description says what is shown.
+  const descriptions: [EdgeCaseBannerVariant, string][] = [
+    ['latest-not-disclosed', 'comes from its 2025 disclosure'],
+    ['not-disclosed', 'did not disclose to CDP in 2026'],
+    ['never-disclosed', 'did not disclose to CDP in 2025 or 2026'],
+  ];
+  for (const [variant, text] of descriptions) {
+    it(`explains the ${variant} case in the description`, () => {
+      expect(render(variant).textContent).toContain(text);
+    });
+  }
+
+  // e.g. non-public in 2025 and nothing in 2026: the earlier non-public report isn't mentioned.
+  it('does not mention a non-public report when the latest year was not disclosed', () => {
+    expect(render('not-disclosed').textContent).not.toContain('not public');
+  });
 });

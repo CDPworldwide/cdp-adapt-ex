@@ -13,8 +13,8 @@
       "noDataBody": "We don't yet have data to display for this location. We're continually expanding our coverage with historical disclosures and additional trusted data sources.",
       "searchSuggestions": "Suggestions",
       "noResults": "No locations match '{{query}}'",
-      "disclosesToCdp": "Jurisdiction disclosed through CDP in 2025",
-      "noDisclosures": "Jurisdiction did not disclose in 2025; hazard information and action ideas are available"
+      "disclosesToCdp": "Jurisdiction disclosed through CDP in {{previousYear}} or {{year}}",
+      "noDisclosures": "Jurisdiction did not disclose in {{previousYear}} or {{year}}; hazard information and action ideas are available"
     },
     "legend": {
       "cities": "Cities",
@@ -204,17 +204,17 @@
         "button": "Why disclose?"
       },
       "latestNotDisclosedBanner": {
-        "title": "Did not disclose in {{year}}",
+        "title": "{{year}} report not available",
         "description": "This jurisdiction did not disclose to CDP in {{year}}. <strong>The information on this page comes from its {{displayYear}} disclosure.</strong>",
         "button": "Why disclose?"
       },
       "notDisclosedBanner": {
-        "title": "Did not disclose in {{year}}",
+        "title": "{{year}} report not available",
         "description": "This jurisdiction did not disclose to CDP in {{year}}. <strong>All hazard information displayed on this page is sourced from CDP analysis.</strong>",
         "button": "Why disclose?"
       },
       "noReportAvailableBanner": {
-        "title": "Not disclosed in {{previousYear}} or {{year}}",
+        "title": "{{year}} report not available",
         "description": "This jurisdiction did not disclose to CDP in {{previousYear}} or {{year}}. <strong>All hazard information displayed on this page is sourced from CDP analysis.</strong>",
         "button": "Why disclose?"
       },

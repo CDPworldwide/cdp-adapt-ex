@@ -184,6 +184,10 @@ describe('MainSearchComponent', () => {
     expect(component.allLocations).toEqual(MOCK_SUGGESTIONS);
   });
 
+  it('names the latest disclosure year and the one before it in the suggestions legend', () => {
+    expect(component.legendYears).toEqual({ year: 2025, previousYear: 2024 });
+  });
+
   it('loads the disclosure trends summary for its configured year', async () => {
     const summary = await firstValueFrom(component.disclosureTrendsSummary);
     const expectedSummary = STATIC_DISCLOSURE_TRENDS[environment.disclosureTrendsSummaryYear];

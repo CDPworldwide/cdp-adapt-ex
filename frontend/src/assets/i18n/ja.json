@@ -10,11 +10,11 @@
       "noDataTitle": "{{location}}に関する開示データは現在ご利用いただけません",
       "noDataBody": "この場所に関するデータは、現時点ではまだ提供していません。過去の開示情報や信頼できるデータソースを追加し、情報提供範囲を継続的に拡大しています。",
       "searchSuggestions": "検索候補",
-      "disclosesToCdp": "CDPへの場所情報報告",
+      "disclosesToCdp": "この管轄区域は{{previousYear}}年または{{year}}年にCDPを通じて開示しました",
       "searchOrSelect": "場所を検索",
       "orExploreOnMap": "または地図で探す",
       "noResults": "'{{query}}'に一致する場所はありません",
-      "noDisclosures": "この管轄区域は開示していません。ハザード情報と行動案は利用できます"
+      "noDisclosures": "この管轄区域は{{previousYear}}年と{{year}}年のいずれも開示していません。ハザード情報と行動案は利用できます"
     },
     "description": {
       "text": "世界各地の都市、州、地域が資金調達を求めている、地域の気候リスク、対策および適応プロジェクトを閲覧する",
@@ -216,17 +216,17 @@
         "button": "開示する理由"
       },
       "latestNotDisclosedBanner": {
-        "title": "{{year}}年は開示していません",
+        "title": "{{year}}年のレポートはありません",
         "description": "この管轄区域は{{year}}年にCDPへ開示していません。<strong>このページの情報は{{displayYear}}年の開示に基づいています。</strong>",
         "button": "開示する理由"
       },
       "notDisclosedBanner": {
-        "title": "{{year}}年は開示していません",
+        "title": "{{year}}年のレポートはありません",
         "description": "この管轄区域は{{year}}年にCDPへ開示していません。<strong>このページに表示されるすべてのハザード情報はCDPの分析に基づいています。</strong>",
         "button": "開示する理由"
       },
       "noReportAvailableBanner": {
-        "title": "{{previousYear}}年と{{year}}年は開示していません",
+        "title": "{{year}}年のレポートはありません",
         "description": "この管轄区域は{{previousYear}}年と{{year}}年のいずれもCDPへ開示していません。<strong>このページに表示されるすべてのハザード情報はCDPの分析に基づいています。</strong>",
         "button": "開示する理由"
       },

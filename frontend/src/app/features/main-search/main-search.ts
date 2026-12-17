@@ -83,6 +83,8 @@ export class MainSearchComponent implements OnInit {
   private defaultSuggestions: LocationSuggestion[] = [];
   filteredLocations!: Observable<LocationSuggestion[]>;
   private readonly allLocations$ = new BehaviorSubject<EnrichedLocationSuggestion[] | null>(null);
+  // Years named in the suggestions legend: the latest disclosure year and the one before it.
+  legendYears: { year: number; previousYear: number } | null = null;
   activeSuggestionIndex = -1;
   private visibleSuggestions: LocationSuggestion[] = [];
   selectedMapCategoryFilter: MapCategoryFilter = 'all';
@@ -142,6 +144,8 @@ export class MainSearchComponent implements OnInit {
       .subscribe({
         next: (names) => {
           this.allLocations = names;
+          const year = names[0]?.latestDisclosingYear;
+          this.legendYears = year ? { year, previousYear: year - 1 } : null;
 
           this.defaultSuggestions = [...names]
             .map((loc) => ({
