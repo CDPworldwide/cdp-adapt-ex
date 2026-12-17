@@ -9,8 +9,10 @@ on:
       - ".github/workflows/backend-deploy.yml"
   workflow_dispatch:
 
+# An edit that doesn't change the title is skipped by the job below, so give it its
+# own group: otherwise it cancels the real deploy still running for that PR.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}${{ (github.event.action == 'edited' && github.event.changes.title == null) && format('-noop-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 env:
@@ -30,7 +32,7 @@ env:
 jobs:
   deploy:
     name: Backend preview / deploy
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: github.event_name != 'pull_request' || (github.event.pull_request.draft == false && (github.event.action != 'edited' || github.event.changes.title != null))
     permissions:
       contents: read

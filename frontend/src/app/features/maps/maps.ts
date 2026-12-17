@@ -56,7 +56,7 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
   @ViewChild('map', { static: true }) mapElementRef!: ElementRef;
   private googleMap!: google.maps.Map;
   private markers: Map<
-    string,
+    number,
     { marker: google.maps.marker.AdvancedMarkerElement; orgType: OrgTypeEnum }
   > = new Map();
   private allPins: LocationPin[] = [];
@@ -78,26 +78,54 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
   ) {}
 
   ngOnInit(): void {
-    this.googleMapsLoader.loadApi().subscribe((loaded) => {
-      if (!loaded) return;
-      // Load pins first so the map can boot at the fitted zoom level instead
-      // of animating in from a wider initial view.
-      this.subscriptions.push(
-        this.locationPinsService.getAllLocationPins().subscribe({
-          next: (pins) => {
-            this.allPins = pins;
-            this.initMap(pins);
-            pins.forEach((location) => this.addPin(location));
-            this.applyCategoryFilter();
-          },
-          error: (err) => {
-            console.error('Failed to load location pins:', err);
-            this.allPins = [];
-            this.initMap([]);
-          },
-        }),
-      );
-    });
+    this.subscriptions.push(
+      this.googleMapsLoader.loadApi().subscribe((loaded) => {
+        if (!loaded) return;
+
+        // Load pins first so the map can boot at the fitted zoom level instead
+        // of animating in from a wider initial view.
+        this.subscriptions.push(
+          this.locationPinsService.getAllLocationPins().subscribe({
+            next: (pins) => {
+              this.clearMarkers();
+
+              this.allPins = pins;
+
+              const selectedLocation = this.mapSelectionService.getSelectedLocation();
+              if (
+                selectedLocation &&
+                !pins.some((pin) => pin.organizationId === selectedLocation.organizationId)
+              ) {
+                this.mapSelectionService.clearSelection();
+              }
+
+              if (!this.googleMap) {
+                this.initMap(pins);
+              } else {
+                const { center, zoom } = this.computeFit(pins, this.isDesktop());
+                this.defaultCenter = center;
+                this.defaultZoom = zoom;
+                this.googleMap.setOptions({ minZoom: zoom });
+                this.googleMap.setCenter(center);
+                this.googleMap.setZoom(zoom);
+              }
+
+              pins.forEach((location) => this.addPin(location));
+              this.applyCategoryFilter();
+            },
+            error: (err) => {
+              console.error('Failed to load location pins:', err);
+              this.clearMarkers();
+              this.allPins = [];
+
+              if (!this.googleMap) {
+                this.initMap([]);
+              }
+            },
+          }),
+        );
+      }),
+    );
 
     this.subscriptions.push(
       this.mapSelectionService.selectedMapLocation$.subscribe((location) => {
@@ -107,6 +135,14 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
         this.updateMarkerIcons(location);
       }),
     );
+  }
+
+  private clearMarkers(): void {
+    this.markers.forEach(({ marker }) => {
+      marker.map = null;
+    });
+
+    this.markers.clear();
   }
 
   ngAfterViewInit(): void {}
@@ -122,6 +158,8 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
   }
 
   ngOnDestroy(): void {
+    this.clearMarkers();
+
     if (this.googleMap) {
       this.googleMap = null!;
     }
@@ -211,7 +249,8 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
   }
 
   private addPin(location: LocationPin): void {
-    const isSelected = this.mapSelectionService.getSelectedLocation()?.name === location.name;
+    const isSelected =
+      this.mapSelectionService.getSelectedLocation()?.organizationId === location.organizationId;
     const orgType = location.orgType ?? OrgTypeEnum.CITY;
     const { iconUrl, width, height, zIndex } = this.getPinStyle(orgType, isSelected);
 
@@ -228,7 +267,7 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
       content: pinIcon,
     });
 
-    this.markers.set(location.name, { marker, orgType });
+    this.markers.set(location.organizationId, { marker, orgType });
 
     let lastHandledClickAt = 0;
     const handlePinClick = () => {
@@ -377,8 +416,8 @@ export class Maps implements OnInit, AfterViewInit, OnDestroy, OnChanges {
   }
 
   private updateMarkerIcons(selectedLocation: LocationPin | null): void {
-    this.markers.forEach((markerData, locationName) => {
-      const isSelected = selectedLocation?.name === locationName;
+    this.markers.forEach((markerData, organizationId) => {
+      const isSelected = selectedLocation?.organizationId === organizationId;
       const { iconUrl, width, height, zIndex } = this.getPinStyle(markerData.orgType, isSelected);
 
       const pinIcon = markerData.marker.content as HTMLImageElement;

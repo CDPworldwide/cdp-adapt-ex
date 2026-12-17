@@ -380,6 +380,8 @@ class LocationProfile(APIBaseModel):
 class LocationPin(APIBaseModel):
     """Defines the coordinates for a location pin on the map."""
 
+    organization_id: int
+    disclosing_year: int
     name: str
     lat: float = Field(ge=-90, le=90)
     lng: float = Field(ge=-180, le=180)

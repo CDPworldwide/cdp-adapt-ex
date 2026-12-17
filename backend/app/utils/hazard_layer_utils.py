@@ -38,7 +38,7 @@ _HAZARD_LAYER_CONFIG: dict[HazardEnum, HazardLayerOptions] = {
         source=_WRI_AQUEDUCT_SOURCE,
         partial_image_id_templates={
             "historical": "coastal-flood/coastal-flood_historical_{year1}_rp100",
-            "projected": "coastal-flood/coastal-flood_{scenario}_{year1}_rp100"
+            "projected": "coastal-flood/coastal-flood_{scenario}_{year1}_rp100",
         },
     ),
     HazardEnum.EXTREME_COLD: HazardLayerOptions(
@@ -240,6 +240,9 @@ def get_image_id(
     format_kwargs = {
         "scenario": scenario.value,
     }
+
+    if year_range is None and scenario == ScenarioEnum.HISTORICAL:
+        year_range = config.historical_year_range
 
     # WRI Aqueduct V2 flood assets use RCP scenario naming, not SSP.
     if hazard_name in (HazardEnum.COASTAL_FLOODING, HazardEnum.RIVER_FLOODING):

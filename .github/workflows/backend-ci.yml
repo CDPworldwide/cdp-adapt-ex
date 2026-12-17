@@ -3,7 +3,7 @@ name: Backend CI
 # Runs on pushes to long-lived branches and on every pull request
 on:
   push:
-    branches: [main, production]
+    branches: [main, production, develop]
     paths:
       - "backend/**"
       - ".github/workflows/backend-ci.yml"

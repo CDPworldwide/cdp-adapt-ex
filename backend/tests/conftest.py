@@ -58,7 +58,7 @@ async def client(db_service):
     mock_location_service = MagicMock()
 
     async def get_location_details_by_org_id(
-        disclosing_year: int, organization_id: int
+        disclosing_year: int | None, organization_id: int
     ):
         return LocationProfile(
             disclosing_year=disclosing_year,

@@ -201,6 +201,7 @@ def test_build_system_prompt_scopes_context_to_hazards_tab():
             "organizationId": 1,
             "name": "Test City",
             "countryName": "Test Country",
+            "disclosureYear": 2025,
             "hazards": {
                 "statistics": {"populationExposedPercentage": 50},
                 "hazards": [{"hazard": {"hazardType": "DROUGHT"}}],
@@ -216,15 +217,18 @@ def test_build_system_prompt_scopes_context_to_hazards_tab():
         "organizationId",
         "name",
         "countryName",
+        "disclosureYear",
         "contextArea",
         "hazards",
         "dataProvenance",
     ]
+    assert context["disclosureYear"] == 2025
     assert context["contextArea"] == "hazards"
     assert context["dataProvenance"]["includedTopLevelFields"] == [
         "organizationId",
         "name",
         "countryName",
+        "disclosureYear",
         "contextArea",
         "hazards",
     ]
@@ -422,6 +426,12 @@ def test_system_prompt_contains_review_grounding_guardrails():
     assert "cite every numbered evidence item" in prompt
     assert "Do not wait until the final summary sentence" in prompt
     assert "Never include a `Sources:` block with no inline footnote markers" in prompt
+    assert (
+        "When `disclosureYear` is present in the selected location context, use it in both the disclosure attribution and disclosure fallback footnote"
+        in prompt
+    )
+    assert "including its year when present" in prompt
+    assert "If `disclosureYear` is missing or null, omit the year" in prompt
     assert "always answer with footnotes" in prompt
     assert prompts.LOCATION_CONTEXT_PLACEHOLDER in prompt
     assert "If the user did not ask a substantive question" in prompt
