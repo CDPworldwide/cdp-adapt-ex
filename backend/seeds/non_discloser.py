@@ -1,11 +1,11 @@
-"""A jurisdiction that disclosed in neither 2025 nor 2026 (State of Texas on pre).
+"""A jurisdiction that disclosed in neither 2025 nor 2026.
 
 It has a 2025 non-discloser row and no 2026 row (the 2026 load has no
 non-discloser rows). Opening it should show CDP analysis (GEE-derived hazards)
 with the purple "2026 report not available" banner, saying it did not disclose
 in 2025 or 2026.
 
-ORG_ID is a seed-only id, not the org's id on pre.
+ORG_ID is made up for the seed, so it doesn't match the organization's real ID.
 """
 
 from app.models.location_details import DimCentral, FactHazards

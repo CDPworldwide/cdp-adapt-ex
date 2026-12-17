@@ -1,11 +1,11 @@
-"""A discloser that disclosed non-publicly in 2025 but not in 2026 (Bodrum Municipality on pre).
+"""A discloser that disclosed non-publicly in 2025 but not in 2026.
 
 Like lapsed_discloser it has a 2025 row and no 2026 row, but its 2025 report is
 not public, so there is no public data to fall back on. Opening this org should
 show CDP analysis (GEE-derived hazards) with the purple "2026 report not available"
 banner, without mentioning the non-public 2025 report.
 
-ORG_ID is a seed-only id, not the org's id on pre.
+ORG_ID is made up for the seed, so it doesn't match the organization's real ID.
 """
 
 from app.models.location_details import DimCentral, FactHazards

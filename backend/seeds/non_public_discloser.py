@@ -1,9 +1,9 @@
-"""A discloser that disclosed non-publicly in 2025 and 2026 (Khairahani Municipality on pre).
+"""A discloser that disclosed non-publicly in 2025 and 2026.
 
 It has no public report in either year, so opening it shows CDP analysis (GEE-derived
 hazards) with the gray "2026 report not available for public view" banner.
 
-ORG_ID is a seed-only id, not the org's id on pre.
+ORG_ID is made up for the seed, so it doesn't match the organization's real ID.
 """
 
 from app.models.location_details import DimCentral, FactHazards

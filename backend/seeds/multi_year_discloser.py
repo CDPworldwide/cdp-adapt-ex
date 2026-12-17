@@ -1,4 +1,4 @@
-"""A discloser with both 2025 and 2026 data (North Yorkshire Council on pre).
+"""A discloser with both 2025 and 2026 data.
 
 2026 uses a new set of Action Idea categories ("Nature-based solutions",
 "Infrastructural adaptation", "Planning", ...) instead of the 2025 ones
@@ -20,7 +20,7 @@ _CENTROID = "POINT(-1.42 54.19)"
 _HAZARDS = "Extreme heat|Heavy precipitation|All|Urban flooding|River flooding"
 
 # (year, action_index, rank, category, solution, pct_peers, has_local_action),
-# taken from this org's "All" rows on pre.
+# taken from this org's "All" rows.
 _SOLUTIONS = [
     (
         2025,
