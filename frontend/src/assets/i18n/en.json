@@ -577,12 +577,12 @@
   },
   "methodology": {
     "lastUpdated": "Last updated: {{date}}",
-    "lastUpdatedDate": "April 2026",
+    "lastUpdatedDate": "December 2026",
     "title": "Methodology",
     "intro": "This platform draws data from both CDP's cities, states & regions annual questionnaire and supplemental hazard data to cover the climate hazard that cities, states & regions face and how they are addressing them. It also surfaces insights from around the globe by identifying relevant solutions and actions across cities with similar characteristics.",
     "questionnaire": {
       "title": "CDP's Cities, States & Regions Annual Questionnaire",
-      "body": "Cities are invited to complete the annual questionnaire through the CDP-ICLEI Track and states & regions via the states & regions questionnaire. The questionnaire captures qualitative and quantitative information on topics including governance, climate risk and vulnerability assessments, greenhouse gas emissions inventories, energy consumption, sectoral data, adaptation and mitigation goals, and climate planning and actions. Jurisdictions can update their disclosures through these questionnaires released yearly. The Explorer currently displays data from 2025 public disclosures by cities, states & regions. Additional information and most recent questions can be found <a href=\"https://www.cdpfoundation.net/en/our-work/shaping-disclosure\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">here</a>."
+      "body": "Cities are invited to complete the annual questionnaire through the CDP-ICLEI Track and states & regions via the states & regions questionnaire. The questionnaire captures qualitative and quantitative information on topics including governance, climate risk and vulnerability assessments, greenhouse gas emissions inventories, energy consumption, sectoral data, adaptation and mitigation goals, and climate planning and actions. Jurisdictions can update their disclosures through these questionnaires released yearly. The Explorer currently displays data from 2026 public disclosures by cities, states & regions, or 2025 disclosures where 2026 data is not available. Additional information and most recent questions can be found <a href=\"https://myportal.cdp.net/guidance?utm_source=question_bank&amp;utm_medium=referral&amp;utm_content=button&amp;locale=en\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">here</a>."
     },
     "hazards": {
       "title": "Hazards",
@@ -593,8 +593,8 @@
       },
       "questionnaireData": {
         "title": "Cities, States, and Regions Questionnaire Data",
-        "p1": "Cities, states, and regions are asked to share details on the most significant climate hazards facing their jurisdiction (Question 2.2 in the 2025 <a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">questionnaire</a>). The self-disclosed hazard data may contain information about vulnerable population and sectoral exposure, hazard probability, magnitude of impact, expected hazard changes in intensity or frequency, and the timeframe of expected change. Probability and magnitude responses are given along a five category scale: low, medium-low, medium, medium-high, and high.",
-        "p2": "For each jurisdiction, up to four top hazards are displayed on the platform, primarily ranked based on the average value of their reported probability and magnitude. Proportion of the population exposed to the hazard is used where data is incomplete."
+        "p1": "Cities, states, and regions are asked to share details on the most significant climate hazards facing their jurisdiction (Question 3.2 in the 2026 <a href=\"https://myportal.cdp.net/guidance/questionnaire?tags=&amp;outputType=REPORTING&amp;type=CSTAR&amp;locale=en\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">questionnaire</a>; Question 2.2 in the 2025 questionnaire). The self-disclosed hazard data may contain information about vulnerable population and sectoral exposure, hazard probability, magnitude of impact, expected hazard changes in intensity or frequency, and the timeframe of expected change. Probability and magnitude responses are given along a five-category scale: low, medium-low, medium, medium-high, and high.",
+        "p2": "For each jurisdiction, up to four top hazards are displayed on the platform, primarily ranked based on the average value of their reported probability and magnitude. In 2025, proportion of the population exposed to the hazard was used where data was incomplete; hazards without a score are listed after the scored hazards, in alphabetical order."
       },
       "geeData": {
         "title": "Google Earth Engine and External Data",
@@ -642,50 +642,19 @@
     "governmentActions": {
       "title": "Government Actions",
       "intro": "This tab contains three categories of information from the disclosure:",
-      "listGoals": "Adaptation Goals (Question 5.1 in the <a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">questionnaire</a>)",
-      "listActions": "Actions (Question 9.1)",
-      "listProjects": "Projects (Question 9.3)",
+      "listGoals": "Adaptation Goals (Question 6.1 in the <a href=\"https://myportal.cdp.net/guidance/questionnaire?tags=1813f6d0-4a1c-ec11-9122-0050569900d4%2Cb49df6ea-4a1c-ec11-9122-0050569900d4%2Cac737dfb-4a1c-ec11-9122-0050569900d4%2Cd0e85ccd-e2ec-e811-9111-0050569900d4%2Cca9ade3c-d718-e911-9113-0050569900d4%2Cbe9ce8f6-1618-e911-9113-0050569900d4%2C20d70d1f-d718-e911-9113-0050569900d4%2Cdb8ebd18-831d-e911-9114-0050569900d4%2C762d1fd6-727d-ed11-911f-0050569b0d55%2C2efc1f3f-0758-4a27-bf7f-9280263c1098%2C15039fd0-d618-e911-9113-0050569900d4%2Ccf09859d-db2e-e911-9112-0050569ce4f2%2C5c2fa8df-5ca7-4fa6-a6f6-55e3e3ef8d86&amp;outputType=QUESTIONNAIRE&amp;type=CSTAR&amp;locale=en\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">questionnaire</a>; Question 5.1 in 2025)",
+      "listActions": "Actions (Question 10.1; Question 9.1 in 2025)",
+      "listProjects": "Projects (Question 10.2; Question 9.3 in 2025)",
       "goals": "<strong class=\"font-medium text-cdp-dark\">Adaptation Goals</strong> are adaptation targets based on climate hazards and are typically qualitatively defined.",
       "actions": "<strong class=\"font-medium text-cdp-dark\">Actions</strong> are defined here as the interventions taken to achieve adaptation goals and carry out a given strategy, which can include policies, projects, programs, partnerships, and more. Adaptation action data may include information on the sectors it impacts, attributes of resilience it enhances, co-benefits of the project, population affected, expectations for enhanced resilience timeframe, and funding sources and costs.",
       "projects": "<strong class=\"font-medium text-cdp-dark\">Projects</strong> are specific climate-related initiatives for which jurisdictions are seeking funding, as reported via the questionnaire. Information about projects may include funding needs, project description, financing models, and more.",
+      "projectsCriteria": "<p><strong class=\"font-medium text-cdp-dark\">Minimum criteria:</strong> As part of the data cleaning process, minimum criteria were defined for self-reported project data displayed in the CDP Adaptation and Action Explorer to ensure usability, credibility, and comparability. These criteria establish a baseline level of data quality, allowing incomplete, inconsistent, or otherwise unreliable responses to be filtered out prior to analysis.</p><div class=\"mt-2\">The projects reported include information on the project area and at least one more datapoint:<ul class=\"list-disc pl-5 mt-1 space-y-0.5\"><li>Project title</li><li>Stage of project development</li><li>Status of financing</li><li>Identified financing source(s)</li><li>Project description</li><li>Total cost of project</li><li>Total investment cost needed</li></ul><p class=\"mt-2\">Only public responses are included, and exact duplicate entries are removed. Cost and investment figures are converted to USD and reviewed before use in aggregate figures. Values that are implausible, unsupported by the project description or clearly misreported are corrected or excluded, and investment needed is excluded where it exceeds total cost or the project is fully funded. Projects with excluded values remain in the dataset.</p></div>",
       "outro": "In addition, the Government Actions tab indicates whether the jurisdiction has completed a Climate Risk and Vulnerability Assessment, or has disclosed that they plan to do so."
     },
     "solutions": {
       "title": "Action Ideas",
       "p1": "This tab presents information on relevant actions being taken by peer jurisdictions, derived from actions reported in the questionnaire. Jurisdictions highlighted here are those in the same <a href=\"https://ecoregions.appspot.com/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">biome</a> as a given city, state, or region, with actions that address one or more of the top 4 hazards of the given city, state, or region. <strong class=\"font-medium text-cdp-dark\">Action Ideas</strong> highlight the types of actions that jurisdictions are taking to adapt to climate hazards. Cities, states, and regions choose from an extensive list of solutions that represents a given action when reporting the actions they are taking.",
-      "p2": "These relevant actions from other jurisdictions in the same ecoregion are surfaced to help users explore what others are doing to adapt to climate hazards. Actions from these jurisdictions are collated and then grouped by solution category (e.g. engineered and built environment actions, behavioural actions) and solution type (e.g. sea walls and coastal protection structures, genetic techniques). The full list of solution types can be found under section 9.1 in the <a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">CDP questionnaire guide</a>. From this list, the top 25 solutions are chosen based on those with the highest number of associated actions reported. A maximum of 5 solutions are chosen from a given solution category to highlight a diversity of efforts. For each solution, a subset of actions are selected to display as examples, prioritized by their reporting detail."
-    },
-    "minimumCriteria": {
-      "title": "Minimum criteria: Data cleaning",
-      "intro": "As part of the data cleaning process, minimum criteria were defined for self-reported data displayed in the CDP Adaptation and Action Explorer to ensure usability, credibility, and comparability. These criteria establish a baseline level of data quality, allowing incomplete, inconsistent, or otherwise unreliable responses to be filtered out prior to analysis.",
-      "headers": {
-        "topic": "Topic",
-        "questionNumber": "2025 CDP questionnaire number",
-        "rawData": "Raw data available at",
-        "criteria": "Minimum criteria"
-      },
-      "rows": {
-        "climateHazards": {
-          "topic": "Climate hazards",
-          "criteria": "The climate hazard reported includes information on the type of hazard, the sectors most exposed by the hazard, and a description of the impacts on vulnerable populations and sectors."
-        },
-        "adaptationGoals": {
-          "topic": "Adaptation Goals",
-          "criteria": "The adaptation goal has a title or description, a base year, and a target year greater than or equal to the reporting year (2025)."
-        },
-        "adaptationActions": {
-          "topic": "Adaptation actions",
-          "criteria": "The action reported includes information on the type and category of action, the climate hazards that the action addresses, a description of the action, and the sectors the action applies to."
-        },
-        "projects": {
-          "topic": "Projects",
-          "criteria": "The project reported includes information on the project area and at least one more datapoint:<ul class=\"list-disc pl-5 mt-1 space-y-0.5\"><li>Project title</li><li>Project stage</li><li>Financing status</li><li>Financing model</li><li>Project description</li><li>Total cost</li><li>Investment needed</li></ul>"
-        }
-      },
-      "rawDataLabels": {
-        "cities": "Cities",
-        "statesAndRegions": "States and regions"
-      }
+      "p2": "These relevant actions from other jurisdictions in the same ecoregion are surfaced to help users explore what others are doing to adapt to climate hazards. Actions from these jurisdictions are collated and then grouped by solution category (e.g. nature-based solutions, educational and informational actions) and solution type (e.g. increasing biological diversity, community engagement/education). The full list of solution types can be found under section 10.1 in the <a href=\"https://myportal.cdp.net/guidance/questionnaire?tags=ac737dfb-4a1c-ec11-9122-0050569900d4%2Cd0e85ccd-e2ec-e811-9111-0050569900d4%2Cca9ade3c-d718-e911-9113-0050569900d4%2Cbe9ce8f6-1618-e911-9113-0050569900d4%2C20d70d1f-d718-e911-9113-0050569900d4%2Cdb8ebd18-831d-e911-9114-0050569900d4%2C762d1fd6-727d-ed11-911f-0050569b0d55%2C2efc1f3f-0758-4a27-bf7f-9280263c1098%2C15039fd0-d618-e911-9113-0050569900d4%2Ccf09859d-db2e-e911-9112-0050569ce4f2%2C5c2fa8df-5ca7-4fa6-a6f6-55e3e3ef8d86&amp;outputType=REPORTING&amp;type=CSTAR&amp;locale=en\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">CDP questionnaire guide</a>. From this list, the top 25 solutions are chosen based on those with the highest number of associated actions reported. A maximum of 5 solutions are chosen from a given solution category to highlight a diversity of efforts. For each solution, a subset of actions are selected to display as examples, prioritized by their reporting detail."
     }
   },
   "learnMore": {

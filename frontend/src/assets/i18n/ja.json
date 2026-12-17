@@ -617,20 +617,20 @@
   },
   "methodology": {
     "lastUpdated": "最終更新日: {{date}}",
-    "lastUpdatedDate": "2026年4月",
+    "lastUpdatedDate": "2026年12月",
     "title": "方法論",
     "intro": "このプラットフォームは、CDPが政府向けに毎年実施している報告アンケートと、補足的な災害データの両方を活用し、都市、州、地域が直面する気候変動による災害とその対策を網羅しています。また、類似した特性を持つ都市間で関連する解決策や取り組みを特定することで、世界各地からの知見も提供します。",
     "questionnaire": {
       "title": "CDPの年次アンケート",
-      "body": "都市、州、地域は、CDP-ICLEI Track開示ポータルを通じて、CDPの年次アンケートに回答するよう求められています。このアンケートでは、ガバナンス、気候リスクと脆弱性の評価、温室効果ガス排出量インベントリ、エネルギー消費、セクター別データ、適応と緩和の目標、気候変動対策計画と行動などに関する定性的および定量的な情報を収集します。管轄区域は、毎年公開されるアンケートを通じて開示情報を更新できます。エクスプローラーには現在、2025年の公開データが表示されています。詳細情報と最新の質問は、 <a href=\"https://www.cdpfoundation.net/en/our-work/shaping-disclosure\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">こちらを</a>ご覧ください。"
+      "body": "都市、州、地域は、CDP-ICLEI Track開示ポータルを通じて、CDPの年次アンケートに回答するよう求められています。このアンケートでは、ガバナンス、気候リスクと脆弱性の評価、温室効果ガス排出量インベントリ、エネルギー消費、セクター別データ、適応と緩和の目標、気候変動対策計画と行動などに関する定性的および定量的な情報を収集します。管轄区域は、毎年公開されるアンケートを通じて開示情報を更新できます。エクスプローラーには現在、都市・州・地域による2026年の公開開示データが表示されています。2026年のデータがない場合は、2025年の開示データが表示されます。詳細情報と最新の質問は、 <a href=\"https://myportal.cdp.net/guidance?utm_source=question_bank&amp;utm_medium=referral&amp;utm_content=button&amp;locale=en\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">こちらを</a>ご覧ください。"
     },
     "hazards": {
       "title": "危険",
       "intro": "アンケートを通じて情報を開示した管轄区域については、ハザードデータは主にこの開示情報から得られます。視覚化のための追加のハザード情報およびデータは、Google Earth Engineを通じてアクセスしたリモートセンシングデータおよびモデル由来データから取得されます。",
       "questionnaireData": {
         "title": "都市、州、地域に関するアンケートデータ",
-        "p1": "都市、州、地域は、管轄区域が直面する最も重大な気候変動による災害に関する詳細情報を共有するよう求められています（2025年<a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">アンケート</a>の質問2.2）。自己申告される災害データには、脆弱な人口やセクターの曝露状況、災害発生確率、影響の規模、予想される災害の強度や頻度の変化、および予想される変化の期間に関する情報が含まれる場合があります。発生確率と影響の規模は、低、中低、中、中高、高の5段階の尺度で回答します。",
-        "p2": "各管轄区域ごとに、最大4つの主要な危険要因がプラットフォーム上に表示され、主に報告された発生確率と規模の平均値に基づいて順位付けされます。データが不完全な場合は、その危険要因にさらされる人口の割合が使用されます。"
+        "p1": "都市、州、地域は、管轄区域が直面する最も重大な気候変動による災害に関する詳細情報を共有するよう求められています（2026年<a href=\"https://myportal.cdp.net/guidance/questionnaire?tags=&amp;outputType=REPORTING&amp;type=CSTAR&amp;locale=en\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">アンケート</a>の質問3.2、2025年アンケートの質問2.2）。自己申告される災害データには、脆弱な人口やセクターの曝露状況、災害発生確率、影響の規模、予想される災害の強度や頻度の変化、および予想される変化の期間に関する情報が含まれる場合があります。発生確率と影響の規模は、低、中低、中、中高、高の5段階の尺度で回答します。",
+        "p2": "各管轄区域ごとに、最大4つの主要な危険要因がプラットフォーム上に表示され、主に報告された発生確率と規模の平均値に基づいて順位付けされます。2025年は、データが不完全な場合、その危険要因にさらされる人口の割合が使用されました。スコアのない危険要因は、スコアのある危険要因の後にアルファベット順で表示されます。"
       },
       "geeData": {
         "title": "Google Earth Engineと外部データ",
@@ -682,50 +682,19 @@
     "governmentActions": {
       "title": "政府の行動",
       "intro": "このタブには、開示情報から得られた3つのカテゴリの情報が含まれています。",
-      "listGoals": "適応目標（ <a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">アンケート</a>の質問5.1）",
-      "listActions": "行動（質問9.1）",
-      "listProjects": "プロジェクト（質問9.3）",
+      "listGoals": "適応目標（<a href=\"https://myportal.cdp.net/guidance/questionnaire?tags=1813f6d0-4a1c-ec11-9122-0050569900d4%2Cb49df6ea-4a1c-ec11-9122-0050569900d4%2Cac737dfb-4a1c-ec11-9122-0050569900d4%2Cd0e85ccd-e2ec-e811-9111-0050569900d4%2Cca9ade3c-d718-e911-9113-0050569900d4%2Cbe9ce8f6-1618-e911-9113-0050569900d4%2C20d70d1f-d718-e911-9113-0050569900d4%2Cdb8ebd18-831d-e911-9114-0050569900d4%2C762d1fd6-727d-ed11-911f-0050569b0d55%2C2efc1f3f-0758-4a27-bf7f-9280263c1098%2C15039fd0-d618-e911-9113-0050569900d4%2Ccf09859d-db2e-e911-9112-0050569ce4f2%2C5c2fa8df-5ca7-4fa6-a6f6-55e3e3ef8d86&amp;outputType=QUESTIONNAIRE&amp;type=CSTAR&amp;locale=en\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">アンケート</a>の質問6.1、2025年は質問5.1）",
+      "listActions": "行動（質問10.1、2025年は質問9.1）",
+      "listProjects": "プロジェクト（質問10.2、2025年は質問9.3）",
       "goals": "<strong class=\"font-medium text-cdp-dark\">適応目標と</strong>は、気候変動による災害に基づいた適応目標であり、通常は定性的に定義される。",
       "actions": "ここでいう<strong class=\"font-medium text-cdp-dark\">「行動」</strong>とは、適応目標を達成し、特定の戦略を実行するために講じられる介入策を指し、政策、プロジェクト、プログラム、パートナーシップなどが含まれます。適応行動に関するデータには、影響を受けるセクター、強化されるレジリエンスの特性、プロジェクトの副次的効果、影響を受ける人口、レジリエンス強化の期待期間、資金源と費用に関する情報が含まれる場合があります。",
       "projects": "<strong class=\"font-medium text-cdp-dark\">プロジェクト</strong>とは、アンケートを通じて報告された、各自治体が資金提供を求めている気候変動関連の具体的な取り組みのことです。プロジェクトに関する情報には、資金ニーズ、プロジェクト概要、資金調達モデルなどが含まれます。",
+      "projectsCriteria": "<p><strong class=\"font-medium text-cdp-dark\">最低基準：</strong> データクリーニングプロセスの一環として、使いやすさ、信頼性、比較可能性を確保するため、CDP適応・アクションエクスプローラーに表示される自己申告のプロジェクトデータの最低基準が定義されました。これらの基準はデータ品質のベースラインレベルを確立し、不完全、矛盾、またはその他の理由で信頼性の低い回答を分析前に除外することを可能にします。</p><div class=\"mt-2\">報告されたプロジェクトには、プロジェクト対象地域に関する情報と、少なくとももう1つのデータポイントが含まれています。<ul class=\"list-disc pl-5 mt-1 space-y-0.5\"><li>プロジェクトタイトル</li><li>プロジェクトの開発段階</li><li>資金調達の状況</li><li>特定された資金源</li><li>プロジェクト概要</li><li>プロジェクトの総費用</li><li>必要な総投資額</li></ul><p class=\"mt-2\">公開回答のみを対象とし、完全に重複するエントリは削除しています。費用と投資額は米ドルに換算し、集計値に使用する前に確認しています。不自然な値、プロジェクトの説明と整合しない値、または明らかに誤って報告された値は修正または除外し、必要投資額が総費用を超える場合やプロジェクトの資金が全額確保されている場合は、必要投資額を除外しています。値が除外されたプロジェクトもデータセットには残ります。</p></div>",
       "outro": "さらに、「政府の取り組み」タブには、当該管轄区域が気候リスクおよび脆弱性評価を完了したか、または完了する予定であることを公表したかが表示されます。"
     },
     "solutions": {
       "title": "行動アイデア",
       "p1": "このタブでは、アンケートで報告された行動に基づき、同等の管轄区域が実施している関連行動に関する情報が表示されます。ここで強調表示されている管轄区域は、特定の都市、州、または地域と同じ<a href=\"https://ecoregions.appspot.com/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">生物群系</a>に属し、当該都市、州、または地域の上位4つの災害のうち1つ以上に対処する行動を実施している管轄区域です。<strong class=\"font-medium text-cdp-dark\">行動アイデアで</strong>は、管轄区域が気候変動による災害に適応するために実施している行動の種類が強調表示されます。都市、州、地域は、実施している行動を報告する際に、特定の行動を表す広範な解決策のリストから選択します。",
-      "p2": "同じ生態地域内の他の管轄区域からの関連行動は、ユーザーが気候変動による災害への適応策を調査す​​るのに役立つよう表示されます。これらの管轄区域からの行動は収集され、解決策のカテゴリ（例：工学的および建築環境対策、行動的対策）と解決策のタイプ（例：防潮堤および沿岸保護構造物、遺伝子技術）ごとにグループ化されます。解決策のタイプの全リストは、 <a href=\"https://assets.ctfassets.net/v7uy4j80khf8/2kUa95W53hHnZVPwG3JnO9/27905d3f7ed730f59c80968b95bbe311/2025_CDP-ICLEI_Track_Questionnaire_and_Guidance_with_ToC.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">CDP アンケートガイド</a>のセクション 9.1 に記載されています。このリストから、報告された関連行動の数が最も多い上位 25 の解決策が選択されます。取り組みの多様性を強調するために、特定の解決策カテゴリからは最大 5 つの解決策が選択されます。各解決策について、例として表示される行動のサブセットが選択されます。"
-    },
-    "minimumCriteria": {
-      "title": "最低限の基準: データクリーニング",
-      "intro": "データクリーニングプロセスの一環として、使いやすさ、信頼性、比較可能性を確保するため、CDP適応・アクションエクスプローラーに表示される自己申告データの最低基準が定義されました。これらの基準はデータ品質のベースラインレベルを確立し、不完全、矛盾、またはその他の理由で信頼性の低い回答を分析前に除外することを可能にします。",
-      "headers": {
-        "topic": "トピック",
-        "questionNumber": "2025年CDPアンケート番号",
-        "rawData": "生データは以下で入手可能です。",
-        "criteria": "最低基準"
-      },
-      "rows": {
-        "climateHazards": {
-          "topic": "気候災害",
-          "criteria": "報告された気候災害には、災害の種類、災害によって最も影響を受ける分野、および脆弱な人々や分野への影響の説明に関する情報が含まれています。"
-        },
-        "adaptationGoals": {
-          "topic": "適応目標",
-          "criteria": "適応目標には、タイトルまたは説明、基準年、および報告年（2025年）以降の目標年が含まれます。"
-        },
-        "adaptationActions": {
-          "topic": "適応策",
-          "criteria": "報告された措置には、措置の種類とカテゴリー、措置が対処する気候変動による危険、措置の説明、および措置が適用される分野に関する情報が含まれています。"
-        },
-        "projects": {
-          "topic": "プロジェクト",
-          "criteria": "報告されたプロジェクトには、プロジェクト対象地域に関する情報と、少なくとももう1つのデータポイントが含まれています。<ul class=\"list-disc pl-5 mt-1 space-y-0.5\"><li>プロジェクトタイトル</li><li>プロジェクト段階</li><li>財務状況</li><li>フィンモデル</li><li>プロジェクト概要</li><li>総費用</li><li>投資が必要</li></ul>"
-        }
-      },
-      "rawDataLabels": {
-        "cities": "都市",
-        "statesAndRegions": "州および地域"
-      }
+      "p2": "同じ生態地域内の他の管轄区域からの関連行動は、ユーザーが気候変動による災害への適応策を調査す​​るのに役立つよう表示されます。これらの管轄区域からの行動は収集され、解決策のカテゴリ（例：自然を基盤とした解決策、教育・情報提供の取り組み）と解決策のタイプ（例：生物多様性の向上、地域社会の参加・教育）ごとにグループ化されます。解決策のタイプの全リストは、 <a href=\"https://myportal.cdp.net/guidance/questionnaire?tags=ac737dfb-4a1c-ec11-9122-0050569900d4%2Cd0e85ccd-e2ec-e811-9111-0050569900d4%2Cca9ade3c-d718-e911-9113-0050569900d4%2Cbe9ce8f6-1618-e911-9113-0050569900d4%2C20d70d1f-d718-e911-9113-0050569900d4%2Cdb8ebd18-831d-e911-9114-0050569900d4%2C762d1fd6-727d-ed11-911f-0050569b0d55%2C2efc1f3f-0758-4a27-bf7f-9280263c1098%2C15039fd0-d618-e911-9113-0050569900d4%2Ccf09859d-db2e-e911-9112-0050569ce4f2%2C5c2fa8df-5ca7-4fa6-a6f6-55e3e3ef8d86&amp;outputType=REPORTING&amp;type=CSTAR&amp;locale=en\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-cdp-blue underline underline-offset-2 hover:text-cdp-dark active:text-cdp-purple transition-colors\">CDP アンケートガイド</a>のセクション 10.1 に記載されています。このリストから、報告された関連行動の数が最も多い上位 25 の解決策が選択されます。取り組みの多様性を強調するために、特定の解決策カテゴリからは最大 5 つの解決策が選択されます。各解決策について、例として表示される行動のサブセットが選択されます。"
     }
   },
   "learnMore": {
