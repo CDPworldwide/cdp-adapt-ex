@@ -14,7 +14,11 @@ from seeds import (
     goals,
     hazards,
     lapsed_discloser,
+    lapsed_non_public_discloser,
     multi_year_discloser,
+    newly_non_public_discloser,
+    non_discloser,
+    non_public_discloser,
     peer_solutions,
     projects,
     solution_examples,
@@ -31,6 +35,11 @@ TABLES = [
     solution_examples,
     multi_year_discloser,
     lapsed_discloser,
+    # One discloser for each remaining disclosure banner.
+    non_public_discloser,
+    newly_non_public_discloser,
+    lapsed_non_public_discloser,
+    non_discloser,
 ]
 
 
