@@ -10,11 +10,11 @@
       "noDataTitle": "No hay datos disponibles para la divulgación de información en '{{location}}'.",
       "noDataBody": "Aún no tenemos datos para mostrar en esta ubicación. Estamos ampliando continuamente nuestra cobertura con divulgaciones históricas y fuentes de datos confiables adicionales.",
       "searchSuggestions": "Sugerencias de búsqueda",
-      "disclosesToCdp": "Informes de ubicación a CDP",
+      "disclosesToCdp": "La jurisdicción divulgó información a través de CDP en {{previousYear}} o {{year}}",
       "searchOrSelect": "Buscar ubicación",
       "orExploreOnMap": "O explore en el mapa",
       "noResults": "No hay ubicaciones que coincidan con '{{query}}'",
-      "noDisclosures": "La jurisdicción no divulga información; hay información sobre peligros e ideas de acción disponibles"
+      "noDisclosures": "La jurisdicción no divulgó información en {{previousYear}} ni en {{year}}; hay información sobre peligros e ideas de acción disponibles"
     },
     "description": {
       "text": "Explore los riesgos climáticos locales, las acciones y los proyectos de adaptación que buscan financiación de ciudades, estados y regiones de todo el mundo.",
@@ -216,17 +216,17 @@
         "button": "¿Por qué divulgar?"
       },
       "latestNotDisclosedBanner": {
-        "title": "No divulgó información en {{year}}",
+        "title": "Informe de {{year}} no disponible",
         "description": "Esta jurisdicción no divulgó información a CDP en {{year}}. <strong>La información de esta página proviene de su divulgación de {{displayYear}}.</strong>",
         "button": "¿Por qué divulgar?"
       },
       "notDisclosedBanner": {
-        "title": "No divulgó información en {{year}}",
+        "title": "Informe de {{year}} no disponible",
         "description": "Esta jurisdicción no divulgó información a CDP en {{year}}. <strong>Toda la información sobre peligros que se muestra en esta página proviene del análisis de CDP.</strong>",
         "button": "¿Por qué divulgar?"
       },
       "noReportAvailableBanner": {
-        "title": "Sin divulgación en {{previousYear}} ni en {{year}}",
+        "title": "Informe de {{year}} no disponible",
         "description": "Esta jurisdicción no divulgó información a CDP en {{previousYear}} ni en {{year}}. <strong>Toda la información sobre peligros que se muestra en esta página proviene del análisis de CDP.</strong>",
         "button": "¿Por qué divulgar?"
       },

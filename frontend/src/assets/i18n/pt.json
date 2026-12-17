@@ -10,11 +10,11 @@
       "noDataTitle": "Não há dados de divulgação disponíveis para '{{location}}'",
       "noDataBody": "Ainda não temos dados para exibir para este local. Estamos expandindo continuamente nossa cobertura com divulgações históricas e fontes de dados confiáveis adicionais.",
       "searchSuggestions": "Sugestões de pesquisa",
-      "disclosesToCdp": "Relatórios de localização para o CDP",
+      "disclosesToCdp": "A jurisdição divulgou informações por meio do CDP em {{previousYear}} ou {{year}}",
       "searchOrSelect": "Buscar localização",
       "orExploreOnMap": "Ou explore no mapa",
       "noResults": "Nenhuma localização corresponde a '{{query}}'",
-      "noDisclosures": "A jurisdição não divulga; informações sobre riscos e ideias de ação estão disponíveis"
+      "noDisclosures": "A jurisdição não divulgou informações em {{previousYear}} nem em {{year}}; informações sobre riscos e ideias de ação estão disponíveis"
     },
     "description": {
       "text": "Explore os riscos climáticos locais, as ações e os projetos de adaptação que buscam financiamento de cidades, estados e regiões em todo o mundo.",
@@ -216,17 +216,17 @@
         "button": "Por que divulgar?"
       },
       "latestNotDisclosedBanner": {
-        "title": "Não divulgou informações em {{year}}",
+        "title": "Relatório de {{year}} não disponível",
         "description": "Esta jurisdição não divulgou informações ao CDP em {{year}}. <strong>As informações desta página são provenientes da sua divulgação de {{displayYear}}.</strong>",
         "button": "Por que divulgar?"
       },
       "notDisclosedBanner": {
-        "title": "Não divulgou informações em {{year}}",
+        "title": "Relatório de {{year}} não disponível",
         "description": "Esta jurisdição não divulgou informações ao CDP em {{year}}. <strong>Todas as informações sobre riscos exibidas nesta página são provenientes da análise do CDP.</strong>",
         "button": "Por que divulgar?"
       },
       "noReportAvailableBanner": {
-        "title": "Sem divulgação em {{previousYear}} ou {{year}}",
+        "title": "Relatório de {{year}} não disponível",
         "description": "Esta jurisdição não divulgou informações ao CDP em {{previousYear}} nem em {{year}}. <strong>Todas as informações sobre riscos exibidas nesta página são provenientes da análise do CDP.</strong>",
         "button": "Por que divulgar?"
       },

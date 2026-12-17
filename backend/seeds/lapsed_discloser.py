@@ -1,4 +1,4 @@
-"""A discloser that disclosed publicly in 2025 but not in 2026 (City of Leicester on pre).
+"""A discloser that disclosed publicly in 2025 but not in 2026.
 
 It has a 2025 row and no 2026 row, which is how "no response in 2026" looks
 in the data today (the 2026 load has no non-discloser rows). Opening this org
@@ -19,7 +19,7 @@ YEAR = 2025
 _GEOMETRY = "POLYGON((-1.22 52.58,-1.05 52.58,-1.05 52.69,-1.22 52.69,-1.22 52.58))"
 _CENTROID = "POINT(-1.13 52.64)"
 
-# (rank, hazard, probability, magnitude, summary), from this org's 2025 rows on pre.
+# (rank, hazard, probability, magnitude, summary), from this org's 2025 rows.
 _HAZARDS = [
     (
         1,
@@ -45,7 +45,7 @@ _HAZARDS = [
 ]
 
 # (action_index, rank, category, solution, pct_peers, has_local_action, hazards),
-# from this org's 2025 "All" rows on pre.
+# from this org's 2025 "All" rows.
 _SOLUTIONS = [
     (
         80,

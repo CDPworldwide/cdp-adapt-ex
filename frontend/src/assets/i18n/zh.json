@@ -10,11 +10,11 @@
       "noDataTitle": "暂无“{{location}}”的披露数据",
       "noDataBody": "我们目前还没有该地点的数据可供显示。我们正在不断扩展覆盖范围，纳入历史披露信息和其他可信数据源。",
       "searchSuggestions": "搜索建议",
-      "disclosesToCdp": "向 CDP 报告位置",
+      "disclosesToCdp": "该辖区在{{previousYear}}年或{{year}}年通过CDP进行了披露",
       "searchOrSelect": "搜索地点",
       "orExploreOnMap": "或在地图上探索",
       "noResults": "没有地点匹配 '{{query}}'",
-      "noDisclosures": "该司法管辖区未披露；可查看灾害信息和行动建议"
+      "noDisclosures": "该辖区在{{previousYear}}年和{{year}}年均未披露；可查看灾害信息和行动建议"
     },
     "description": {
       "text": "了解全球各地城市、州和地区正在寻求资金支持的本地气候灾害应对、气候行动及适应与韧性相关项目。",
@@ -216,17 +216,17 @@
         "button": "为什么要披露？"
       },
       "latestNotDisclosedBanner": {
-        "title": "{{year}}年未披露",
+        "title": "暂无{{year}}年报告",
         "description": "此辖区在{{year}}年未向CDP披露。<strong>本页面的信息来自其{{displayYear}}年的披露。</strong>",
         "button": "为什么要披露？"
       },
       "notDisclosedBanner": {
-        "title": "{{year}}年未披露",
+        "title": "暂无{{year}}年报告",
         "description": "此辖区在{{year}}年未向CDP披露。<strong>本页面显示的所有灾害信息均来自CDP分析。</strong>",
         "button": "为什么要披露？"
       },
       "noReportAvailableBanner": {
-        "title": "{{previousYear}}年和{{year}}年均未披露",
+        "title": "暂无{{year}}年报告",
         "description": "此辖区在{{previousYear}}年和{{year}}年均未向CDP披露。<strong>本页面显示的所有灾害信息均来自CDP分析。</strong>",
         "button": "为什么要披露？"
       },

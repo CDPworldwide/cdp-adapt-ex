@@ -54,7 +54,7 @@ describe('getEdgeCaseBanner', () => {
     });
   });
 
-  it('non-public 2025, nothing for 2026 says only 2026 was missed', () => {
+  it('non-public 2025, nothing for 2026 is treated as not disclosed in 2026', () => {
     expect(getEdgeCaseBanner(withGeeHazardsOnly, summary('Warning', null))).toEqual({
       variant: 'not-disclosed',
       params: { year: 2026 },

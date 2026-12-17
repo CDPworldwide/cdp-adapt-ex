@@ -26,6 +26,8 @@ class FakeLoader implements TranslateLoader {
           notFoundExplanation: 'Explanation text',
           trySearchingAgain: 'Try searching again',
           goBack: 'Go back',
+          disclosesToCdp: 'Jurisdiction disclosed through CDP in {{previousYear}} or {{year}}',
+          noDisclosures: 'Jurisdiction did not disclose in {{previousYear}} or {{year}}',
         },
       },
     });
@@ -182,6 +184,27 @@ describe('MainSearchComponent', () => {
     expect(component).toBeTruthy();
     expect(mockLocationService.getEnrichedLocationNames).toHaveBeenCalled();
     expect(component.allLocations).toEqual(MOCK_SUGGESTIONS);
+  });
+
+  it('names the latest disclosure year and the one before it in the suggestions legend', () => {
+    fixture.detectChanges();
+    const legend = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="suggestions-legend"]',
+    );
+    expect(component.legendYears).toEqual({ year: 2025, previousYear: 2024 });
+    expect(legend?.textContent).toContain('disclosed through CDP in 2024 or 2025');
+    expect(legend?.textContent).toContain('did not disclose in 2024 or 2025');
+    expect(legend?.textContent).not.toContain('{{');
+  });
+
+  // The names request falls back to no locations and no latest year when it fails.
+  it('hides the suggestions legend when location names fail to load', () => {
+    mockLocationService.getEnrichedLocationNames.and.returnValue(of([]));
+    recreateComponent();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('[data-testid="suggestions-legend"]')).toBeNull();
+    expect(compiled.textContent).not.toContain('{{');
   });
 
   it('loads the disclosure trends summary for its configured year', async () => {
@@ -645,8 +668,8 @@ describe('MainSearchComponent', () => {
       fixture.detectChanges();
 
       const compiled = fixture.nativeElement as HTMLElement;
-      const backButton = Array.from(compiled.querySelectorAll('button')).find(
-        (btn) => btn.textContent?.includes('Go back'),
+      const backButton = Array.from(compiled.querySelectorAll('button')).find((btn) =>
+        btn.textContent?.includes('Go back'),
       );
 
       backButton?.click();
