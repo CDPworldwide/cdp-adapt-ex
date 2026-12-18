@@ -80,7 +80,7 @@ describe('WelcomeModalComponent', () => {
     expect(component.selectedRole).toBe('business');
   });
 
-  it('persists a skip when dismissed', () => {
+  it('persists a skip and captures welcome_modal_skipped when dismissed', () => {
     createComponent();
     component.ngOnInit();
 
@@ -89,10 +89,10 @@ describe('WelcomeModalComponent', () => {
     expect(component.isOpen).toBeFalse();
     expect(localStorage.getItem(WELCOME_MODAL_SKIPPED_STORAGE_KEY)).toBe('true');
     expect(localStorage.getItem('cdp-user-role')).toBeNull();
-    expect(posthog.capture).not.toHaveBeenCalled();
+    expect(posthog.capture).toHaveBeenCalledOnceWith('welcome_modal_skipped', { path: '/' });
   });
 
-  it('persists a skip when dismissed with escape', () => {
+  it('persists a skip and captures welcome_modal_skipped when dismissed with escape', () => {
     createComponent();
     component.ngOnInit();
 
@@ -100,6 +100,7 @@ describe('WelcomeModalComponent', () => {
 
     expect(component.isOpen).toBeFalse();
     expect(localStorage.getItem(WELCOME_MODAL_SKIPPED_STORAGE_KEY)).toBe('true');
+    expect(posthog.capture).toHaveBeenCalledOnceWith('welcome_modal_skipped', { path: '/' });
   });
 
   it('tracks selected user type in PostHog when the role is confirmed', () => {
