@@ -36,18 +36,23 @@ export const STATIC_DISCLOSURE_TRENDS: Partial<Record<number, DisclosureTrendsSu
     ],
   },
   2026: {
-    jurisdictionCount: 0,
-    countryCount: 0,
-    adaptationActionsCount: 0,
-    climateProjectsCount: 0,
-    projectFocusBreakdown: '100% unknown',
-    waterSecurityRisksPct: 0,
-    floodingRisksPct: 0,
-    jurisdictionsExposedPct: 0,
+    jurisdictionCount: 702,
+    countryCount: 76,
+    adaptationActionsCount: 5352,
+    climateProjectsCount: 2543,
+    projectFocusBreakdown:
+      '54% mitigation-focused, 35% adaptation-focused, 9% dual-focused, 2% unknown',
+    waterSecurityRisksPct: 82,
+    floodingRisksPct: 80,
+    jurisdictionsExposedPct: 70,
     adaptationPlanCount: 0,
     waterSecurityRisksCount: 0,
     projectsSeekingFinanceCount: 0,
-    topHazards: [],
+    topHazards: [
+      { rank: 1, type: 'EXTREME_HEAT', range: '68%' },
+      { rank: 2, type: 'URBAN_FLOODING', range: '56%' },
+      { rank: 3, type: 'DROUGHT', range: '52%' },
+    ],
   },
 };
 
