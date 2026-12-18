@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnInit, effect, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
+import { AnalyticsService } from '../../core/analytics/analytics.service';
 import { FeedbackService } from '../../shared/services/feedback.service';
 import { UserRoleId } from '../../core/analytics/user-role';
 import { UserRoleService } from '../../core/analytics/user-role.service';
@@ -20,6 +21,7 @@ export class WelcomeModalComponent implements OnInit {
   readonly userRoleService = inject(UserRoleService);
   selectedRole: UserRoleId | null = null;
 
+  private readonly analytics = inject(AnalyticsService);
   private readonly router = inject(Router);
   private readonly welcomeModalService = inject(WelcomeModalService);
 
@@ -55,6 +57,7 @@ export class WelcomeModalComponent implements OnInit {
 
   dismiss(): void {
     this.persistSkippedWelcomeModal();
+    this.analytics.capture('welcome_modal_skipped', { path: this.router.url });
     this.close();
   }
 
