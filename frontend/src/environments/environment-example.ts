@@ -9,7 +9,7 @@ export const environment = {
   aiServerApiKeyHeaderName: 'X-API-Key',
   authDisabled: false,
   isDebugMode: false,
-  disclosureTrendsSummaryYear: 2025,
+  disclosureTrendsSummaryYear: 2026,
   firebaseConfig: {
     apiKey: '',
     authDomain: '',
